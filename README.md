@@ -1,0 +1,46 @@
+# 宝可梦点击 (PokéClicker) 简体中文离线版
+
+基于 [g8hh/pokeclicker](https://github.com/g8hh/pokeclicker)（`v0.10.26`，原版来自 [pokeclicker/pokeclicker](https://github.com/pokeclicker/pokeclicker)）与 [DreamNya/PokeClickerHelper-Translation](https://github.com/DreamNya/PokeClickerHelper-Translation)（`v0.10.26-d`）整合优化的 **100% 离线可玩、统一宝可梦官方简体中文术语** 版本。
+
+## 主要改进
+
+- **版本同步至 v0.10.26**：原 `g8hh.github.io/pokeclicker/` 线上页面停留在 `v0.10.24`，本版基于同源仓库 `v0.10.26` 构建（支持直接导入 `v0.10.24` 存档并自动升级）。
+- **100% 离线本地化**：
+  - 将 `DreamNya/PokeClickerHelper-Translation` 全部 10 份内核汉化词库（`Pokemon`、`Item`、`Regions`、`Route`、`Town`、`NPC`、`Gym`、`TemporaryBattle`、`QuestLine`、`Achievement`）内置至 `translations/json/`，不再依赖外部 CDN，也不占用浏览器 `localStorage` 存档配额。
+  - 修复 `scripts/modules.min.js`，默认语言设为 `zh-Hans`，仅从本地 `./locales/` 加载，不再请求 `translations.pokeclicker.com`。
+  - 全部 21 套 Bootswatch 4 样式主题已内置至 `libs/themes/`，离线切换主题无延迟。
+  - 移除原站点百度统计脚本及外链徽章图片。
+- **官方宝可梦简体中文词条统一**：
+  - 补全并校对 `Pokemon.json`、`Item.json`、`locales/zh-Hans/settings.json`（补全全部 84 个空词条）、`locales/zh-Hans/logbook.json` 与 `chs.js`。
+  - 统一官方译名：如 `关都`（非关东）、`宝可梦`（统一原混用的口袋妖怪/神奇宝贝/宠物小精灵）、`攻击增强剂`/`特攻增强剂`/`速度增强剂`、`力量强化`/`点击强化`、`幸运薰香`、`超级进化`/`超级石`/`超级妙蛙花` 等、`大木博士道具`、`对战开拓区`、`闪光`、`地牢`、`培育屋`、`树果铲`、`糖饰`、`爆炸装置` 等。
+  - 新增全部 **70 种树果**官方简体中文译名（核对自 PokeAPI 官方 `zh-Hans` 数据库，含 `洛玫果`、`花啤果`、`比巴果`、`萄葡果`、`亚开果`、`香罗果` 等）、**6 种玻璃哨效果说明**、**36 条树果变异提示**，并接入 `HarvestBerriesQuest`、`FarmController.getHint` 与农场/树果图鉴显示。
+- **性能优化与防冲突**：
+  - 重写 `core.js`，跳过不包含英文字母的文本节点（不再重复扫描或覆盖内核汉化输出的中文）及 `<input>`/`<code>`/`<pre>` 等节点，并移除原生词表每帧排序瓶颈。
+
+## 本地游玩
+
+由于浏览器安全策略限制，直接双击 `index.html` 无法通过 `fetch()` 加载本地 JSON 词库。请使用以下方式之一启动：
+
+- **Windows 一键启动**：双击根目录下的 [`启动游戏.bat`](启动游戏.bat)，会自动启动本地服务并打开 `http://localhost:8080/`。
+- **命令行启动**：
+  ```bash
+  python -m http.server 8080 --bind 127.0.0.1
+  ```
+  然后访问 `http://localhost:8080/`。
+
+## 在线游玩与存档迁移
+
+- 部署到 GitHub Pages 后可直接在浏览器游玩，所有相对路径（`./locales/`、`./translations/`、`./libs/themes/`）均兼容子路径部署。
+- 如需迁移 `g8hh.github.io/pokeclicker/`（`v0.10.24`）的存档：
+  1. 在旧页面打开菜单 → `存档` → `导出存档`（下载 `.txt` 文件）。
+  2. 在本版首页点击 `导入存档` 并选择该文件，游戏会自动完成版本升级。
+- 在浏览器控制台调用 `window.PCH_toggleRaw()` 可临时切换内核汉化中/英文原文。
+
+## 致谢与声明
+
+- 游戏本体：[pokeclicker/pokeclicker](https://github.com/pokeclicker/pokeclicker)
+- 原中文镜像与 UI 词表基础：[g8hh/pokeclicker](https://github.com/g8hh/pokeclicker)（锅巴汉化组）
+- 内核汉化脚本与词库：[DreamNya/PokeClickerHelper-Translation](https://github.com/DreamNya/PokeClickerHelper-Translation)（MIT License，作者及贡献者：DreamNya, ICEYe, iktsuarpok, 我是谁？, 顶不住了, 银☆星, TerVoid）
+- 树果与道具官方简体中文校对参考：[PokeAPI](https://github.com/PokeAPI/pokeapi)
+
+本项目仅供学习交流，宝可梦相关版权归 Nintendo / Creatures Inc. / GAME FREAK inc. 所有。
