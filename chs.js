@@ -4840,6 +4840,10 @@ var cnItems = {
 
     // === 第二轮实测补全（设置 / 声音 / 通知 / 快捷键 / 排序 / 活动 / 主题） ===
     'Quest Lines': '任务线',
+    'Route Defeats': '道路击败数',
+    'Mega Stone': '超级石',
+    'Global': '全局',
+    'Bonus %': '加成百分比',
     'Currency': '货币',
     'Day': '白天',
     'Night': '夜晚',
