@@ -17,10 +17,10 @@
     <script src="libs/Sortable.min.js"></script>
 
     <!-- New module-based code from './modules' -->
-    <script src="scripts/modules.min.js?v=0.10.26-zh4"></script>
+    <script src="scripts/modules.min.js?v=0.10.26-zh5"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh4"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh5"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -87,8 +87,8 @@
 </head>
 <body class="no-select" data-bind="class: 'no-select ' + Settings.getSetting('theme').observableValue() + ' ' + Settings.getSetting('backgroundImage').observableValue(), attr : {'oncontextmenu' : 'return !' + Settings.getSetting('disableRightClickMenu').observableValue().toString() + ';'}">
 <!-- imported from src\components\dynamicBackground.html -->
-<script src="chs.js?v=0.10.26-zh4"></script>
-<script src="core.js?v=0.10.26-zh4"></script>    
+<script src="chs.js?v=0.10.26-zh5"></script>
+<script src="core.js?v=0.10.26-zh5"></script>    
 <div id="dynamic-background">
     <!-- Sky -->
     <div id="sky1" class="sky sky-0" style="opacity: 1;"></div>
@@ -53694,7 +53694,7 @@ aria-labelledby="badgeCaseModalLabel">
                     <p><i>（累计解锁 8 种不同树果后开放。）</i></p>
                     <p>农场助手可自动照料农场：按需收获与播种树果、捕捉野生游荡宝可梦，并为你持续获取农场点数。</p>
                     <p>最多可同时雇用 3 名农场助手。</p>
-                    <p>若体力耗尽，助手在该周期内会休息并恢复部分体力；没有待办任务时也会恢复体力。解雇后同样会按正常速度恢复。</p>
+                    <p>若体力耗尽，助手在该周期内会休息并恢复部分体力；没有待办任务时也会恢复体力。解雇后同样会按正常速度恢复。（本版已优化：农场助手常驻满体力全自动运行，不因体力耗尽停工，且捕获游荡宝可梦不占用收/种次数。）</p>
                     <p>「效率」指助手每个工作周期可执行的操作次数。</p>
                     <p><i>可通过商店购买或解锁更多不同树果来获得新的农场助手。</i></p>
 
@@ -53738,17 +53738,17 @@ aria-labelledby="badgeCaseModalLabel">
                                         </tr>
                                         <tr data-bind="tooltip: {
                                                 html: true,
-                                                title: '每周期执行的行动次数。',
+                                                title: '每周期可执行的收/种次数（2 次 = 1 格收+种，捕获游荡宝可梦不占次数）。',
                                                 trigger: 'hover',
                                                 placement: 'right',
                                                 boundary: 'window',
                                             }">
                                             <td class="text-left">效率：</td>
-                                            <td class="text-right tight" data-bind="text: `${$data.efficiency.toLocaleString('en-US')} ${GameConstants.pluralizeString('action', $data.efficiency)}/cycle`"></td>
+                                            <td class="text-right tight" data-bind="text: `${$data.efficiency.toLocaleString('en-US')} 次/周期（${Math.floor($data.efficiency / 2)} 格）`"></td>
                                         </tr>
                                         <tr data-bind="tooltip: {
                                                 html: true,
-                                                title: '工作时消耗，休息周期后恢复。',
+                                                title: '已优化为常驻全自动运行，不再因体力耗尽停工。',
                                                 trigger: 'hover',
                                                 placement: 'right',
                                                 boundary: 'window',
@@ -56332,7 +56332,7 @@ if (self !== top) {
 <link rel="stylesheet" href="//g8hh.github.io/static/css/kf.css" type="text/css" media="screen" charset="utf-8">
 <script src="//g8hh.github.io/static/js/kf.js"></script>
 <!-- 客服 结束 -->
-<script src="translations/popup-zh.js?v=0.10.26-zh4"></script>
-<script src="translations/pch-translation.js?v=0.10.26-zh4"></script>
+<script src="translations/popup-zh.js?v=0.10.26-zh5"></script>
+<script src="translations/pch-translation.js?v=0.10.26-zh5"></script>
 </body>
 </html>
