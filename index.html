@@ -17,10 +17,10 @@
     <script src="libs/Sortable.min.js"></script>
 
     <!-- New module-based code from './modules' -->
-    <script src="scripts/modules.min.js?v=0.10.26-zh5"></script>
+    <script src="scripts/modules.min.js?v=0.10.26-zh6"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh5"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh6"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -87,8 +87,8 @@
 </head>
 <body class="no-select" data-bind="class: 'no-select ' + Settings.getSetting('theme').observableValue() + ' ' + Settings.getSetting('backgroundImage').observableValue(), attr : {'oncontextmenu' : 'return !' + Settings.getSetting('disableRightClickMenu').observableValue().toString() + ';'}">
 <!-- imported from src\components\dynamicBackground.html -->
-<script src="chs.js?v=0.10.26-zh5"></script>
-<script src="core.js?v=0.10.26-zh5"></script>    
+<script src="chs.js?v=0.10.26-zh6"></script>
+<script src="core.js?v=0.10.26-zh6"></script>    
 <div id="dynamic-background">
     <!-- Sky -->
     <div id="sky1" class="sky sky-0" style="opacity: 1;"></div>
@@ -2058,16 +2058,16 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
     </div>
     <div id="currencyBody" class="card-body p-0 show">
         <div class="currency-wrapper d-flex flex-wrap justify-content-around p-1" data-bind="css: { 'short-currencies': Settings.getSetting('currencyMainDisplayReduced').observableValue() }">
-            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.money, tooltip: 'Pokédollars<br /><br />Gained by defeating Pokémon and trainers in battle.' } }"></div>
-            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.dungeonToken, tooltip: 'Dungeon Tokens<br /><br />Gained by catching wild Pokémon.' } }"></div>
-            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.questPoint, tooltip: 'Quest Points<br /><br />Gained by completing Quests.' } }"></div>
-            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.farmPoint, tooltip: 'Farm Points<br /><br />Gained by harvesting berries on the Farm.' } },
+            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.money, tooltip: '宝可币<br /><br />通过在对战中击败宝可梦和训练家获得。' } }"></div>
+            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.dungeonToken, tooltip: '地牢代币<br /><br />通过捕捉野生宝可梦获得。' } }"></div>
+            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.questPoint, tooltip: '任务点数<br /><br />通过完成任务获得。' } }"></div>
+            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.farmPoint, tooltip: '农场点数<br /><br />通过在农场收获树果获得。' } },
                 visible: App.game.farming.canAccess() || App.game.wallet.currencies[GameConstants.Currency.farmPoint]() > 0"></div>
-            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.diamond, tooltip: 'Diamonds<br /><br />Gained by selling treasure found in the Underground.' } },
+            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.diamond, tooltip: '钻石<br /><br />通过出售在地下矿场挖掘到的宝物获得。' } },
                 visible: App.game.underground.canAccess() || App.game.wallet.currencies[GameConstants.Currency.diamond]() > 0"></div>
-            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.battlePoint, tooltip: 'Battle Points<br /><br />Gained at the Battle Frontier.' } },
+            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.battlePoint, tooltip: '对战点数<br /><br />通过对战开拓区获得。' } },
                 visible: TownList['Battle Frontier'].isUnlocked() || App.game.wallet.currencies[GameConstants.Currency.battlePoint]() > 0"></div>
-            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.contestToken, tooltip: 'Contest Tokens<br /><br />Gained by competing in Contests.' } },
+            <div data-bind="template: { name: 'currency-display-template', data: { currency: GameConstants.Currency.contestToken, tooltip: '华丽大赛代币<br /><br />通过参加华丽大赛获得。' } },
                 visible: TownList['National Park'].isUnlocked() || App.game.wallet.currencies[GameConstants.Currency.contestToken]() > 0"></div>
         </div>
     </div>
@@ -55025,14 +55025,14 @@ aria-labelledby="badgeCaseModalLabel">
           <table class="table table-sm m-0">
             <thead>
               <tr>
-                <th class="text-center" width="20%">Ball</th>
+                <th class="text-center" width="20%">精灵球</th>
                 <th>说明</th>
-                <th class="text-center">Qty</th>
+                <th class="text-center">数量</th>
               </tr>
             </thead>
             <tbody>
               <tr class="clickable"
-                data-bind="template: { name: 'pokeballSelectionTemplate', data: { 'image': 'None', 'type': -1, 'description': 'Do not catch' }},
+                data-bind="template: { name: 'pokeballSelectionTemplate', data: { 'image': 'None', 'type': -1, 'description': '不捕捉' }},
                     click: function(){App.game.pokeballs.selectedSelection()?.(GameConstants.Pokeball.None)}"></tr>
               <!-- ko foreach: App.game.pokeballs.pokeballs -->
               <tr class="clickable"
@@ -55049,7 +55049,7 @@ aria-labelledby="badgeCaseModalLabel">
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" data-dismiss="modal">关闭</button>
       </div>
     </div>
   </div>
@@ -55058,7 +55058,7 @@ aria-labelledby="badgeCaseModalLabel">
 <script type="text/html" id="pokeballSelectionTemplate">
   <td class="text-center">
     <img class="pokeball-small"
-      data-bind="attr: {src: 'assets/images/pokeball/' + GameConstants.Pokeball[$data.type] + '.svg'}, css: {'pokeball-selected': App.game.pokeballs.selectedSelection()?.() === $data.type}, tooltip: {title: $data.type === -1 ? 'Do not catch' : ItemList[GameConstants.Pokeball[$data.type]].displayName, trigger: 'hover', animation: false, placement: 'bottom'}"/>
+      data-bind="attr: {src: 'assets/images/pokeball/' + GameConstants.Pokeball[$data.type] + '.svg'}, css: {'pokeball-selected': App.game.pokeballs.selectedSelection()?.() === $data.type}, tooltip: {title: $data.type === -1 ? '不捕捉' : ItemList[GameConstants.Pokeball[$data.type]].displayName, trigger: 'hover', animation: false, placement: 'bottom'}"/>
   </td>
   <td class="align-middle">
     <span data-bind="text: $data.description"></span>
@@ -55098,17 +55098,13 @@ aria-labelledby="badgeCaseModalLabel">
                 <div class="tab-content">
                     <div id="pokeballFilterConfigTab" class="tab-pane active p-3">
                         <div>
-                            <button class="btn btn-primary my-2 mr-2" onclick="App.game.pokeballFilters.createFilter()">
-                                Create New Filter
-                            </button>
-                            <button class="btn btn-primary my-2" onclick="App.game.pokeballFilters.reset()">
-                                Reset Filters
-                            </button>
+                            <button class="btn btn-primary my-2 mr-2" onclick="App.game.pokeballFilters.createFilter()">新建过滤器</button>
+                            <button class="btn btn-primary my-2" onclick="App.game.pokeballFilters.reset()">重置过滤器</button>
                         </div>
                         <p class="mb-1 small">
-                            ** Filters closer to the
-                            <strong class="text-warning" data-bind="text: Settings.getSetting('catchFilters.invertPriorityOrder').observableValue() ? 'bottom' : 'top'">top</strong>
-                            have a higher priority! **
+                            ** 越靠近
+                            <strong class="text-warning" data-bind="text: Settings.getSetting('catchFilters.invertPriorityOrder').observableValue() ? '底部' : '顶部'">顶部</strong>
+                            的过滤器优先级越高！ **
                         </p>
                         <div id="pokeballFilterConfigs"
                             data-bind="sortable: {
@@ -55173,7 +55169,7 @@ aria-labelledby="badgeCaseModalLabel">
                                     <button class="pokeballFilterExpandBtn btn btn-secondary btn-block"
                                             data-toggle="collapse"
                                             data-bind="attr: { href: `#pokeball-filter-options-${$index()}` }"
-                                    >Toggle Settings</button>
+                                    >展开/收起设置</button>
                                     <div class="collapse pokeballFilterBody"
                                         data-bind="attr: { id: `pokeball-filter-options-${$index()}`}">
                                         <table class="pokeballFilterOptions">
@@ -55234,10 +55230,10 @@ aria-labelledby="badgeCaseModalLabel">
                     </div>
                     <div id="pokeballFilterTestTab" class="tab-pane p-3">
                         <div>
-                            <p>This tab is useful for making sure what your filters match, and which ones take precedence. See the Help tab for more details.</p>
+                            <p>此标签页用于确认各个过滤器会匹配哪些宝可梦，以及哪一个过滤器会优先触发。详情请查看「帮助」标签页。</p>
                         </div>
                         <div id="pokeballFilterTestInput">
-                            <p>Configure these options to describe a Pokémon you want to test:</p>
+                            <p>设置以下条件来模拟你要测试的宝可梦：</p>
                             <table>
                                 <tbody data-bind="foreach: Object.entries(App.game.pokeballFilters.testSettings)
                                                                 .filter(([k]) => pokeballFilterOptions[k]?.canUse() ?? true)
@@ -55254,7 +55250,7 @@ aria-labelledby="badgeCaseModalLabel">
                                                                 )">
                             <p id="pokeballFilterTestMatch">
                                 <span data-bind='visible: $data, text: `This will use your "${$data?.name}" filter`'></span>
-                                <span data-bind='visible: !$data'>None of your enabled filters match this scenario</span>
+                                <span data-bind='visible: !$data'>当前启用的过滤器均不匹配此情景</span>
                                 <!-- ko if: $data -->
                                 <img class="pokeball-selected pokeball-small" data-bind="
                                     attr: {
@@ -55285,56 +55281,46 @@ aria-labelledby="badgeCaseModalLabel">
                         </div>
                     </div>
                     <div id="pokeballFilterHelpTab" class="tab-pane p-3">
-                        <h2>Configure Filters</h2>
+                        <h2>配置过滤器</h2>
                         <p>
-                            Use this tab to add, edit, re-order, and remove Pokéball filters.
+                            使用此标签页可以添加、编辑、重新排序和删除精灵球过滤器。
                         </p>
                         <p>
-                            Click the "Toggle Settings" button for a filter to configure how it works.
-                            Options listed first are all the values that are checked when catching - you can click their <button class="btn-circle btn-danger float-none">&minus;</button> to remove these.
-                            The darker options below that are not checked.
-                            You can click their <button class="btn-circle btn-success float-none">&plus;</button> button to include it in the filter, and choose a value it must match.
+                            点击过滤器的「展开/收起设置」按钮即可配置其规则。
+                            排在前面的选项表示捕捉时会检查的条件——点击其 <button class="btn-circle btn-danger float-none">&minus;</button> 按钮即可移除。
+                            下方较暗的选项表示未启用的条件——点击其 <button class="btn-circle btn-success float-none">&plus;</button> 按钮即可加入过滤条件并选择匹配值。
                         </p>
                         <p>
-                            Filters can be re-ordered by dragging them from the bar on the left side of each filter.
-                            You can click the x on the right of each filter to remove them - this will open a confirmation box to prevent accidentally deleting one.
+                            拖动每个过滤器左侧的竖条即可调整优先级顺序。
+                            点击右侧的 × 可删除该过滤器（会弹出确认框，防止误删）。
                         </p>
                         <p>
-                            Some filter options and default filters are hidden at the start of the game, and will unlock as they become relevant.
+                            部分过滤选项和默认过滤器在游戏初期会隐藏，并随进度推进逐步解锁。
                         </p>
                         <p>
-                            The "Enabled" toggle allows you to turn a filter off.
-                            Disabled filters will be grayed out in the filter list on the main game screen, and also in the Test Filters tab.
-                            The "Inverted" toggle, when turned on, will make that filter <i>ignore</i> any Pokémon that match its conditions, and catch all the rest.
+                            「启用」开关可以临时关闭该过滤器；被禁用的过滤器会在主界面列表和「测试过滤器」标签页中显示为灰色。
+                            开启「反转」开关后，该过滤器会<i>忽略</i>所有符合其条件的宝可梦，改为捕捉其余所有宝可梦。
                         </p>
                         <p>
-                            You can hover (or tap) the <button class="btn-circle btn-info float-none">&#8505;</button> icon for a description of what the filter will catch.
+                            将鼠标悬停在（或点击）<button class="btn-circle btn-info float-none">&#8505;</button> 图标上，可查看该过滤器的匹配说明。
                         </p>
                         <p>
-                            Right click (or long press on mobile) can be used to enable/disable filters from the main screen without opening this menu.
+                            在主界面右键单击（手机端长按）即可快速启用/禁用对应过滤器，无需打开此菜单。
                         </p>
 
-                        <h2>Test Filters</h2>
+                        <h2>测试过滤器</h2>
                         <p>
-                            In some scenario, multiple of your filters may meet all of their conditions,
-                            but only one can be used to choose a ball for catching.
+                            在某些情况下，多个过滤器可能同时满足条件，但每次捕捉只会采用其中一个来决定投掷哪种精灵球。
                         </p>
                         <p>
-                            This tab will allow you to see exactly which will be chosen,
-                            for some scenario you configure with the settings in the tab.
+                            此标签页可让你按自定义条件模拟情景，直观查看最终会命中哪一个过滤器。
                         </p>
                         <p>
-                            For instance, if you wanted to know what is used for a shiny Rattata,
-                            when you already have a normal Rattata,
-                            you would turn on the "Shiny" and "Caught" toggles,
-                            but leave the others off.
+                            例如，如果你想查看当你已经拥有普通小拉达、又遇到闪光小拉达时会使用哪种球，只需打开「闪光」和「已捕捉」开关，保持其他选项关闭即可。
                         </p>
                         <p>
-                            With the default catch filters,
-                            you will see that both "Caught" and "New Shiny" meet their conditions,
-                            but the "New Shiny" filter is the one used for catching.
-                            The filter furthest down in your list that matches all conditions is the one used.
-                            The highlighted filters are ones that matched the scenario.
+                            在默认过滤器设置下，你会看到「已捕捉」和「新闪光」同时满足条件，但实际生效的是「新闪光」。
+                            在默认优先级模式下（未开启反转优先级），列表中匹配所有条件且最靠顶部的高亮过滤器生效；若开启反转优先级，则最靠底部的高亮过滤器生效。高亮项均表示符合当前测试情景。
                         </p>
                     </div>
                 </div>
@@ -56332,7 +56318,7 @@ if (self !== top) {
 <link rel="stylesheet" href="//g8hh.github.io/static/css/kf.css" type="text/css" media="screen" charset="utf-8">
 <script src="//g8hh.github.io/static/js/kf.js"></script>
 <!-- 客服 结束 -->
-<script src="translations/popup-zh.js?v=0.10.26-zh5"></script>
-<script src="translations/pch-translation.js?v=0.10.26-zh5"></script>
+<script src="translations/popup-zh.js?v=0.10.26-zh6"></script>
+<script src="translations/pch-translation.js?v=0.10.26-zh6"></script>
 </body>
 </html>
