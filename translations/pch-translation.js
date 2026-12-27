@@ -6,7 +6,7 @@
  */
 (() => {
 'use strict';
-const PCH_LOCAL_VERSION = '0.10.26-zh7';
+const PCH_LOCAL_VERSION = '0.10.26-zh8';
 /* global 
    TownList, QuestLine:true, Notifier, MultipleQuestsQuest, App, NPC, NPCController, GameController, ko,
    GameConstants, SubRegions, Routes, GymList, Gym, Achievement, SecretAchievement, AchievementHandler, AchievementTracker,
@@ -308,6 +308,47 @@ class TranslationCore {
     #finish(isSync = false) {
         // 同步模式下立刻切换为中文，彻底避免进入存档前后的竞态掉汉化
         this.TranslationHelper.toggleRaw = false;
+
+        // 一次性迁移老存档中的地图配色为 黑/红/黄/绿（之后仍可在设置中自由调整）
+        const MAP_COLORS = {
+            '--locked': '#000000',
+            '--incomplete': '#e53935',
+            '--uncaughtPokemon': '#ffee00',
+            '--questAtLocation': '#55ff00',
+            '--uncaughtShadowPokemon': '#ffffff00',
+            '--uncaughtShinyPokemonAndMissingAchievement': '#ffffff00',
+            '--uncaughtShinyPokemon': '#ffffff00',
+            '--missingAchievement': '#ffffff00',
+            '--missingResistant': '#ffffff00',
+            '--completed': '#ffffff00',
+        };
+        const applyMapColorCssVars = () => {
+            for (const [k, v] of Object.entries(MAP_COLORS)) {
+                document.documentElement.style.setProperty(k, v);
+            }
+        };
+        const applyMapColorMigration = () => {
+            try {
+                const saveKey = typeof Save !== 'undefined' && typeof Save.key === 'string' ? Save.key : '';
+                const flagKey = `pch_map_colors_v1_${saveKey || 'default'}`;
+                if (localStorage.getItem(flagKey) === '1') return;
+                if (typeof Settings === 'undefined' || !Settings.setSettingByName) return;
+                for (const [k, v] of Object.entries(MAP_COLORS)) {
+                    Settings.setSettingByName(k, v);
+                    document.documentElement.style.setProperty(k, v);
+                }
+                Settings.setSettingByName('mapAreaStateOrder', [0, 1, 3, 2, 8]);
+                if (typeof Settings.toJSON === 'function') {
+                    localStorage.setItem(`settings${saveKey}`, JSON.stringify(Settings.toJSON()));
+                }
+                localStorage.setItem(flagKey, '1');
+            } catch (e) {
+                console.warn('[PCH] 地图配色迁移失败:', e);
+            }
+        };
+        // 启动阶段先应用 CSS 变量预览，不提前消耗迁移标记，确保进入存档 Settings.fromJSON 后真正迁移老存档
+        applyMapColorCssVars();
+        GameLoadState.onLoadState(GameLoadState.states.running, applyMapColorMigration, true);
 
         if (this.#failed.length === 0) {
             console.log(`[PCH] 离线内核汉化已同步就绪 (v${PCH_LOCAL_VERSION}, sync=${isSync})`);

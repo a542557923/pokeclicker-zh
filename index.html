@@ -17,10 +17,10 @@
     <script src="libs/Sortable.min.js"></script>
 
     <!-- New module-based code from './modules' -->
-    <script src="scripts/modules.min.js?v=0.10.26-zh7"></script>
+    <script src="scripts/modules.min.js?v=0.10.26-zh8"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh7"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh8"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -87,8 +87,8 @@
 </head>
 <body class="no-select" data-bind="class: 'no-select ' + Settings.getSetting('theme').observableValue() + ' ' + Settings.getSetting('backgroundImage').observableValue(), attr : {'oncontextmenu' : 'return !' + Settings.getSetting('disableRightClickMenu').observableValue().toString() + ';'}">
 <!-- imported from src\components\dynamicBackground.html -->
-<script src="chs.js?v=0.10.26-zh7"></script>
-<script src="core.js?v=0.10.26-zh7"></script>    
+<script src="chs.js?v=0.10.26-zh8"></script>
+<script src="core.js?v=0.10.26-zh8"></script>    
 <div id="dynamic-background">
     <!-- Sky -->
     <div id="sky1" class="sky sky-0" style="opacity: 1;"></div>
@@ -2931,7 +2931,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
         data-content=""
         data-placement="bottom" data-bind="attr: {'data-content': `<div class='row map-legend'>
                 <div class='col-12'>
-                    Map locations will be coloured based on the following:
+                    地图地点将按以下颜色显示：
                 </div>
                 ${MapHelper.getUsableFilters().map(setting => {
                     return `<div class='col-10 legend-item ${setting.name}'>
@@ -2942,7 +2942,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                     </div>`
                 }).join('\n')}
                 <div class='col-12'>
-                    <i>NOTE: Colors and priority can be customized in the settings menu</i>
+                    <i>提示：可在设置菜单中自定义颜色与优先级</i>
                 </div>
             </div>`}">ⓘ</button>
         <button class='btn btn-sm' style="position: absolute; right: 96px; top: 0px; width: auto; height: 41px; cursor: default;"
@@ -56318,8 +56318,8 @@ if (self !== top) {
 <link rel="stylesheet" href="//g8hh.github.io/static/css/kf.css" type="text/css" media="screen" charset="utf-8">
 <script src="//g8hh.github.io/static/js/kf.js"></script>
 <!-- 客服 结束 -->
-<script src="translations/dict-bundle.js?v=0.10.26-zh7"></script>
-<script src="translations/popup-zh.js?v=0.10.26-zh7"></script>
-<script src="translations/pch-translation.js?v=0.10.26-zh7"></script>
+<script src="translations/dict-bundle.js?v=0.10.26-zh8"></script>
+<script src="translations/popup-zh.js?v=0.10.26-zh8"></script>
+<script src="translations/pch-translation.js?v=0.10.26-zh8"></script>
 </body>
 </html>
