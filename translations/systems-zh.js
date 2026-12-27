@@ -326,23 +326,17 @@
                 }
             });
         }
-        // 4. MoonCycle phases
-        if (typeof MoonCycle !== 'undefined' && Array.isArray(MoonCycle.moonPhases)) {
-            MoonCycle.moonPhases.forEach((mp) => {
+        // 4. MoonCycle phases (真实属性为 MoonCycle.currentMoonPhases 对象映射)
+        if (typeof MoonCycle !== 'undefined' && MoonCycle.currentMoonPhases) {
+            Object.values(MoonCycle.currentMoonPhases).forEach((mp) => {
                 if (mp && MOON_DESC_ZH[mp.description]) {
                     mp.description = MOON_DESC_ZH[mp.description];
                 }
             });
         }
-        // 5. MineConfigs
-        if (typeof MineConfigs !== 'undefined' && typeof MineConfigs.all === 'function') {
-            MineConfigs.all().forEach((cfg) => {
-                if (cfg && MINE_NAME_ZH[cfg.displayName]) {
-                    cfg.displayName = MINE_NAME_ZH[cfg.displayName];
-                }
-            });
-        } else if (typeof MineConfigs !== 'undefined' && Array.isArray(MineConfigs.configs)) {
-            MineConfigs.configs.forEach((cfg) => {
+        // 5. MineConfigs (真实属性为 MineConfigs._list 数组)
+        if (typeof MineConfigs !== 'undefined' && Array.isArray(MineConfigs._list)) {
+            MineConfigs._list.forEach((cfg) => {
                 if (cfg && MINE_NAME_ZH[cfg.displayName]) {
                     cfg.displayName = MINE_NAME_ZH[cfg.displayName];
                 }

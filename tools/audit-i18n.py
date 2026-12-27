@@ -204,7 +204,7 @@ def main():
         en_d = flatten(json.loads(f.read_text("utf-8")))
         zh_d = flatten(json.loads((zh_dir / f.name).read_text("utf-8")))
         missing = [k for k in en_d if k not in zh_d]
-        empty = [k for k, v in zh_d.items() if not str(v).strip()]
+        empty = [k for k, v in zh_d.items() if not str(v).strip() and not (f.name == "pokemon.json" and k == "alt.mega-sep")]
         bad = []
         for k, v in zh_d.items():
             sv = str(v)

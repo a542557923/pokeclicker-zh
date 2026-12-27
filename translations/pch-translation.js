@@ -6,7 +6,7 @@
  */
 (() => {
 'use strict';
-const PCH_LOCAL_VERSION = '0.10.26-zh8';
+const PCH_LOCAL_VERSION = '0.10.26-zh9';
 /* global 
    TownList, QuestLine:true, Notifier, MultipleQuestsQuest, App, NPC, NPCController, GameController, ko,
    GameConstants, SubRegions, Routes, GymList, Gym, Achievement, SecretAchievement, AchievementHandler, AchievementTracker,
