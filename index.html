@@ -303,6 +303,75 @@
     </ul>
 </div>
 
+<!-- Far-Right Quick Access Menu Sidebar -->
+<style>
+#quickRightMenu {
+    position: fixed;
+    top: 48px;
+    right: 10px;
+    width: 146px;
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+    z-index: 95;
+    display: none;
+    font-size: 13px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+#quickRightMenu .list-group-item {
+    padding: 5px 10px;
+    cursor: pointer;
+    border-left: 0;
+    border-right: 0;
+    white-space: nowrap;
+}
+#quickRightMenu .qm-mini-links a {
+    display: inline-block;
+    padding: 2px 4px;
+    font-size: 12px;
+}
+#quickRightMenuRestoreBtn {
+    position: fixed;
+    top: 48px;
+    right: 8px;
+    z-index: 95;
+    display: none;
+}
+@media (min-width: 1460px) {
+    #quickRightMenu:not(.is-collapsed) { display: block; }
+    #quickRightMenuRestoreBtn.is-visible { display: inline-block; }
+}
+</style>
+<button id="quickRightMenuRestoreBtn" type="button" class="btn btn-sm btn-secondary" onclick="if(window.PokedexSources) PokedexSources.toggleQuickMenu();" title="展开右侧快捷菜单">« 快捷</button>
+<nav id="quickRightMenu" class="card noselect" aria-label="快捷功能菜单">
+    <div class="card-header d-flex align-items-center justify-content-between py-1 px-2">
+        <span class="font-weight-bold small">快捷菜单</span>
+        <button type="button" class="btn btn-sm btn-link p-0 text-muted" style="line-height: 1;" onclick="if(window.PokedexSources) PokedexSources.toggleQuickMenu();" title="收起快捷菜单">收起 »</button>
+    </div>
+    <div class="list-group list-group-flush">
+        <a class="list-group-item list-group-item-action" href="#pokedexModal" data-toggle="modal">宝可梦图鉴</a>
+        <a class="list-group-item list-group-item-action" href="#showItemsModal" data-toggle="modal">道具背包</a>
+        <a class="list-group-item list-group-item-action" id="quickMenuGemBtn" href="#" onclick="if(App.game?.gems?.canAccess()) App.game.gems.openGemModal(); return false;">宝石</a>
+        <a class="list-group-item list-group-item-action" href="#profileModal" data-toggle="modal">训练家资料</a>
+        <a class="list-group-item list-group-item-action" href="#badgeCaseModal" data-toggle="modal">徽章盒</a>
+        <a class="list-group-item list-group-item-action" href="#saveModal" data-toggle="modal">存档 / 兑换码</a>
+        <a class="list-group-item list-group-item-action" href="#cloudSaveModal" data-toggle="modal" onclick="if(window.CloudSave) CloudSave.open();">云存档</a>
+        <a class="list-group-item list-group-item-action" href="#settingsModal" data-toggle="modal">设置</a>
+        <a class="list-group-item list-group-item-action" href="#achievementsModal" data-toggle="modal" onclick="AchievementHandler.filterAchievementList(true);">成就</a>
+        <a class="list-group-item list-group-item-action" href="#statisticsModal" data-toggle="modal">统计</a>
+        <a class="list-group-item list-group-item-action" href="#logBookModal" data-toggle="modal">冒险日志</a>
+        <a class="list-group-item list-group-item-action" href="#damageCalculatorModal" data-toggle="modal">伤害计算器</a>
+        <a class="list-group-item list-group-item-action" href="#eventsModal" data-toggle="modal">活动</a>
+        <a class="list-group-item list-group-item-action" href="#challengeModeModal" data-toggle="modal">挑战模式</a>
+    </div>
+    <div class="card-footer p-1 text-center qm-mini-links">
+        <a href="#changelogModal" data-toggle="modal">更新</a>
+        <a href="#FAQModal" data-toggle="modal">FAQ</a>
+        <a href="#creditsModal" data-toggle="modal">名单</a>
+        <a href="#externalLinksModal" data-toggle="modal">外链</a>
+        <a href="https://github.com/pokeclicker/pokeclicker/issues" target="_blank">反馈</a>
+    </div>
+</nav>
+
 
 <!-- Get Keyitem modal-->
 <!-- imported from src\components\getKeyItem.html -->
@@ -52364,34 +52433,33 @@ aria-labelledby="pokedexModalLabel">
                                             <img style="position: absolute; top: 24px; right: 0px;" class="shadow-icon" src="assets/images/status/purified.svg" data-bind="visible: App.game.party.getPokemon($data.id).shadow == GameConstants.ShadowStatus.Purified"/>
                                         <!-- /ko -->
                                         <img src="" class="pokedex-pokemon-sprite" data-bind="css: { 'pokemon-not-seen': !PokedexHelper.pokemonSeen($data.id)(), 'pokemon-seen-but-not-caught': !App.game.party.alreadyCaughtPokemonByName(name) && PokedexHelper.pokemonSeen($data.id)() }, attr:{ src: PokemonHelper.getImage($data.id)}">
+                                        <a class="overlay" href="#pokemonStatisticsModal" data-toggle="modal" data-bind="
+                                            click: (_, event) => {
+                                                if (PokedexHelper.pokemonSeen($data.id)() && categoryModeEnabled()) {
+                                                    App.game.party.getPokemon($data.id)?.toggleCategory(categoryModeSelected());
+                                                    event.stopPropagation(); // prevent statistics modal from opening
+                                                } else {
+                                                    App.game.statistics.selectedPokemonID($data.id);
+                                                }
+                                            },
+                                            tooltip: {
+                                                html: true,
+                                                title: !PokedexHelper.pokemonSeen($data.id)() ? '点击查看获取来源' : (categoryModeEnabled() ? '' : `<u>信息：</u>
+                                                    <br/>基础攻击力：<strong>${$data.attack}</strong>
+                                                    <br/>捕捉率：<strong>${PokemonFactory.catchRateHelper($data.catchRate, true)}%</strong>
+                                                    <br/>孵化步数：<strong>${App.game.party.getPokemon($data.id)?.getEggSteps().toLocaleString('en-US') || '未知'}</strong>` +
+                                                    (App.game.party.getPokemon($data.id)?.pokerus >= GameConstants.Pokerus.Contagious ?
+                                                        `<br/>努力值：<strong>${App.game.party.getPokemon($data.id).evs().toLocaleString('en-US')}</strong>
+                                                        <br/>努力值加成：<strong>×${App.game.party.getPokemon($data.id).calculateEVAttackBonus().toLocaleString('en-US')}</strong>`
+                                                        : '') +
+                                                    (PokemonHelper.hasMegaEvolution($data.name) ?
+                                                        pokemonMap[$data.name].evolutions.flatMap(e => e.restrictions).filter(r => r instanceof MegaEvolveRequirement && player.hasMegaStone(r.megaStone))
+                                                            .map(r => `<br/><u>${GameConstants.humanifyString(GameConstants.MegaStoneType[r.megaStone])}</u><br/>${r.hint()}`).join('')
+                                                        : '')),
+                                                trigger: 'hover',
+                                                placement:'bottom'
+                                            }"></a>
                                         <!-- ko if: PokedexHelper.pokemonSeen($data.id) -->
-                                            <a class="overlay" href="#pokemonStatisticsModal" data-toggle="modal" data-bind="
-                                                click: (_, event) => {
-                                                    if (categoryModeEnabled()) {
-                                                        App.game.party.getPokemon($data.id)?.toggleCategory(categoryModeSelected());
-                                                        event.stopPropagation(); // prevent statistics modal from opening
-                                                    } else {
-                                                        App.game.statistics.selectedPokemonID($data.id);
-                                                    }
-                                                },
-                                                tooltip: {
-                                                    html: true,
-                                                    title: categoryModeEnabled() ? '' : `<u>信息：</u>
-                                                        <br/>基础攻击力：<strong>${$data.attack}</strong>
-                                                        <br/>捕捉率：<strong>${PokemonFactory.catchRateHelper($data.catchRate, true)}%</strong>
-                                                        <br/>孵化步数：<strong>${App.game.party.getPokemon($data.id)?.getEggSteps().toLocaleString('en-US') || '未知'}</strong>` +
-                                                        (App.game.party.getPokemon($data.id)?.pokerus >= GameConstants.Pokerus.Contagious ?
-                                                            `<br/>努力值：<strong>${App.game.party.getPokemon($data.id).evs().toLocaleString('en-US')}</strong>
-                                                            <br/>努力值加成：<strong>×${App.game.party.getPokemon($data.id).calculateEVAttackBonus().toLocaleString('en-US')}</strong>`
-                                                            : '') +
-                                                        (PokemonHelper.hasMegaEvolution($data.name) ?
-                                                            pokemonMap[$data.name].evolutions.flatMap(e => e.restrictions).filter(r => r instanceof MegaEvolveRequirement && player.hasMegaStone(r.megaStone))
-                                                                .map(r => `<br/><u>${GameConstants.humanifyString(GameConstants.MegaStoneType[r.megaStone])}</u><br/>${r.hint()}`).join('')
-                                                            : ''),
-                                                    trigger: 'hover',
-                                                    placement:'bottom'
-                                                }"></a>
-
                                             <span class="pokedex-bottom-text text-truncate px-1" data-bind="text: PokemonHelper.displayName($data.name),
                                                 tooltip: {
                                                     title: categoryModeEnabled() ? '' : PokemonHelper.displayName($data.name),
@@ -52747,6 +52815,14 @@ aria-labelledby="pokedexModalLabel">
                 </tr>
               </tbody>
             </table>
+          </div>
+          <div class="col-12 mt-1" id="pokedexSourcesSection">
+            <div class="card mb-2">
+              <div class="card-header bg-secondary text-light py-1 px-2 font-weight-bold text-center small">获取来源</div>
+              <div class="card-body p-0" id="pokedexSourcesBody" style="max-height: 240px; overflow-y: auto;">
+                <div class="text-muted small py-2 text-center">点击宝可梦查看获取来源</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -56447,15 +56523,12 @@ if (self !== top) {
     </div>`;
 }
 </script>
-<!--客服 开始-->
-<link rel="stylesheet" href="//g8hh.github.io/static/css/kf.css" type="text/css" media="screen" charset="utf-8">
-<script src="//g8hh.github.io/static/js/kf.js"></script>
-<!-- 客服 结束 -->
 <script src="translations/dict-bundle.js?v=0.10.26-zh11"></script>
 <script src="translations/popup-zh.js?v=0.10.26-zh11"></script>
 <script src="translations/systems-zh.js?v=0.10.26-zh10"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh12"></script>
 <script src="translations/cloud-save.js?v=0.10.26-zh14"></script>
+<script src="translations/pokedex-locations.js?v=0.10.26-zh16"></script>
 <script src="translations/pch-translation.js?v=0.10.26-zh11"></script>
 </body>
 </html>
