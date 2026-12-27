@@ -2652,7 +2652,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                     </button>
                     <button class="btn btn-info p-0 btn-dungeon-guide" href="#dungeonGuidesModal" data-toggle="modal" data-bind="
                         tooltip: { html: true, title: `雇用一位地牢向导！`, trigger: 'hover', placement:'right' },
-                        visible: App.game.statistics.dungeonsCleared[GameConstants.getDungeonIndex(player.town.dungeon.name)]() >= 10">↻</button>
+                        visible: player.town instanceof DungeonTown && player.town.dungeon && player.town.dungeon.isUnlocked()">↻</button>
                 </div>
                 <button type="button" class="btn btn-info p-0" data-bind="
                     visible: player.town instanceof DungeonTown && !QuestLineHelper.isQuestLineCompleted('Tutorial Quests'),
@@ -48916,7 +48916,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
 
                 <div class="border-bottom border-dark font-weight-bold">如何解锁地牢向导（测试版）？</div>
                 <p class="small">
-                    该地牢至少通关 10 次后即可雇佣地牢向导。
+                    本版已取消 10 次通关限制，进入任意已解锁地牢后即可直接点击「↻」雇佣地牢向导。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">地牢多层结构是如何运作的？</div>
@@ -54768,7 +54768,7 @@ aria-labelledby="badgeCaseModalLabel">
                     <span data-bind="if: Safari.completed(false, player.region)">
                         <img class="pokeball-smallest"
                             data-bind='attr:{
-                                title:"你已捕捉狩猎地带的全部宝可梦" + (Safari.completed(true, player.region) ? " shiny" : "") + "!",
+                                title:"你已捕捉狩猎地带的全部宝可梦" + (Safari.completed(true, player.region) ? "（含闪光）" : "") + "!",
                                 src:"assets/images/pokeball/Pokeball" + (Safari.completed(true, player.region) ? "-shiny" : "") + ".svg"
                             }'
                         />
@@ -54799,6 +54799,27 @@ aria-labelledby="badgeCaseModalLabel">
 
                 <!-- Tab Contents -->
                 <div class=tab-content>
+
+                    <!-- 全自动控制栏 -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between px-2 py-1 border-bottom bg-dark text-light small" style="gap: 6px;">
+                        <div class="d-flex flex-wrap align-items-center" style="gap: 6px;">
+                            <button type="button" class="btn btn-sm py-0 px-2"
+                                data-bind="click: () => SafariAuto.toggle(),
+                                    css: SafariAuto.enabled() ? 'btn-success' : 'btn-outline-light',
+                                    text: SafariAuto.enabled() ? '自动探索：开' : '自动探索：关'">自动探索：关</button>
+                            <select class="custom-select custom-select-sm py-0" style="width: auto; height: 26px;"
+                                data-bind="value: SafariAuto.mode" title="自动捕捉策略">
+                                <option value="uncaught">仅抓未捕捉/闪光</option>
+                                <option value="all">抓全部</option>
+                                <option value="shinyOnly">仅抓闪光</option>
+                            </select>
+                            <label class="m-0 d-flex align-items-center clickable" style="gap: 4px;">
+                                <input type="checkbox" data-bind="checked: SafariAuto.autoReenter"/>
+                                <span>自动续票</span>
+                            </label>
+                        </div>
+                        <span class="badge badge-secondary" data-bind="text: SafariAuto.statusText">待机</span>
+                    </div>
 
                     <!-- Main tab -->
                     <div  id="safariExplore" class="tab-pane fade in active show">
@@ -56321,6 +56342,7 @@ if (self !== top) {
 <script src="translations/dict-bundle.js?v=0.10.26-zh11"></script>
 <script src="translations/popup-zh.js?v=0.10.26-zh11"></script>
 <script src="translations/systems-zh.js?v=0.10.26-zh10"></script>
+<script src="translations/safari-auto.js?v=0.10.26-zh12"></script>
 <script src="translations/pch-translation.js?v=0.10.26-zh11"></script>
 </body>
 </html>
