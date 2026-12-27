@@ -47,6 +47,16 @@
         'Gooey_Mulch': '粘粘肥',
     };
 
+    const RIVAL_ZH = {
+        'Silver': '小银',
+        'Wally': '满充',
+        'Barry': '阿驯',
+        'Hugh': '修',
+        'Calem': '卡勒姆',
+        'the Super Nerd': '理科男',
+        'Super Nerd': '理科男',
+    };
+
     const VITAMIN_ZH = {
         'Protein': '攻击增强剂',
         'Proteins': '攻击增强剂',
@@ -363,6 +373,8 @@
         'You cannot access this dock yet!': '你暂时无法前往该港口！',
         'You cannot access this dock yet! <i>Progress further to return to previous regions!</i>': '你暂时无法前往该港口！<i>请继续推进进度后再返回之前的地区！</i>',
         'You have an active Safari in': '你有一个正在进行的狩猎地带：',
+        'What a lovely view.': '多么迷人的风景啊！',
+        'That sure is a tunnel.': '这确实是一条隧道呢。',
         'Use the client': '请使用桌面客户端',
         'Use the browser version': '请使用网页版',
         'This is probably still under development.': '此内容可能仍在开发中。',
@@ -414,6 +426,7 @@
         const cur = CURRENCY_ZH[trimmed.toLowerCase()];
         if (cur) return cur;
         if (VITAMIN_ZH[trimmed]) return VITAMIN_ZH[trimmed];
+        if (RIVAL_ZH[trimmed]) return RIVAL_ZH[trimmed];
         if (MULCH_ZH[trimmed]) return MULCH_ZH[trimmed];
         if (EVENT_TITLE_ZH[trimmed]) return EVENT_TITLE_ZH[trimmed];
         if (EXACT_ZH[trimmed]) return EXACT_ZH[trimmed];
@@ -581,6 +594,10 @@
     }
 
     const REGEX_RULES = [
+        // === 地图跨地区道路 / 彩蛋 ===
+        [/^Seems like this path leads to another region\.\s*You can travel there using the dock in (.+?)\.$/is, (_, town) => `这条路似乎通往另一个地区，你可以从${trEntity(town)}的港口乘船前往。`],
+        [/^You cannot access this dock yet!(?:\s*<i>Progress further to return to previous regions!<\/i>)?$/is, (m) => m.includes('Progress further') ? '你暂时无法前往该港口！<i>请继续推进进度后再返回之前的地区！</i>' : '你暂时无法前往该港口！'],
+
         // === 标题类 ===
         [/^\[EVENT\]\s*(.+)$/s, (_, t) => `[活动] ${trEntity(t)}`],
         [/^\[Achievement\]\s*(.+)$/s, (_, t) => `[成就] ${trEntity(t)}`],
@@ -604,14 +621,14 @@
         [/^Starting '([^']+)' early will cost you ([\d,]+) Quest Points for 24 hours of event time\.$/i, (_, e, p) => `提前开启「${trEntity(e)}」将消耗 ${p} 任务点数，持续 24 小时。`],
 
         // === 离线收益 / 梦境宝珠 / 存档 ===
-        [/^Defeated:\s*([\d,]+)\s*Pok[eé]mon\s*Earned:\s*(<img[^>]+>)\s*([\d,]+)$/i, (_, d, img, m) => `击败宝可梦：${d} 只　获得：${img} ${m}`],
-        [/^Defeated:\s*([\d,]+)\s*Pok[eé]mon\s*Earned:\s*([\d,]+)\s*Pok[eé]dollars$/i, (_, d, m) => `击败宝可梦：${d} 只　获得：${m} 宝可币`],
+        [/^Defeated:\s*([\d,]+)\s*Pok[eé]mon\s*Earned:\s*(<img[^>]+>)\s*([\d,]+)$/is, (_, d, img, m) => `击败宝可梦：${d} 只　获得：${img} ${m}`],
+        [/^Defeated:\s*([\d,]+)\s*Pok[eé]mon\s*Earned:\s*([\d,]+)\s*Pok[eé]dollars$/is, (_, d, m) => `击败宝可梦：${d} 只　获得：${m} 宝可币`],
         [/^Gained ([\d,]+) Dream Orbs while offline:(.*)$/is, (_, n, rest) => `离线期间获得了 ${n} 颗梦境宝珠：${rest}`],
-        [/^Please update your game before attempting to load this save\.\.\s*Save version:\s*(\S+)\s*Game version:\s*(\S+)$/i, '请先更新游戏后再加载此存档！存档版本：$1，当前游戏版本：$2'],
+        [/^Please update your game before attempting to load this save\.\.\s*Save version:\s*(\S+)\s*Game version:\s*(\S+)$/is, '请先更新游戏后再加载此存档！存档版本：$1，当前游戏版本：$2'],
         [/^It has been (.+) since your last save download\. Would you like to download a backup now\?(.*)$/is, (_, t, rest) => `距离你上次下载存档备份已过去 ${trTimeWords(t)}，要现在下载备份吗？${trInlineHtmlButtons(rest)}`],
         [/^The old Underground upgrade system has been removed due to recent changes\. We have refunded ([\d,]+) (<img[^>]+>) to your wallet\.$/is, (_, n, img) => `因近期改版，旧版地下矿场升级系统已移除，已向你退还 ${n} ${img}。`],
         [/^The Underground has been overhauled!.*?(?:(<button[\s\S]+<\/button>))?$/is, (_, btn) => `地下矿场已全面改版！请查看地下矿场帮助页了解新机制详情。${btn ? trInlineHtmlButtons(btn) : ''}`],
-        [/^Check the (<a[^>]*><u>changelog<\/u><\/a>) for details!([\s\S]*)$/is, (_, link, rest) => `点击查看 ${trInlineHtmlButtons(link)} 了解详情！${trInlineHtmlButtons(rest)}`],
+        [/^Check the (<a[^>]*><u>(?:changelog|更新日志)<\/u><\/a>) for details!([\s\S]*)$/is, (_, link, rest) => `点击查看 ${trInlineHtmlButtons(link)} 了解详情！${trInlineHtmlButtons(rest)}`],
         [/^Do you want to activate No (.+) challenge mode\?(.*)$/is, (_, mode, rest) => {
             const map = { 'Click Attack': '禁用点击攻击', 'Battle Item': '禁用战斗道具', 'Masterball': '禁用大师球', 'Oak Item': '禁用大木博士道具', 'Shard': '禁用碎片', 'Protein': '禁用增强剂' };
             return `确定要启用「${map[mode] || mode}」挑战模式吗？${trInlineHtmlButtons(rest)}`;
@@ -653,7 +670,7 @@
         [/^The (.+?)'s effect is about to wear off!$/is, (_, item) => `${trEntity(item)}的效果即将结束！`],
         [/^You ran out of gems for the (.+?)'s effect!$/is, (_, item) => `用于维持${trEntity(item)}效果的宝石已耗尽！`],
         [/^You don't have the (.+?)\.\.\.$/is, (_, item) => `你还没有${trEntity(item)}……`],
-        [/^You don't have any (.+?)s? left\.\.\.$/is, (_, item) => `你已经没有${trEntity(item)}了……`],
+        [/^You don't have any (.+?)s? left\.{0,3}$/is, (_, item) => `你已经没有${trEntity(item)}了……`],
 
         // === 商店 / 交易 / 掉落 / 宝箱 ===
         [/^You can only buy ([\d,]+) &times; (.+?)!$/is, (_, n, item) => `你最多只能购买 ${n} × ${trEntity(item)}！`],
@@ -698,7 +715,7 @@
         [/^You have completed your quest and claimed ([\d,]+) Quest Points!$/is, '任务已完成，领取了 $1 任务点数！'],
         [/^You can complete your quest for\s*(<img[^>]+>)\s*([\d,]+)!$/is, (_, img, n) => `任务可提交！可领取 ${img} ${n}！`],
         [/^You can complete your quest for ([\d,]+) Quest Points!$/is, '任务可提交！可领取 $1 任务点数！'],
-        [/^All quests completed\. Your quest list has been refreshed and you gained an extra (<img[^>]+>) ([\d,]+)\.$/is, (_, img, n) => `全部任务已完成！任务列表已自动刷新，额外获得 ${img} ${n}。`],
+        [/^All quests completed\. Your quest list has been refreshed and you gained an extra\s*(<img[^>]+>)\s*([\d,]+)\.?$/is, (_, img, n) => `全部任务已完成！任务列表已自动刷新，额外获得 ${img} ${n}。`],
         [/^Your quest level has increased to (\d+)! <i>You have a free quest refresh\.<\/i>$/is, '你的任务等级已提升至 $1 级！<i>你获得了一次免费刷新任务的机会。</i>'],
         [/^(.+?) <i>"([^"]+)" added to the Quest List!<\/i>$/is, (_, desc, name) => {
             const api = getAPI();
@@ -729,6 +746,7 @@
         [/^(.+?) reached 100% durability!$/is, (_, tool) => `${trEntity(tool)} 耐久度已恢复至 100%！`],
 
         // === 锁定 / 兑换码 ===
+        [/^You need the (.+?) to access this location\.\s*<i>([\s\S]+)<\/i>$/is, (_, item, req) => `你需要${trEntity(item)}才能进入这里。<i>${trRequirementHints(req)}</i>`],
         [/^You don't have access to this dungeon yet\.[\s\n]*<i>([\s\S]+)<\/i>$/is, (_, req) => `你暂时还无法进入该地牢。<i>${trRequirementHints(req)}</i>`],
         [/^You don't have access to that location yet\.\s*<i>([\s\S]+)<\/i>$/is, (_, req) => `你暂时还无法前往该地点。<i>${trRequirementHints(req)}</i>`],
         [/^You don't have access to that route yet\.\s*<i>([\s\S]+)<\/i>$/is, (_, req) => `你暂时还无法前往该道路。<i>${trRequirementHints(req)}</i>`],
@@ -751,26 +769,36 @@
 
     function translatePopupText(raw) {
         if (typeof raw !== 'string' || !raw) return raw;
-        // 含中文时仍可能需要清理 pluralize 留下的尾部 s 或内嵌英文标签
         const trimmed = raw.trim();
         if (!/[A-Za-z]/.test(trimmed)) return raw;
 
+        // 归一化内部换行与连续空格，解决 script.min.js 多行提示词无法命中 EXACT_ZH 的根本缺陷
+        const normalized = trimmed.replace(/\s+/g, ' ');
         if (Object.prototype.hasOwnProperty.call(BUTTON_ZH, trimmed)) return BUTTON_ZH[trimmed];
         if (Object.prototype.hasOwnProperty.call(EXACT_ZH, trimmed)) return EXACT_ZH[trimmed];
+        if (Object.prototype.hasOwnProperty.call(EXACT_ZH, normalized)) return EXACT_ZH[normalized];
 
-        // 特殊：事件通知整体（含 title\n\n<strong>Start time:</strong> ...）
-        let work = trInlineHtmlButtons(raw);
+        // 先匹配归一化后的 REGEX_RULES，避免 trInlineHtmlButtons 提前改写部分 HTML 导致正则失配
+        for (const [re, repl] of REGEX_RULES) {
+            if (re.test(trimmed)) {
+                return stripZhPlural(trInlineHtmlButtons(trimmed.replace(re, repl)));
+            }
+            if (normalized !== trimmed && re.test(normalized)) {
+                return stripZhPlural(trInlineHtmlButtons(normalized.replace(re, repl)));
+            }
+        }
 
+        // 仅在未命中整句规则时替换内联按钮/标签
+        let work = trInlineHtmlButtons(normalized);
         for (const [re, repl] of REGEX_RULES) {
             if (re.test(work)) {
-                const res = work.replace(re, repl);
-                return stripZhPlural(res);
+                return stripZhPlural(work.replace(re, repl));
             }
         }
 
         // 兜底：匹配事件描述 / 需求提示 / 实词词库
-        const ent = trEntity(trimmed);
-        if (ent !== trimmed) return ent;
+        const ent = trEntity(normalized);
+        if (ent !== normalized) return ent;
         const req = trRequirementHints(work);
         if (req !== work) return stripZhPlural(req);
         return stripZhPlural(work);

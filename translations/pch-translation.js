@@ -6,7 +6,7 @@
  */
 (() => {
 'use strict';
-const PCH_LOCAL_VERSION = '0.10.26-zh9';
+const PCH_LOCAL_VERSION = '0.10.26-zh11';
 /* global 
    TownList, QuestLine:true, Notifier, MultipleQuestsQuest, App, NPC, NPCController, GameController, ko,
    GameConstants, SubRegions, Routes, GymList, Gym, Achievement, SecretAchievement, AchievementHandler, AchievementTracker,
@@ -2210,7 +2210,7 @@ class QuestModule extends BaseModule {
                 return `通过 ${this.amount.toLocaleString("en-US")} 层战斗开拓区`;
             },
             GainFarmPointsQuest: function () {
-                return `获得 ${this.amount.toLocaleString("en-US")} 个农场代币`;
+                return `获得 ${this.amount.toLocaleString("en-US")} 农场点数`;
             },
             GainMoneyQuest: function () {
                 return `获得 ${this.amount.toLocaleString("en-US")} 个宝可币`;
