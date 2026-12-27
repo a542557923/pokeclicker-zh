@@ -3,7 +3,6 @@
  @name    : 锅巴汉化 - Web汉化插件
  @author  : 麦子、JAR、小蓝、好阳光的小锅巴、God_Dragon
  @version : V0.9.3 - 2022-05-25
- @website : http://www.g8hh.com
 
 */
 
@@ -2960,7 +2959,7 @@ var cnItems = {
     'Frequently Asked Questions': '常见问题解答',
     'General': '概述',
     'Where can I play the latest version?': '我在哪里能玩到最新版本?',
-    'https://www.pokeclicker.com/': '英文版 https://www.pokeclicker.com/  中文版 https://pokeclicker.g8hh.com',
+    'https://www.pokeclicker.com/': '',
     'or download the Windows client': '或下载Windows客户端版本',
     'Where is the wiki?': 'Wiki在哪查看?',
     'The Start Menu has a Wiki button too.': '开始菜单里也有一个Wiki按钮.',

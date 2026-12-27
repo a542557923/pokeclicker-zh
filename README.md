@@ -1,10 +1,10 @@
 # 宝可梦点击 (PokéClicker) 简体中文离线版
 
-基于 [g8hh/pokeclicker](https://github.com/g8hh/pokeclicker)（`v0.10.26`，原版来自 [pokeclicker/pokeclicker](https://github.com/pokeclicker/pokeclicker)）与 [DreamNya/PokeClickerHelper-Translation](https://github.com/DreamNya/PokeClickerHelper-Translation)（`v0.10.26-d`）整合优化的 **100% 离线可玩、统一宝可梦官方简体中文术语** 版本。
+基于 PokéClicker（`v0.10.26`，ISC License）与社区简体中文词库（MIT License）整合优化的 **100% 离线可玩、统一宝可梦官方简体中文术语** 版本（详细协议与版权声明见 [`LICENSE`](LICENSE)）。
 
 ## 主要改进
 
-- **版本同步至 v0.10.26**：原 `g8hh.github.io/pokeclicker/` 线上页面停留在 `v0.10.24`，本版基于同源仓库 `v0.10.26` 构建（支持直接导入 `v0.10.24` 存档并自动升级）。
+- **版本同步至 v0.10.26**：支持直接导入 `v0.10.24` 存档并自动升级。
 - **100% 离线本地化**：
   - 将 `DreamNya/PokeClickerHelper-Translation` 全部 10 份内核汉化词库（`Pokemon`、`Item`、`Regions`、`Route`、`Town`、`NPC`、`Gym`、`TemporaryBattle`、`QuestLine`、`Achievement`）内置至 `translations/json/`，不再依赖外部 CDN，也不占用浏览器 `localStorage` 存档配额。
   - 修复 `scripts/modules.min.js`，默认语言设为 `zh-Hans`，仅从本地 `./locales/` 加载，不再请求 `translations.pokeclicker.com`。
@@ -28,7 +28,7 @@
   - 支持多存档槽位、浏览器原生 **gzip 压缩 + ≤10 KB 原子分片**（通过 Git Data API 单次提交，单次上传请求体 < 14 KB、下载响应体 ≤ 10 KB，稳过 20 KB 网关上限；兼容读取旧版明文 JSON）、SHA-256 校验、非快进冲突保护（`422`）、拉取前自动备份本地原档（可一键还原），以及可选的定时/手动保存自动同步。
 - **图鉴获取来源 & 右侧快捷菜单（`translations/pokedex-locations.js`）**：
   - 图鉴列表保留未见过宝可梦的黑剪影，但支持直接点击任意宝可梦打开详情查看 **24 类获取来源**（道路、漫游、地牢野生/首领/宝箱/暗影、进化链点击跳转、生蛋/幼年期、化石、狩猎地带/道具、商店/交换/NPC 赠送、任务线/道馆/地牢/临时战斗奖励、农场游荡、对战开拓区、梦境宝珠、对战咖啡馆、兑换码），并标注未抵达地区。
-  - 在宽屏右侧空白区常驻可收起的「快捷菜单」，常用功能一键直达；同时移除原站外部悬浮客服脚本 `kf.css`/`kf.js`。
+  - 在宽屏右侧空白区常驻可收起的「快捷菜单」，常用功能一键直达；移除外部悬浮脚本、原站与镜像站外链。
 - **农场助手全自动减负优化**：
   - 原版前期助手（如 Alex 每 37 分钟仅 1 次动作且会因体力耗尽停工）难以取代人工。本版按解锁阶段调整为真正可用的全自动梯度：`Alex` **1m / 16 次（8 格）**、`Logan` **1m / 24 次（12 格）**、`Joey` **1m / 32 次（16 格）**、`Charlie` **1m / 40 次（20 格）**、`Bailey` **45s / 50 次（25 格满田）**、`Kerry` **30s / 50 次**、`Riley` **20s / 50 次**、`Jamie` **15s / 50 次**、`Jessie` **10s / 50 次**；并改为常驻满体力不中断、捕获游荡宝可梦不占收/种次数（兼容老存档）。
 - **性能优化与防冲突**：
@@ -48,16 +48,18 @@
 ## 在线游玩与存档迁移
 
 - 部署到 GitHub Pages 后可直接在浏览器游玩，所有相对路径（`./locales/`、`./translations/`、`./libs/themes/`）均兼容子路径部署。
-- 如需迁移 `g8hh.github.io/pokeclicker/`（`v0.10.24`）的存档：
+- 如需迁移旧版（`v0.10.24`）存档：
   1. 在旧页面打开菜单 → `存档` → `导出存档`（下载 `.txt` 文件）。
   2. 在本版首页点击 `导入存档` 并选择该文件，游戏会自动完成版本升级。
 - 在浏览器控制台调用 `window.PCH_toggleRaw()` 可临时切换内核汉化中/英文原文。
 
-## 致谢与声明
+## 协议与声明
 
-- 游戏本体：[pokeclicker/pokeclicker](https://github.com/pokeclicker/pokeclicker)
-- 原中文镜像与 UI 词表基础：[g8hh/pokeclicker](https://github.com/g8hh/pokeclicker)（锅巴汉化组）
-- 内核汉化脚本与词库：[DreamNya/PokeClickerHelper-Translation](https://github.com/DreamNya/PokeClickerHelper-Translation)（MIT License，作者及贡献者：DreamNya, ICEYe, iktsuarpok, 我是谁？, 顶不住了, 银☆星, TerVoid）
-- 树果与道具官方简体中文校对参考：[PokeAPI](https://github.com/PokeAPI/pokeapi)
+完整开源许可协议原文与版权声明见 [`LICENSE`](LICENSE)：
 
-本项目仅供学习交流，宝可梦相关版权归 Nintendo / Creatures Inc. / GAME FREAK inc. 所有。
+- 游戏本体代码：`pokeclicker/pokeclicker`（ISC License，Copyright RedSparr0w and PokéClicker contributors）
+- 官方多语言词库：`pokeclicker/pokeclicker-translations`（MIT License，Copyright 2022 PokeClicker）
+- 内核汉化脚本与词库：`DreamNya/PokeClickerHelper-Translation`（MIT License，Copyright 2024 DreamNya；贡献者：DreamNya, ICEYe, iktsuarpok, 我是谁？, 顶不住了, 银☆星, TerVoid）
+- UI 词表基础贡献者：麦子、JAR、小蓝、好阳光的小锅巴、God_Dragon
+
+上述开源协议仅适用于代码与翻译文件。宝可梦相关名称、立绘、徽章等版权归 Nintendo / Creatures Inc. / GAME FREAK inc. / The Pokémon Company 所有，本项目仅供非盈利学习交流。

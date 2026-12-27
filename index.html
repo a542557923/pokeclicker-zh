@@ -125,22 +125,8 @@
         <div class="col-6">
             <img style="width:100%" src="assets/images/pokeclickerlogo.png">
         </div>
-        <div class="col-12 d-flex align-items-center justify-content-center my-3 flex-column flex-md-row">
-            <a class="mb-1 mr-md-1" href="https://discord.gg/a6DFe4p" target="_blank">
-                <span class="btn btn-sm" style="background:#5865F2;color:#fff;font-weight:bold;">Discord 社区</span>
-            </a>
-            <a class="mb-1 mr-md-1" href="https://github.com/pokeclicker/pokeclicker" target="_blank">
-                <span class="btn btn-sm btn-dark" style="font-weight:bold;">GitHub 源码</span>
-            </a>
-            <a class="mb-1 mr-md-1" href="https://wiki.pokeclicker.com/" target="_blank">
-                <span class="btn btn-sm btn-info" style="font-weight:bold;">Wiki 百科</span>
-            </a>
-        </div>
-        <div id="use-our-client-message" style="color: white; display: none; font-size: .875em;">
-            也可下载桌面客户端以获得更佳性能：<b><a href="https://github.com/RedSparr0w/Pokeclicker-desktop/releases/latest" target="_blank">点击前往</a></b>。
-            到达七之岛后还可在桌面客户端中发现一只独占宝可梦！<br/><br/>
-        </div>
-        <div class="save-container justify-content-center container row"></div>
+        <div id="use-our-client-message" style="display: none;"></div>
+        <div class="save-container justify-content-center container row mt-3"></div>
 
         <div class="new-import-buttons justify-content-center container row">
             <label class="btn btn-success col-md-3 col-xs-12 mx-1" onclick="Save.key = Rand.string(6); document.querySelector('#saveSelector').remove(); App.start();">新建存档</label>
@@ -293,12 +279,6 @@
         <li>
             <a class="dropdown-item" href="#creditsModal" data-toggle="modal">制作名单</a>
         </li>
-        <li>
-            <a class="dropdown-item" href="#externalLinksModal" data-toggle="modal">外部链接</a>
-        </li>
-        <li>
-            <a class="dropdown-item" href="https://github.com/pokeclicker/pokeclicker/issues" target="_blank">反馈 Bug</a>
-        </li>
 
     </ul>
 </div>
@@ -367,8 +347,6 @@
         <a href="#changelogModal" data-toggle="modal">更新</a>
         <a href="#FAQModal" data-toggle="modal">FAQ</a>
         <a href="#creditsModal" data-toggle="modal">名单</a>
-        <a href="#externalLinksModal" data-toggle="modal">外链</a>
-        <a href="https://github.com/pokeclicker/pokeclicker/issues" target="_blank">反馈</a>
     </div>
 </nav>
 
@@ -1025,7 +1003,7 @@
                         <p>雇佣前需预付指定探索次数的全部费用<span class="text-danger">（不予退还）</span>；一次性购买次数越多折扣越高。</p>
                         <p>向导不保证一定通关，无论成功或失败均照常扣费。</p>
                         <p>每位向导都有自己的行动速度，有的擅长定位特定地块，有的会尽量避开危险格。</p>
-                        <p class="text-warning"><i>提示：该功能为<strong>测试版</strong>，后续版本可能会继续调整；<br/>欢迎前往 <a href="https://discord.gg/a6DFe4p" target="_blank">Discord</a> 反馈建议或 Bug。</i></p>
+                        <p class="text-warning"><i>提示：该功能为<strong>测试版</strong>，后续版本可能会继续调整。</i></p>
                     </div>
                 </div>
             </div>
@@ -48813,30 +48791,10 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                 <h5 class="m-0 text-light font-weight-bold">综合问题</h5>
             </div>
             <div class="px-3">
-                <div class="border-bottom border-dark font-weight-bold">在哪里可以玩到最新版本？</div>
-                <p class="small">
-                    <a href="https://www.pokeclicker.com/" target="_blank">https://www.pokeclicker.com/</a><br />
-                    或下载离线 Windows 客户端：<br />
-                    <a href="https://github.com/RedSparr0w/Pokeclicker-desktop/releases/latest" target="_blank">https://github.com/RedSparr0w/Pokeclicker-desktop/releases/latest</a>
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">Wiki 百科在哪里？</div>
-                <p class="small">
-                    <a href="https://wiki.pokeclicker.com/" target="_blank">https://wiki.pokeclicker.com/</a><br/>
-                    菜单中也有打开 Wiki 的入口。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">在哪里可以查看存档的更多详细分析？</div>
-                <p class="small">
-                    <a href="https://companion.pokeclicker.com/" target="_blank">https://companion.pokeclicker.com/</a><br/>
-                </p>
-
                 <div class="border-bottom border-dark font-weight-bold">切换窗口后游戏没有全速运行怎么办？</div>
                 <p class="small">
                     这是浏览器为了省电限制后台标签页帧率的机制。<br />
-                    你可以在浏览器设置里调整，但<strong>不建议</strong>随意修改。<br />
-                    也可以从这里下载桌面客户端：<br />
-                    <a href="https://github.com/RedSparr0w/Pokeclicker-desktop/releases/latest" target="_blank">https://github.com/RedSparr0w/Pokeclicker-desktop/releases/latest</a>
+                    你可以在浏览器设置里调整，但<strong>不建议</strong>随意修改。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">如何获得地牢代币？</div>
@@ -49251,16 +49209,8 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
 
                 <div class="border-bottom border-dark font-weight-bold">这款游戏是由谁开发的？</div>
                 <p class="small">
-                    原版由 @IshaD#1866 发起开发，后已停止维护该项目。<br/>
-                    此后由大量社区开发者通过 GitHub 持续贡献代码。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">如何参与原版开发贡献？</div>
-                <p class="small">
-                    原版 GitHub 仓库位于：<br/>
-                    <a href="https://github.com/pokeclicker/pokeclicker" target="_blank">https://github.com/pokeclicker/pokeclicker</a><br/>
-                    欢迎提交 Issue、建议或代码 PR。<br/>
-                    还可能获得 Discord 社区的贡献者身份组。
+                    原版 PokéClicker 由 @IshaD#1866 发起开发，后由 RedSparr0w 及社区开发者持续维护贡献（ISC 协议）。<br/>
+                    简体中文内核词库与翻译来自 DreamNya 等贡献者（MIT 协议）及官方多语言词库（MIT 协议）。
                 </p>
             </div>
         </div>
@@ -49298,7 +49248,6 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
               <!-- ko if: type.label == 'UPDATE' -->
                 <td class="text-left" >
                   <span data-bind="html: description"></span>
-                  <a target="_BLANK" class="float-right" data-bind="attr: { href: `https://github.com/pokeclicker/pokeclicker/releases/tag/${$data.version}` }">查看完整更新日志</a>
                 </td>
               <!-- /ko -->
               <!-- ko ifnot: type.label == 'UPDATE' -->
@@ -49341,7 +49290,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                           <img src="" height="28px" data-bind="attr: { src: image }" onerror="this.src='assets/images/profile/trainer-0.png';"/>
                         </td>
                         <td class="text-left">
-                          <a href="#" data-bind="text: name, attr: { href: link ? link : '#' }" target="_blank">-</span>
+                          <span data-bind="text: name">-</span>
                         </td>
                         <td class="text-left tight text-muted" data-bind="foreach: resources"><span data-bind="text: $data">-</span><br/></td>
                       </tr>
@@ -49360,49 +49309,12 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                           <img src="" height="28px" data-bind="attr: { src: image }" onerror="this.src='assets/images/profile/trainer-0.png';"/>
                         </td>
                         <td class="text-left">
-                          <a href="#" data-bind="text: name, attr: { href: link ? link : '#' }" target="_blank">-</span>
+                          <span data-bind="text: name">-</span>
                         </td>
                         <td class="text-left tight text-muted" data-bind="foreach: resources"><span data-bind="text: $data.toLocaleString('en-US')">-</span><br/></td>
                       </tr>
                     </tbody>
                 </table>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<!-- External Links Modal -->
-<!-- imported from src\components\externalLinksModal.html -->
-<div class="modal fade noselect" id="externalLinksModal" tabindex="-1" role="dialog" aria-bageledby="externalLinksModal">
-    <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5>外部链接</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="关闭">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body text-left">
-                <p><h5 class="text-primary"><strong>Discord:</strong></h5></p>
-                <span class="text-muted">加入官方 Discord 社区参与讨论： <a href="https://discord.gg/a6DFe4p" target="_blank">https://discord.gg/a6DFe4p</a></span>
-
-                <p><h5 class="text-primary"><strong>Github:</strong></h5></p>
-                <span class="text-muted">前往原版 GitHub 仓库提出建议或参与贡献： <a href="https://github.com/pokeclicker/pokeclicker" target="_blank">https://github.com/pokeclicker/pokeclicker</a></span>
-
-                <p><h5 class="text-primary"><strong>Subreddit:</strong></h5></p>
-                <span class="text-muted">浏览 PokéClicker 社区热门讨论帖： <a href="https://www.reddit.com/r/PokeClicker/" target="_blank">https://www.reddit.com/r/PokeClicker/</a></span>
-
-                <p><h5 class="text-primary"><strong>Wiki:</strong></h5></p>
-                <span class="text-muted">访问社区 Wiki 百科查询详细资料： <a href="https://wiki.pokeclicker.com/" target="_blank">https://wiki.pokeclicker.com/</a></span>
-
-                <p><h5 class="text-primary"><strong>Companion Tool:</strong></h5></p>
-                <span class="text-muted">使用存档伴侣工具查看存档详细分析： <a href="https://companion.pokeclicker.com/" target="_blank">https://companion.pokeclicker.com/</a></span>
-            </div>
-            
-            <div class="modal-footer">
-                <button type="button" class="btn btn-primary" data-dismiss="modal">关闭</button>
             </div>
         </div>
     </div>
@@ -56519,7 +56431,7 @@ if (self !== top) {
     App = {};
     Game = {};
     document.body.innerHTML = `<div class="text-center">
-        <h2>Please visit the official website to play this game <a target="_top" href="https://pokeclicker.com">https://pokeclicker.com</a></h2>
+        <h2>请直接打开本页面游玩。</h2>
     </div>`;
 }
 </script>
