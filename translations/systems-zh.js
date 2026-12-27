@@ -364,46 +364,65 @@
 
     function patchGameInstances() {
         // 7. Challenges (10)
-        if (typeof App !== 'undefined' && App.game?.challenges?.list) {
-            for (const [key, ch] of Object.entries(App.game.challenges.list)) {
-                const tr = CHALLENGE_ZH[key];
-                if (ch && tr) {
-                    ch.type = tr.type;
-                    ch.description = tr.description;
+        try {
+            if (typeof App !== 'undefined' && App.game?.challenges?.list) {
+                for (const [key, ch] of Object.entries(App.game.challenges.list)) {
+                    const tr = CHALLENGE_ZH[key];
+                    if (ch && tr) {
+                        ch.type = tr.type;
+                        ch.description = tr.description;
+                    }
                 }
             }
+        } catch (e) {
+            console.warn('[PCH systems] Challenges 汉化失败:', e);
         }
         // 8. OakItems (12)
-        if (typeof App !== 'undefined' && Array.isArray(App.game?.oakItems?.itemList)) {
-            App.game.oakItems.itemList.forEach((item) => {
-                if (!item || item.__pchOakZh) return;
-                const tr = OAK_ITEM_ZH[item.displayName];
-                if (tr) {
-                    item.__pchOakZh = true;
-                    item.displayName = tr[0];
-                    item.description = tr[1];
-                }
-            });
+        try {
+            if (typeof App !== 'undefined' && Array.isArray(App.game?.oakItems?.itemList)) {
+                App.game.oakItems.itemList.forEach((item) => {
+                    if (!item || item.__pchOakZh) return;
+                    const tr = OAK_ITEM_ZH[item.displayName];
+                    if (tr) {
+                        item.__pchOakZh = true;
+                        item.displayName = tr[0];
+                        item.description = tr[1];
+                    }
+                });
+            }
+        } catch (e) {
+            console.warn('[PCH systems] OakItems 汉化失败:', e);
         }
-        // 9. Underground tools
-        if (typeof App !== 'undefined' && Array.isArray(App.game?.underground?.tools?.tools)) {
-            App.game.underground.tools.tools.forEach((tool) => {
-                if (!tool || tool.__pchToolZh) return;
-                const tr = TOOL_ZH[tool.displayName];
-                if (tr) {
+        // 9. Underground tools (真实属性为只读 getter，底层保存在 _toolProperties 中)
+        try {
+            if (typeof App !== 'undefined' && Array.isArray(App.game?.underground?.tools?.tools)) {
+                App.game.underground.tools.tools.forEach((tool) => {
+                    if (!tool || tool.__pchToolZh) return;
+                    const tr = TOOL_ZH[tool.displayName];
+                    if (!tr) return;
                     tool.__pchToolZh = true;
-                    tool.displayName = tr[0];
-                    tool.description = tr[1];
-                }
-            });
+                    if (tool._toolProperties && typeof tool._toolProperties === 'object') {
+                        tool._toolProperties.displayName = tr[0];
+                        tool._toolProperties.description = tr[1];
+                    } else {
+                        Object.defineProperty(tool, 'displayName', { value: tr[0], configurable: true });
+                        Object.defineProperty(tool, 'description', { value: tr[1], configurable: true });
+                    }
+                });
+            }
+        } catch (e) {
+            console.warn('[PCH systems] UndergroundTools 汉化失败:', e);
         }
     }
 
     function applyAll() {
-        patchTownContentPrototypes();
-        patchHatcheryHelperPrototype();
-        patchStaticRegistries();
-        patchGameInstances();
+        for (const fn of [patchTownContentPrototypes, patchHatcheryHelperPrototype, patchStaticRegistries, patchGameInstances]) {
+            try {
+                fn();
+            } catch (e) {
+                console.warn('[PCH systems] 挂载失败:', fn.name, e);
+            }
+        }
     }
 
     window.PCH_WEATHER_NAME_ZH = WEATHER_NAME_ZH;
