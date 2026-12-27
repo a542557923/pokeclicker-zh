@@ -1105,7 +1105,7 @@
             <div class="modal-body pt-0" style="background-color: inherit;">
                 <!-- ko foreach: { data: Object.entries(RouteInfo.pokemonList()), as: 'pokemons' } -->
                 <div class="bg-primary text-left rounded px-3 py-2 mt-1 d-flex align-items-center" data-toggle="collapse" data-bind="attr: { 'data-target': `#route-${pokemons[0]}` }">
-                    <h5 class="my-0 mx-1 text-light d-inline-block flex-grow-1" data-bind="text: (pokemons[0] == 'roamers' ? 'Roaming' : 'Encounters')">Roamer Status</h5>
+                    <h5 class="my-0 mx-1 text-light d-inline-block flex-grow-1" data-bind="text: (pokemons[0] == 'roamers' ? '漫游宝可梦' : '可遭遇宝可梦')">遭遇状态</h5>
                     <!-- ko if: pokemons[0] == 'roamers' -->
                     <div class="text-light" onclick="event.stopPropagation()" style="cursor: default;" data-bind="let: {
                         chance: Math.floor(PokemonFactory.roamingRate(Routes.getRoute(player.region, player.route))),
@@ -1142,7 +1142,7 @@
                             <div data-bind="if: App.game.party.getPokemon($data.id)?.pokerus" style="position: absolute;left: 2px;top: -11px;">
                                 <img width="32px" src="" data-bind="attr: { src: `assets/images/breeding/pokerus/${GameConstants.Pokerus[App.game.party.getPokemon($data.id)?.pokerus]}.png`},
                                 tooltip: {
-                                    title: App.game.party.getPokemon($data.id)?.pokerus >= GameConstants.Pokerus.Contagious ? `EVs: ${App.game.party.getPokemon($data.id)?.evs().toLocaleString('en-US')}` : '',
+                                    title: App.game.party.getPokemon($data.id)?.pokerus >= GameConstants.Pokerus.Contagious ? `努力值：${App.game.party.getPokemon($data.id)?.evs().toLocaleString('en-US')}` : '',
                                     placement: 'bottom',
                                     trigger: 'hover'
                                 }"/>
@@ -1186,7 +1186,7 @@
                 <!-- ko foreach: { data: Object.entries(DungeonInfo.getLootList()), as: 'lootEntries' } -->
                 <div class="bg-primary text-left rounded px-3 py-2 mt-1 d-flex align-items-center" data-toggle="collapse" data-bind="attr: { 'data-target': `#tier-${lootEntries[0]}` }">
                     <img width="42px" data-bind="attr: { src: `assets/images/dungeons/chest-${lootEntries[0]}.png` }" />
-                    <h5 class="my-0 mx-1 text-light d-inline-block" data-bind="text: GameConstants.camelCaseToString(lootEntries[0])">Tier name</h5>
+                    <h5 class="my-0 mx-1 text-light d-inline-block" data-bind="text: GameConstants.camelCaseToString(lootEntries[0])">稀有度</h5>
                 </div>
                 <div class="collapse show" data-bind="attr: { 'id': `tier-${lootEntries[0]}` }">
                     <div class="card-body pt-2 p-1">
@@ -1910,7 +1910,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
 </script>
 <div id="pokemonListContainer" class="card sortable border-secondary mb-3" data-bind="visible: player.regionStarters[GameConstants.Region.kanto]() != GameConstants.Starter.None">
     <div class="card-header p-0" data-toggle="collapse" href="#pokemonListBody">
-        <span>Pokémon List</span>
+        <span>宝可梦列表</span>
     </div>
     <div id="pokemonListBody" class="card-body p-0 show">
         <div class="table-responsive d-flex flex-column" data-bind="resizable: { setting: 'pokemonList' }">
@@ -1939,7 +1939,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                                     </div>
                                     <div class="d-flex align-items-center">
                                         <div class="text-muted">
-                                            <small class="attack-label" data-bind="visible: showAtkLabel">Atk</small>
+                                            <small class="attack-label" data-bind="visible: showAtkLabel">攻</small>
                                             <knockout title="攻击力" data-bind="text: attack.toLocaleString('en-US')"></knockout>
                                         </div>
                                         <div class="ml-auto text-right d-flex align-items-center">
@@ -1956,7 +1956,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                                             <img class="shadow-icon ml-1" src="assets/images/status/purified.svg" title="已净化" data-bind="visible: $data.shadow == GameConstants.ShadowStatus.Purified"/>
                                             <img class="ml-1" data-bind="visible: $data.pokerus, attr: { src: `assets/images/breeding/pokerus/${GameConstants.Pokerus[$data.pokerus]}.png`},
                                                 tooltip: {
-                                                    title:  `EVs: ${$data.evs().toLocaleString('en-US')}`,
+                                                    title:  `努力值：${$data.evs().toLocaleString('en-US')}`,
                                                     trigger: 'hover',
                                                     placement: 'bottom',
                                             }"/>
@@ -2023,7 +2023,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
       <tbody>
         <tr>
           <td colspan="2" data-bind="text: App.game.achievementTracker.trackedAchievement().description">
-            Achievement Description
+            成就描述
           </td>
         </tr>
         <tr>
@@ -2604,7 +2604,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                             <img height="24" src="assets/images/status/shadow.svg" data-bind="
                                 css: { 'dungeon-pokemon-locked': isMissingShadow },
                                 tooltip: {
-                                    title: isMissingShadow ? 'There are uncaught Shadow Pokémon in this dungeon.' : 'All Shadow Pokémon in this dungeon have been captured!',
+                                    title: isMissingShadow ? '该地牢仍有未捕捉的暗影宝可梦。' : '该地牢的全部暗影宝可梦均已捕捉！',
                                     trigger: 'hover',
                                     placement: 'bottom',
                                 }" />
@@ -2614,7 +2614,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                 </div>
 
                 <div class="d-flex justify-content-center px-2" style="font-size: 1.8rem;">
-                    <knockout data-bind="text: player.town.name">Town Name</knockout>
+                    <knockout data-bind="text: player.town.name">城镇名称</knockout>
                 </div>
 
                 <div class="title-right" data-bind="if: isDungeon && QuestLineHelper.isQuestLineCompleted('Tutorial Quests')">
@@ -2628,7 +2628,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                             }">⚠</knockout>
                         <div class="d-flex flex-column justify-content-center small mr-1" data-bind="using: App.game.statistics.dungeonsCleared[GameConstants.getDungeonIndex(player.town.name)]()">
                             <div style="line-height: normal;" data-bind="text: $data.toLocaleString('en-US')">0</div>
-                            <div style="line-height: normal;">clears</div>
+                            <div style="line-height: normal;">次通关</div>
                         </div>
                         <div class="px-1 clickable d-inline-block ml-1 align-self-center" data-bind="tooltip: { title: '查看此地牢可获得的战利品。', trigger: 'hover' }, click: function() { $('#dungeonInfoModal').modal('show') }" data-original-title="" title="">
                             <img src="assets/images/encountersInfo/encountersInfo.png">
@@ -2647,7 +2647,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                         visible: player.town instanceof DungeonTown,
                         if: player.town.dungeon,
                         attr: { class: player.town.dungeon && (App.game.wallet.currencies[GameConstants.Currency.dungeonToken]() >= player.town.dungeon.tokenCost ? 'btn btn-success p-0' : 'btn btn-secondary p-0') + (player.town.dungeon.isUnlocked() ? '' : ' disabled') }">
-                        Start<br/>
+                        开始<br/>
                         <span data-bind="template: { name: 'currencyTemplate', data: {'amount': player.town.dungeon.tokenCost, 'currency': GameConstants.Currency.dungeonToken}}"></span>
                     </button>
                     <button class="btn btn-info p-0 btn-dungeon-guide" href="#dungeonGuidesModal" data-toggle="modal" data-bind="
@@ -46636,7 +46636,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
         </div>
         <button class="btn btn-sm btn-primary" style="position: absolute; right: 0px; top: 0px; width: auto; height: 41px;"
                 data-bind="click: function(){$('#QuestModal').modal('show')}">
-            List
+            列表
         </button>
     <!-- /ko -->
 
@@ -47304,7 +47304,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
     <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header text-center">
-                <h4 data-bind="text: ShopHandler.shopObservable().displayName">Shop</h4>
+                <h4 data-bind="text: ShopHandler.shopObservable().displayName">商店</h4>
                 <button type="button" class="btn btn-primary" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body">
@@ -47429,7 +47429,7 @@ aria-labelledby="receiveBadgeModalLabel" aria-hidden="true">
                <img src="" onerror="this.src='assets/images/npcs/specialNPCs/Mysterious Trainer.png'"
                     data-bind="attr:{ src: GymRunner.gymObservable().imagePath }">
                <h5 class="modal-title" id="receiveBadgeModalLabel"
-                   data-bind="text: GymRunner.gymObservable().leaderName.replace(/\d/g,'')">Modal title</h5>
+                   data-bind="text: GymRunner.gymObservable().leaderName.replace(/\d/g,'')">标题</h5>
 
            </div>
        </div>
@@ -47449,7 +47449,7 @@ aria-labelledby="receiveBadgeModalLabel" aria-hidden="true">
            <div class="modal-footer">
                <button type="button" class="btn btn-primary" data-dismiss="modal"
                        onclick="$('#hallOfFameModal').modal('show')">
-                   Next
+                   下一步
                </button>
            </div>
        </div>
@@ -47471,7 +47471,7 @@ aria-labelledby="temporaryBattleWonModalLabel" aria-hidden="true">
                <img src="" onerror="this.src='assets/images/npcs/specialNPCs/Mysterious Trainer.png'"
                     data-bind="attr:{ src: TemporaryBattleRunner.battleObservable().getImage()}">
                <h5 class="modal-title" id="temporaryBattleWonModalLabel"
-                   data-bind="text: TemporaryBattleRunner.battleObservable().getDisplayName()">Modal title</h5>
+                   data-bind="text: TemporaryBattleRunner.battleObservable().getDisplayName()">标题</h5>
 
            </div>
         </div>
@@ -47500,7 +47500,7 @@ aria-labelledby="questStepClearedModalLabel" aria-hidden="true">
             <img src="" onerror="this.src='assets/images/npcs/specialNPCs/Mysterious Trainer.png'"
                 data-bind="attr:{ src: QuestLineController.questStepObservable().getNpcImage()}">
             <h5 class="modal-title" id="questStepClearedModalLabel"
-                data-bind="text: QuestLineController.questStepObservable().getNpcDisplayName()">Modal title</h5>
+                data-bind="text: QuestLineController.questStepObservable().getNpcDisplayName()">标题</h5>
 
            </div>
         </div>
@@ -48729,7 +48729,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
      <div class="modal-content">
         <div class="modal-header">
-             <h5>Frequently Asked Questions</h5>
+             <h5>常见问题（FAQ）</h5>
              <button type="button" class="close" data-dismiss="modal" aria-label="关闭">
                  <span aria-hidden="true">&times;</span>
              </button>
@@ -48737,49 +48737,49 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
 
         <div class="modal-body text-left px-0">
             <div class="bg-primary rounded-0 px-3 py-2 mb-2">
-                <h5 class="m-0 text-light font-weight-bold">General</h5>
+                <h5 class="m-0 text-light font-weight-bold">综合问题</h5>
             </div>
             <div class="px-3">
-                <div class="border-bottom border-dark font-weight-bold">Where can I play the latest version?</div>
+                <div class="border-bottom border-dark font-weight-bold">在哪里可以玩到最新版本？</div>
                 <p class="small">
                     <a href="https://www.pokeclicker.com/" target="_blank">https://www.pokeclicker.com/</a><br />
-                    or download the offline Windows client:<br />
+                    或下载离线 Windows 客户端：<br />
                     <a href="https://github.com/RedSparr0w/Pokeclicker-desktop/releases/latest" target="_blank">https://github.com/RedSparr0w/Pokeclicker-desktop/releases/latest</a>
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Where is the wiki?</div>
+                <div class="border-bottom border-dark font-weight-bold">Wiki 百科在哪里？</div>
                 <p class="small">
                     <a href="https://wiki.pokeclicker.com/" target="_blank">https://wiki.pokeclicker.com/</a><br/>
-                    The Start Menu also has a button to open the Wiki.
+                    菜单中也有打开 Wiki 的入口。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Where can I view more information about my save file?</div>
+                <div class="border-bottom border-dark font-weight-bold">在哪里可以查看存档的更多详细分析？</div>
                 <p class="small">
                     <a href="https://companion.pokeclicker.com/" target="_blank">https://companion.pokeclicker.com/</a><br/>
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">My game isn&#39;t running at full speed when the window isn&#39;t active.</div>
+                <div class="border-bottom border-dark font-weight-bold">切换窗口后游戏没有全速运行怎么办？</div>
                 <p class="small">
-                    This is a setting on browsers that slows down inactive windows.<br />
-                    You can change the browser flags, but this is <strong>not </strong>recommended.<br />
-                    Otherwise you can download the Windows client from here:<br />
+                    这是浏览器为了省电限制后台标签页帧率的机制。<br />
+                    你可以在浏览器设置里调整，但<strong>不建议</strong>随意修改。<br />
+                    也可以从这里下载桌面客户端：<br />
                     <a href="https://github.com/RedSparr0w/Pokeclicker-desktop/releases/latest" target="_blank">https://github.com/RedSparr0w/Pokeclicker-desktop/releases/latest</a>
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I get Dungeon Tokens?</div>
+                <div class="border-bottom border-dark font-weight-bold">如何获得地牢代币？</div>
                 <p class="small">
-                    Read the in-game Tutorial.<br />
-                    Set the &quot;Caught&quot; selector in the top left to Poké Ball to capture Pokémon you have already caught.
+                    请先查看游戏内新手教程。<br />
+                    将左上角「已捕捉」过滤器设为精灵球，捕捉已拥有宝可梦即可获得地牢代币。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How is damage calculated?</div>
+                <div class="border-bottom border-dark font-weight-bold">伤害是如何计算的？</div>
                 <p class="small">
-                    The damage you do against an enemy Pokémon is the sum of the attack of all Pokémon the player has, after type effectiveness, type weakness, and other multipliers are applied.<br />
-                    For players' Pokémon with two types, only the most efficient type is applied<br />
-                    For enemy Pokémon with two types, effectiveness and weakness is applied once to each type.<br />
-                    For enemy Pokémon with one type, effectiveness and weakness is applied twice to that single type.<br />
-                    Other factors that will multiply damage value include flutes, battle items, and weather. Gems can be used to change the effectiveness and weakness multipliers as well.<br />
-                    Player can check the attack against a specific Pokémon they are fighting by <strong>hovering over Pokémon attack value</strong>.
+                    你对敌方宝可梦造成的伤害，是所有已拥有宝可梦攻击力经属性克制、弱点与各类加成计算后的总和。<br />
+                    我方双属性宝可梦攻击时，只取效果更有利的那个属性。<br />
+                    敌方双属性宝可梦会分别对两个属性各计算一次克制/弱点。<br />
+                    敌方单属性宝可梦会对该属性连续计算两次克制/弱点。<br />
+                    玻璃哨、战斗道具和天气也会进一步乘算伤害；宝石可永久提升属性克制倍率。<br />
+                    <strong>将鼠标悬停在攻击力数值上</strong>即可查看当前对敌属性伤害明细。
                 </p>
             </div>
 
@@ -48787,196 +48787,196 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                 <h5 class="m-0 text-light font-weight-bold">存档数据</h5>
             </div>
             <div class="px-3">
-                <div class="border-bottom border-dark font-weight-bold">Are there cloud saves or accounts?</div>
+                <div class="border-bottom border-dark font-weight-bold">支持云存档或账号吗？</div>
                 <p class="small">
-                    No. Your file is saved in your browser data. We recommend making frequent backups of your save data.
+                    不支持。存档保存在本地浏览器中，建议定期导出备份。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Can I transfer my save file between devices?</div>
+                <div class="border-bottom border-dark font-weight-bold">可以在不同设备间迁移存档吗？</div>
                 <p class="small">
-                    Yes! Download a copy of the save file from <strong>Start Menu &rarr; Save</strong>, transfer it to the other device, and import it from the save selector screen.<br />
-                    Note that progress does not automatically carry over between devices.
+                    可以！在<strong>菜单 → 存档</strong>中下载存档文件，传到另一台设备后在开始界面导入即可。<br />
+                    注意进度不会在设备之间自动同步。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Will my progress be carried over on release?</div>
+                <div class="border-bottom border-dark font-weight-bold">正式版发布后存档会保留吗？</div>
                 <p class="small">
-                    Your save file will likely be compatible with the final release.
-                </p>
-            </div>
-
-            <div class="bg-primary rounded-0 px-3 py-2 mb-2">
-                <h5 class="m-0 text-light font-weight-bold">Rare/Shiny Pokémon</h5>
-            </div>
-            <div class="px-3">
-                <div class="border-bottom border-dark font-weight-bold">What are the odds of finding a roaming Pokémon?</div>
-                <p class="small">
-                    The chance to encounter a roaming Pokémon is <code>1/8192</code> for the first route of a region, and increases linearly up to <code>1/4096</code> for the last route of a region.<br />
-                    (&quot;first&quot; and &quot;last&quot; here just being the route difficulty/HP, not necessarily the order you reach the route)
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">What are the odds of finding a shiny Pokémon?</div>
-                <p class="small">
-                    On a Route: <code>1/8192</code><br/>
-                    In a Dungeon: <code>1/4096</code><br/>
-                    Using an Evolution Item: <code>1/2048</code><br/>
-                    In the Safari Zone: <code>1/1024</code><br/>
-                    From a Shop: <code>1/1024</code><br/>
-                    From Hatching an Egg: <code>1/1024</code><br/>
-                    From a Reward: <code>1/1024</code><br/>
-                    From a Battle Frontier Milestone: <code>1/1024</code><br/>
-                    Wandering on the Farm: <code>1/1024</code>
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">Do shiny Pokémon give any bonus to gameplay?</div>
-                <p class="small">
-                    Yes, they give an extra 100% bonus to Click Attack.
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">If I breed a shiny Pokémon, will it still stay shiny?</div>
-                <p class="small">
-                    Yes, once a Pokémon is shiny, it will always remain shiny.
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">If I evolve a shiny Pokémon, will the evolution be shiny?</div>
-                <p class="small">
-                    No, you will need to obtain the evolution's shiny via a different method.
+                    你的存档通常会保持向后兼容。
                 </p>
             </div>
 
             <div class="bg-primary rounded-0 px-3 py-2 mb-2">
-                <h5 class="m-0 text-light font-weight-bold">Items</h5>
+                <h5 class="m-0 text-light font-weight-bold">稀有 / 闪光宝可梦</h5>
             </div>
             <div class="px-3">
-                <div class="border-bottom border-dark font-weight-bold">How do I evolve Pokémon that require an item to evolve?</div>
+                <div class="border-bottom border-dark font-weight-bold">遇到漫游宝可梦的概率是多少？</div>
                 <p class="small">
-                    You can use evolution items by clicking <strong>Items</strong> in the Start Menu.
+                    各地区首条道路遭遇漫游宝可梦的概率为 <code>1/8192</code>，随道路难度线性提高至最后一条道路的 <code>1/4096</code>。<br />
+                    （这里的“首/末”指道路难度与血量排序，而非到达顺序。）
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">What is the small/medium/large restore used for?</div>
+                <div class="border-bottom border-dark font-weight-bold">遇到闪光宝可梦的概率是多少？</div>
                 <p class="small">
-                    They can be used in the underground to restore energy.
+                    道路野生： <code>1/8192</code><br/>
+                    地牢： <code>1/4096</code><br/>
+                    进化道具： <code>1/2048</code><br/>
+                    狩猎地带： <code>1/1024</code><br/>
+                    商店购买： <code>1/1024</code><br/>
+                    孵蛋： <code>1/1024</code><br/>
+                    任务/奖励： <code>1/1024</code><br/>
+                    对战开拓区里程碑： <code>1/1024</code><br/>
+                    农场游荡： <code>1/1024</code>
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">What are Berries used for?</div>
+                <div class="border-bottom border-dark font-weight-bold">闪光宝可梦有属性加成吗？</div>
                 <p class="small">
-                    These items can be used in the <strong>Farm</strong> to grow more berries and earn farm points.<br />
-                    They can be exchanged for different items or Pokémon in Berry Master Shops.<br />
-                    They have special Auras that can provide Gameplay bonuses.<br />
-                    They can attract wild Pokémon to the Farm that can be captured, some of which can only be obtained this way.
+                    有，每只闪光宝可梦都会为点击攻击提供额外 100% 加成。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How can I get more Berries?</div>
+                <div class="border-bottom border-dark font-weight-bold">孵化闪光宝可梦后还是闪光吗？</div>
                 <p class="small">
-                    Some berries can be obtained as Pokémon drops or from dungeon chests, but most are obtained through mutation on the Farm.<br />
-                    The Kanto Berry Master in Cerulean City will provide daily hints about how to mutate the various berries.
+                    是的，一旦成为闪光就会永久保持闪光状态。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How many Oak Item slots are available?</div>
+                <div class="border-bottom border-dark font-weight-bold">闪光宝可梦进化后还是闪光吗？</div>
                 <p class="small">
-                    There is a maximum of 3 active slots.
+                    不是，进化形态需要另行获取其闪光。
                 </p>
             </div>
 
             <div class="bg-primary rounded-0 px-3 py-2 mb-2">
-                <h5 class="m-0 text-light font-weight-bold">Gameplay</h5>
+                <h5 class="m-0 text-light font-weight-bold">道具</h5>
             </div>
             <div class="px-3">
-                <div class="border-bottom border-dark font-weight-bold">How many regions are playable?</div>
+                <div class="border-bottom border-dark font-weight-bold">如何进化需要道具的宝可梦？</div>
                 <p class="small">
-                    Currently Kanto through <span data-bind="text: GameConstants.camelCaseToString(GameConstants.Region[GameConstants.MAX_AVAILABLE_REGION])">...</span> are able to be played.
+                    在菜单中点击<strong>道具背包</strong>，在「进化道具」标签页使用。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I get to the next region?</div>
+                <div class="border-bottom border-dark font-weight-bold">小/中/大能量恢复药有什么用？</div>
                 <p class="small">
-                    You must defeat the league champion of the current region. If you have regional Pokedex challenge active you must obtain all Pokémon available in the current region.<br/>
-                    <strong>Note:</strong> Once you go to the next region, you will not be able to go back to previous regions until you reach the dock.
+                    用于在地下矿场加快专家行动冷却/恢复能量。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I increase my Click Attack?</div>
+                <div class="border-bottom border-dark font-weight-bold">树果有什么用？</div>
                 <p class="small">
-                    New Pokémon you capture, shinies obtained, Pokémon made resistant to Pokérus, and Purified Pokémon all increase your click attack.
+                    可在<strong>农场</strong>种植收获更多树果并获取农场点数。<br />
+                    可在树果大师处兑换各种道具或宝可梦。<br />
+                    树果拥有特殊光环效果，可提供各类玩法加成。<br />
+                    能吸引游荡宝可梦来到农场，部分宝可梦仅能通过此方式捕捉。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I unlock the Auto Battle option for Gyms?</div>
+                <div class="border-bottom border-dark font-weight-bold">如何获得更多树果？</div>
                 <p class="small">
-                    You must defeat the Gym Leader manually 10 times.
+                    部分树果来自宝可梦掉落或地牢宝箱，但绝大多数需要通过农场变异解锁。<br />
+                    关都地区华蓝市的树果大师每天都会给出不同的变异提示。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I make the dungeons smaller?</div>
+                <div class="border-bottom border-dark font-weight-bold">最多可以同时装备几件大木博士道具？</div>
                 <p class="small">
-                    Dungeons will become smaller at 10, 100, 1,000, etc. clears to a minimum of 5x5 tiles.
+                    最多同时激活 3 个槽位。
+                </p>
+            </div>
+
+            <div class="bg-primary rounded-0 px-3 py-2 mb-2">
+                <h5 class="m-0 text-light font-weight-bold">核心玩法</h5>
+            </div>
+            <div class="px-3">
+                <div class="border-bottom border-dark font-weight-bold">目前开放了几个地区？</div>
+                <p class="small">
+                    目前已开放关都至 <span data-bind="text: GameConstants.camelCaseToString(GameConstants.Region[GameConstants.MAX_AVAILABLE_REGION])">...</span> 地区。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I unlock Flash in dungeons?</div>
+                <div class="border-bottom border-dark font-weight-bold">如何前往下一个地区？</div>
                 <p class="small">
-                    <code>Tier 1:</code> 100 clears</span><br/>
-                    <code>Tier 2:</code> 250 clears</span><br/>
-                    <code>Tier 3:</code> 400 clears
+                    必须击败当前地区的联盟冠军；若开启了「要求集齐地区图鉴」挑战，还需先集齐该地区全部宝可梦。<br/>
+                    <strong>注意：</strong>前往新地区后，需先推进至该地区的港口才能乘船返回旧地区。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I unlock Dungeon Guides (BETA) for dungeons?</div>
+                <div class="border-bottom border-dark font-weight-bold">如何提高点击攻击力？</div>
                 <p class="small">
-                    You need to have cleared the dungeon at least 10 times in order to make use of Dungeon Guides.
+                    捕捉新种宝可梦、获取闪光、宝可梦对宝可病毒产生抗性、净化暗影宝可梦都能提高点击攻击力。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do the floors in dungeons work?</div>
+                <div class="border-bottom border-dark font-weight-bold">如何解锁道馆自动挑战？</div>
                 <p class="small">
-                    Dungeons can't get bigger than 10x10, instead they get a second floor of at least 5x5. The boss tile is always in the second floor, the first floor has a stairs tile instead. When you reach the second floor, time stops and you get 10 extra seconds.
+                    手动击败该道馆馆主 10 次后解锁。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Can I progress towards more than 1 quest at a time?</div>
+                <div class="border-bottom border-dark font-weight-bold">如何缩小地牢地图大小？</div>
                 <p class="small">
-                    Yes, you can unlock up to 4 quest slots.<br/>
-                    <code>Quest Level 5:</code> 2 slots<br/>
-                    <code>Quest Level 10:</code> 3 slots<br/>
-                    <code>Quest Level 15:</code> 4 slots
+                    通关达到 10、100、1,000 次等档位后地牢会逐步缩小，最小 5×5。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Where do I find..</div>
+                <div class="border-bottom border-dark font-weight-bold">如何解锁地牢闪光视野？</div>
                 <p class="small">
-                    <code>Underground:</code> Route 14<br />
-                    <code>Daycare:</code> Route 5, or click <strong>List</strong> on the hatchery<br />
-                    <code>Farm:</code> Route 11
+                    <code>1 阶：</code> 100 次通关</span><br/>
+                    <code>2 阶：</code> 250 次通关</span><br/>
+                    <code>3 阶：</code> 400 次通关
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I unlock the..</div>
+                <div class="border-bottom border-dark font-weight-bold">如何解锁地牢向导（测试版）？</div>
                 <p class="small">
-                    <code>Underground:</code> Buy the <strong>Explorer Kit</strong> from <strong>Cinnabar Island</strong>.<br/>
-                    <code>Daycare:</code> Will be unlocked after reaching <strong>Route 3</strong>.<br/>
-                    <code>Farm:</code> Will be unlocked after reaching <strong>route 11</strong> and obtaining <strong>Berries</strong>
+                    该地牢至少通关 10 次后即可雇佣地牢向导。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Why should I be breeding Pokémon?</div>
+                <div class="border-bottom border-dark font-weight-bold">地牢多层结构是如何运作的？</div>
                 <p class="small">
-                    Some Pokémon can only be obtained by breeding.<br/>
-                    When a Pokémon is hatched, its attack will increase by 25% of the base amount.<br/>
-                    Breeding has higher odds of obtaining a shiny Pokémon <code>(1/1024)</code>.
+                    地牢单层最大为 10×10，超出部分会生成至少 5×5 的第二层。首领固定在二层，一层只放置楼梯；进入二层时会暂停计时并额外增加 10 秒。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I obtain certain Pokémon?</div>
+                <div class="border-bottom border-dark font-weight-bold">可以同时推进多个任务吗？</div>
                 <p class="small">
-                    Check that you have completed every <strong>route</strong>.<br/>
-                    Check that each <strong>dungeon</strong> has been completed.<br/>
-                    Some Pokémon only come from <strong>Eggs</strong>.<br/>
-                    Some can only be obtained by using an <strong>Evolution Item</strong>.<br/>
-                    Some can only be found in the <strong>Safari Zone</strong>.<br/>
-                    <strong>Fossil Pokémon</strong> can only be obtained with the correlating <strong>Fossil</strong> from the <strong>Underground</strong>.<br/>
-                    Some can only be purchased from a <strong>Shop</strong>.<br/>
-                    <strong>(Roamers)</strong> Some legendaries will <strong>randomly</strong> appear on <strong>routes</strong>.<br/>
-                    <strong>(Babies)</strong> Breed their evolution.<br/>
-                    Some can only evolve at certain <strong>times of the day</strong>.<br/>
-                    Some can only evolve in specific <strong>locations</strong>.<br/>
-                    Some can only appear/evolve in specific <strong>weather</strong>.
+                    可以，最多可解锁 4 个任务槽位。<br/>
+                    <code>任务等级 5：</code> 2 个槽位<br/>
+                    <code>任务等级 10：</code> 3 个槽位<br/>
+                    <code>任务等级 15：</code> 4 个槽位
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">What is the schedule of the day cycle?</div>
+                <div class="border-bottom border-dark font-weight-bold">这些功能在哪里打开？</div>
+                <p class="small">
+                    <code>地下矿场：</code>关都 14 号道路<br />
+                    <code>培育屋：</code>关都 5 号道路，或点击主界面培育屋的<strong>列表</strong><br />
+                    <code>农场：</code>关都 11 号道路
+                </p>
+
+                <div class="border-bottom border-dark font-weight-bold">如何解锁这些功能？</div>
+                <p class="small">
+                    <code>地下矿场：</code>在<strong>红莲岛</strong>购买<strong>探险套装</strong>。<br/>
+                    <code>培育屋：</code>抵达<strong>关都 3 号道路</strong>后解锁。<br/>
+                    <code>农场：</code>抵达<strong>关都 11 号道路</strong>并获得<strong>树果</strong>后解锁。
+                </p>
+
+                <div class="border-bottom border-dark font-weight-bold">为什么要把宝可梦送去培育屋？</div>
+                <p class="small">
+                    部分宝可梦只能通过孵蛋获得。<br/>
+                    每次孵化完成，宝可梦将永久增加基础攻击力的 25%。<br/>
+                    孵蛋获得闪光宝可梦的几率更高 <code>(1/1024)</code>。
+                </p>
+
+                <div class="border-bottom border-dark font-weight-bold">如何收集那些特殊的宝可梦？</div>
+                <p class="small">
+                    确认已探索并通关所有<strong>道路</strong>。<br/>
+                    确认已通关所有<strong>地牢</strong>。<br/>
+                    部分宝可梦只能从<strong>蛋</strong>中孵化。<br/>
+                    部分需要通过<strong>进化道具</strong>进化获得。<br/>
+                    部分仅在<strong>狩猎地带</strong>出现。<br/>
+                    <strong>化石宝可梦</strong>需使用<strong>地下矿场</strong>挖到的对应<strong>化石</strong>复活获得。<br/>
+                    部分只能在<strong>商店</strong>购买。<br/>
+                    <strong>（漫游）</strong>部分传说的宝可梦会在<strong>道路</strong>上<strong>随机</strong>出没。<br/>
+                    <strong>（幼年）</strong>将对应的进化形态送去孵化即可获得。<br/>
+                    部分只能在特定<strong>时段</strong>进化。<br/>
+                    部分只能在特定<strong>地点</strong>进化。<br/>
+                    部分只能在特定<strong>天气</strong>下出现或进化。
+                </p>
+
+                <div class="border-bottom border-dark font-weight-bold">昼夜循环时间表是什么？</div>
                 <table class="table table-bordered table-sm">
                     <thead>
                         <tr>
-                            <th class="text-center">Time of Day</th>
-                            <th class="text-center">Icon</th>
-                            <th class="text-center">Start</th>
-                            <th class="text-center">End</th>
+                            <th class="text-center">时段</th>
+                            <th class="text-center">图标</th>
+                            <th class="text-center">开始</th>
+                            <th class="text-center">结束</th>
                         </tr>
                     </thead>
                     <tbody data-bind="foreach: Object.values(GameConstants.DayCycleStartHours)">
@@ -48994,88 +48994,88 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                     </tbody>
                 </table>
 
-                <div class="border-bottom border-dark font-weight-bold">What are the EV damage multipliers?</div>
+                <div class="border-bottom border-dark font-weight-bold">努力值（EVs）伤害倍率表</div>
                 <table class="table table-bordered table-sm">
                     <tr>
-                        <td class="text-center"><strong>EVs</strong></td>
-                        <td class="text-center"><strong>Damage Multiplier</strong></td>
+                        <td class="text-center"><strong>努力值</strong></td>
+                        <td class="text-center"><strong>伤害倍率</strong></td>
                     </tr>
                     <tr>
-                        <td class="text-center">50 EVs</td>
-                        <td class="text-center">1.5x Damage</td>
+                        <td class="text-center">50 努力值</td>
+                        <td class="text-center">1.5 倍伤害</td>
                     </tr>
                     <tr>
-                        <td class="text-center">803 EVs</td>
-                        <td class="text-center">2x Damage</td>
+                        <td class="text-center">803 努力值</td>
+                        <td class="text-center">2 倍伤害</td>
                     </tr>
                     <tr>
-                        <td class="text-center">40,122 EVs</td>
-                        <td class="text-center">3x Damage</td>
+                        <td class="text-center">40,122 努力值</td>
+                        <td class="text-center">3 倍伤害</td>
                     </tr>
                     <tr>
-                        <td class="text-center">643,898 EVs</td>
-                        <td class="text-center">4x Damage</td>
+                        <td class="text-center">643,898 努力值</td>
+                        <td class="text-center">4 倍伤害</td>
                     </tr>
                     <tr>
-                        <td class="text-center">5,540,055 EVs</td>
-                        <td class="text-center">5x Damage</td>
+                        <td class="text-center">5,540,055 努力值</td>
+                        <td class="text-center">5 倍伤害</td>
                     </tr>
                     <tr>
-                        <td class="text-center" colspan="2">..and so on</td>
+                        <td class="text-center" colspan="2">……以此类推</td>
                     </tr>
                 </table>
             </div>
 
             <div class="bg-primary rounded-0 px-3 py-2 mb-2">
-                <h5 class="m-0 text-light font-weight-bold">Pokérus and EVs</h5>
+                <h5 class="m-0 text-light font-weight-bold">宝可病毒与努力值（EVs）</h5>
             </div>
             <div class="px-3">
-                <div class="border-bottom border-dark font-weight-bold">What is Pokérus, and what are EVs?</div>
+                <div class="border-bottom border-dark font-weight-bold">什么是宝可病毒和努力值？</div>
                 <p class="small">
-                    Pokérus is a beneficial virus your Pokémon can catch. EVs, also called Effort Values, increase the attack of your Pokémon.
+                    宝可病毒是宝可梦可感染的有益病毒；努力值（EVs）可永久提升宝可梦攻击力。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">When do I unlock EVs?</div>
+                <div class="border-bottom border-dark font-weight-bold">何时解锁努力值？</div>
                 <p class="small">
-                    EVs are unlocked after defeating the Distortion World dungeon in Sinnoh.
+                    通关神奥地区的「毁坏的世界」地牢后解锁。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I spread Pokérus?</div>
+                <div class="border-bottom border-dark font-weight-bold">如何传播宝可病毒？</div>
                 <p class="small">
-                    Pokérus is spread by Pokémon that are infected, to other Pokémon in the hatchery (not in the queue) that share a type with the infected Pokémon. Neither Pokémon can be ready to hatch, nor can a Hatchery Helper be used on either Pokémon.
+                    将已感染的宝可梦与同属性的未感染宝可梦同时放入培育屋孵化槽（非队列）即可传播。双方均不可处于待孵化状态，也不可交由培育屋助手托管。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How do I gain EVs?</div>
+                <div class="border-bottom border-dark font-weight-bold">如何获取努力值？</div>
                 <p class="small">
-                    EVs can be gained in a variety of ways, but are primarily gained by capturing (not breeding) Pokémon.<br />
-                    You can use the Contagious Poké Ball selector (unlocked after getting Pokérus) to focus catching Pokémon with less than 50 EVs. Note that setting this selector to "Do not catch" will prevent you from catching any Contagious Pokémon, even if your Caught selector has a Poké Ball set.<br /><br />
-                    Base Yield: <code>0.1EV</code><br/>
-                    Base Wanderer Yield: <code>0.2EV</code><br/>
-                    Wanderer Yield: <code>1EV</code><br/>
-                    Evolution Item / Shopmon / Safari Yield: <code>1EV</code><br/>
-                    Shadow Modifier: <code>2×</code><br/>
-                    Shiny Modifier: <code>5×</code><br/>
-                    Dungeon Modifier: <code>3×</code><br/>
-                    Dungeon Mimic / Dungeon Boss Modifier: <code>10×</code><br/>
-                    Roamer Modifier: <code>50×</code><br/>
-                    Repeat Ball Modifier: <code>5×</code><br/>
-                    Macho Brace Modifier: <code>1.5×</code><br/>
-                    Power Bracer Modifier: <code>2×</code><br/>
-                    Rowap Aura Modifier: <code>Multiplier</code> based off Farm Setup<br/>
-                    Blue Flute Modifier: <code>%</code> based off Achievement Bonus
+                    努力值主要通过捕捉（而非孵化）宝可梦获取。<br />
+                    You can use the Contagious Poké Ball selector (unlocked after getting Pokérus) to focus catching Pokémon with less than 50 努力值. Note that setting this selector to "Do not catch" will prevent you from catching any Contagious Pokémon, even if your Caught selector has a Poké Ball set.<br /><br />
+                    基础获取： <code>0.1EV</code><br/>
+                    基础游荡获取： <code>0.2EV</code><br/>
+                    游荡获取： <code>1EV</code><br/>
+                    进化道具/商店/狩猎地带： <code>1EV</code><br/>
+                    暗影倍率： <code>2×</code><br/>
+                    闪光倍率： <code>5×</code><br/>
+                    地牢倍率： <code>3×</code><br/>
+                    宝箱怪/地牢首领倍率： <code>10×</code><br/>
+                    漫游倍率： <code>50×</code><br/>
+                    重复球倍率： <code>5×</code><br/>
+                    强制锻炼器倍率： <code>1.5×</code><br/>
+                    力量护腕倍率： <code>2×</code><br/>
+                    嘉伯果光环： <code>Multiplier</code> 取决于农场布置<br/>
+                    蓝玻璃哨加成： <code>%</code> 取决于成就加成
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">What is the EV Attack Bonus?</div>
+                <div class="border-bottom border-dark font-weight-bold">努力值攻击加成如何计算？</div>
                 <p class="small">
-                    The EV damage multiplier is multiplicative, and scales linearly until 1.5x (50 EVs). The bonus thereafter has diminishing returns relative to the number of EVs gained, but has no limit.
+                    The EV damage multiplier is multiplicative, and scales linearly until 1.5x (50 努力值). The bonus thereafter has diminishing returns relative to the number of EVs gained, but has no limit.
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">What do the Pokérus status filters mean?</div>
+                <div class="border-bottom border-dark font-weight-bold">宝可病毒状态筛选含义是什么？</div>
                 <p class="small">
-                    <code>None</code>: Pokémon that have not been infected with Pokérus.<br/>
-                    <img src='assets/images/breeding/pokerus/Infected.png'/> <code>Infected</code>: Pokémon has Pokérus, but cannot spread Pokérus or gain EVs until hatching.<br/>
-                    <img src='assets/images/breeding/pokerus/Contagious.png'/> <code>Contagious</code>: Pokémon with less than 50 EVs.<br/>
-                    <img src='assets/images/breeding/pokerus/Resistant.png'/> <code>Resistant</code>: Pokémon with 50 or more EVs. These Pokémon will still be able to spread Pokérus.
+                    <code>未感染</code>：尚未感染宝可病毒的宝可梦。<br/>
+                    <img src='assets/images/breeding/pokerus/Infected.png'/> <code>已感染</code>：已携带病毒，但需孵化后才能传播或获取努力值。<br/>
+                    <img src='assets/images/breeding/pokerus/Contagious.png'/> <code>Contagious</code>: Pokémon with less than 50 努力值.<br/>
+                    <img src='assets/images/breeding/pokerus/Resistant.png'/> <code>已免疫（抗性）</code>：努力值 ≥50，仍可继续传播宝可病毒。
                 </p>
             </div>
 
@@ -49083,111 +49083,111 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                 <h5 class="m-0 text-light font-weight-bold">挑战模式</h5>
             </div>
             <div class="px-3">
-                <div class="border-bottom border-dark font-weight-bold">What are challenge modes?</div>
+                <div class="border-bottom border-dark font-weight-bold">什么是挑战模式？</div>
                 <p class="small">
-                    They are options you can select <strong>when starting a new save</strong> to make the game harder or more complex by modifying mechanics.<br/>
-                    <strong>Note:</strong> You can deactivate the challenges at any point, but they cannot be activated later.
+                    仅在<strong>新建存档时</strong>可勾选的机制修改选项，用于提升挑战难度。<br/>
+                    <strong>注意：</strong>挑战随时可关闭，但关闭后无法再次开启。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">What do I get for activating challenge modes?</div>
+                <div class="border-bottom border-dark font-weight-bold">开启挑战模式有什么奖励？</div>
                 <p class="small">
-                    You don't get anything special for having challenges active, but each challenge will give you a ribbon on your trainer profile.
+                    没有数值奖励，但每项挑战都会在训练家名片上展示一枚专属徽带。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Regional Attack Debuff</div>
+                <div class="border-bottom border-dark font-weight-bold">地区攻击力削弱</div>
                 <p class="small">
-                    Lowers the attack of Pokémon that aren't native to the current region.<br/>
-                    The strength of the debuff is based on your highest region, not the region you are battling in.<br/>
-                    Pokémon retain 20% of their attack in Johto and this value raises by 10% each region.<br />
-                    <strong>Note:</strong> This challenge is activated by default.
+                    降低非当前地区原生宝可梦的攻击力。<br/>
+                    削弱强度取决于你已到达的最高地区，而非当前所在地区。<br/>
+                    宝可梦在城都保留 20% 攻击力，之后每多一个地区增加 10%。<br />
+                    <strong>注意：</strong>此挑战默认开启。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Require Complete Pokédex</div>
+                <div class="border-bottom border-dark font-weight-bold">要求集齐地区图鉴</div>
                 <p class="small">
-                    Requires a complete regional Pokédex before moving on to the next region.<br/>
-                    You only need <strong>one of each Pokémon</strong> to be able to move to the next region. Any form of the Pokémon is valid even if it isn't the base form.<br/>
-                    <strong>Note:</strong> This challenge is activated by default.
+                    前往下一地区前必须集齐当前地区图鉴。<br/>
+                    每种宝可梦只需<strong>拥有任意一种形态</strong>即可推进。<br/>
+                    <strong>注意：</strong>此挑战默认开启。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">No Click Attack</div>
+                <div class="border-bottom border-dark font-weight-bold">禁用点击攻击</div>
                 <p class="small">
-                    Disables the ability to use click attacks.<br/>
-                    You still can click in the very first battle of the game.
+                    禁用点击伤害。<br/>
+                    游戏最开始的初战仍允许点击。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">No Battle Items</div>
+                <div class="border-bottom border-dark font-weight-bold">禁用战斗道具</div>
                 <p class="small">
-                    Disables the usage of X Attack, X Click, Lucky Egg, Token Collector, Dowsing Machine, and Lucky Incense.<br/>
-                    You can still buy or find these items even if you can't use them.
+                    禁用力量强化、点击强化、幸运蛋、代币收集器、探宝器与幸运薰香。<br/>
+                    虽然无法使用，仍可购买或获取。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">No Master Balls</div>
+                <div class="border-bottom border-dark font-weight-bold">禁用大师球</div>
                 <p class="small">
-                    Disables the usage of Master Balls.<br/>
-                    You still can buy them, so you can complete the related achievements.
+                    禁用大师球捕捉。<br/>
+                    仍可购买以完成相关成就。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">No Oak Items</div>
+                <div class="border-bottom border-dark font-weight-bold">禁用大木博士道具</div>
                 <p class="small">
-                    Disables the usage of all Oak items.<br/>
-                    The achievements related to leveling up these items will disappear, and the percentages will be distributed among the other general achievements.<br/>
-                    In order to get the berries that mutate while using some Oak Items you can buy them in Johto berry master once you have unlocked the berry that evolves to them.
+                    禁用全部大木博士道具。<br/>
+                    与升级大木博士道具相关的成就将被隐藏，占比会重新分配给其他常规成就。<br/>
+                    原本需搭配大木博士道具变异的树果，可在解锁前置树果后直接于城都树果大师处购买。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">No Gem Upgrades</div>
+                <div class="border-bottom border-dark font-weight-bold">禁用宝石升级</div>
                 <p class="small">
-                    Disables the usage of Gems to increase damage multipliers.<br/>
-                    You can still get gems and use them to buy items such as flutes or Pokémon.
+                    禁用宝石升级属性克制倍率。<br/>
+                    仍可获取宝石并用于购买玻璃哨或宝可梦。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">No Vitamins</div>
+                <div class="border-bottom border-dark font-weight-bold">禁用增强剂</div>
                 <p class="small">
-                    Disables the usage of vitamins.<br/>
-                    You can still buy and find them, so the related achievements can still be completed. After getting them you can get a money refund by inputting the code: "REFUND-VITAMINS" (one use only).
+                    禁用增强剂。<br/>
+                    仍可购买与收集以完成成就，之后可输入兑换码「REFUND-VITAMINS」退还金币（仅限一次）。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Slow EVs</div>
+                <div class="border-bottom border-dark font-weight-bold">慢速努力值</div>
                 <p class="small">
-                    Gain EVs 10x times slower.<br/>
-                    If the challenge is deactivated, the EVs will get multiplied back.
+                    努力值获取速度变为原来的 1/10。<br/>
+                    若中途关闭此挑战，已有努力值会自动补回 10 倍。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Real Evolution</div>
+                <div class="border-bottom border-dark font-weight-bold">真实进化</div>
                 <p class="small">
-                    Your Pokémon go away when they evolve.<br/>
-                    When your Pokémon evolve their stats are carried over to the evolution. This includes times hatched, EVs, and shiny status.<br/>
-                    If the base Pokémon had a Held Item, it will be carried over to the evolution unless the item is incompatible. For example, Light Ball won't be transferred to a Raichu but a Magnet will.<br/>
-                    Baby Pokémon aren't considered evolutions but gifts.
+                    宝可梦进化后原形态将被移除。<br/>
+                    进化时会继承孵化次数、努力值与闪光状态。<br/>
+                    若原形态携带道具且进化形态兼容，道具会一并继承（如电气球无法传给雷丘，磁铁可以）。<br/>
+                    幼年宝可梦不视为退化或进化，而是独立赠予。
                 </p>
             </div>
 
             <div class="bg-primary rounded-0 px-3 py-2 mb-2">
-                <h5 class="m-0 text-light font-weight-bold">Development</h5>
+                <h5 class="m-0 text-light font-weight-bold">开发与致谢</h5>
             </div>
             <div class="px-3">
-                <div class="border-bottom border-dark font-weight-bold">When will the development version be fully released?</div>
+                <div class="border-bottom border-dark font-weight-bold">游戏什么时候发布正式版？</div>
                 <p class="small">
-                    There are currently no plans for a &quot;final release&quot;.<br/>
-                    Maybe once all the regions are added that will be version <code>1.0.0</code>.
+                    目前没有所谓“最终正式版”的固定时间表。<br/>
+                    或许在所有地区实装完成后会命名为 <code>1.0.0</code>。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">When will more regions be added?</div>
+                <div class="border-bottom border-dark font-weight-bold">新地区什么时候更新？</div>
                 <p class="small">
-                    This is a current priority, but there are no set timelines; it will be ready when it is ready.
+                    这是开发优先级很高的内容，但没有固定排期，做好就会发布。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">Who are the awesome people developing this game?</div>
+                <div class="border-bottom border-dark font-weight-bold">这款游戏是由谁开发的？</div>
                 <p class="small">
-                    The original game was developed by @IshaD#1866, who has since decided to stop work on this project.<br/>
-                    Since then, lots of people have helped by contributing code via GitHub.
+                    原版由 @IshaD#1866 发起开发，后已停止维护该项目。<br/>
+                    此后由大量社区开发者通过 GitHub 持续贡献代码。
                 </p>
 
-                <div class="border-bottom border-dark font-weight-bold">How can I help with development?</div>
+                <div class="border-bottom border-dark font-weight-bold">如何参与原版开发贡献？</div>
                 <p class="small">
-                    The GitHub repo is located here:<br/>
+                    原版 GitHub 仓库位于：<br/>
                     <a href="https://github.com/pokeclicker/pokeclicker" target="_blank">https://github.com/pokeclicker/pokeclicker</a><br/>
-                    Any new issues, suggestions or code contributions are always welcomed.<br/>
-                    You may even earn the @Poké Crew, @Code Contributor or @Developer roles in Discord.
+                    欢迎提交 Issue、建议或代码 PR。<br/>
+                    还可能获得 Discord 社区的贡献者身份组。
                 </p>
             </div>
         </div>
@@ -49258,8 +49258,8 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                 <table class="table table-striped table-hover table-bordered table-sm m-0">
                     <thead>
                       <tr>
-                        <th colspan="2">Credited individual</th>
-                        <th>Contributed sprites</th>
+                        <th colspan="2">贡献者</th>
+                        <th>立绘/美术贡献</th>
                       </tr>
                     </thead>
                     <tbody data-bind="foreach: SpriteCredits">
@@ -49277,8 +49277,8 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                 <table class="table table-striped table-hover table-bordered table-sm m-0">
                     <thead>
                       <tr>
-                        <th colspan="2">Credited individual</th>
-                        <th>Code Contributions</th>
+                        <th colspan="2">贡献者</th>
+                        <th>代码贡献</th>
                       </tr>
                     </thead>
                     <tbody data-bind="foreach: CodeCredits">
@@ -49305,7 +49305,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5>External Links</h5>
+                <h5>外部链接</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="关闭">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -49313,19 +49313,19 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
 
             <div class="modal-body text-left">
                 <p><h5 class="text-primary"><strong>Discord:</strong></h5></p>
-                <span class="text-muted">Join the Discord server to join the conversation: <a href="https://discord.gg/a6DFe4p" target="_blank">https://discord.gg/a6DFe4p</a></span>
+                <span class="text-muted">加入官方 Discord 社区参与讨论： <a href="https://discord.gg/a6DFe4p" target="_blank">https://discord.gg/a6DFe4p</a></span>
 
                 <p><h5 class="text-primary"><strong>Github:</strong></h5></p>
-                <span class="text-muted">Help make Pokeclicker even better! Contribute to the project by sharing your ideas on our Github: <a href="https://github.com/pokeclicker/pokeclicker" target="_blank">https://github.com/pokeclicker/pokeclicker</a></span>
+                <span class="text-muted">前往原版 GitHub 仓库提出建议或参与贡献： <a href="https://github.com/pokeclicker/pokeclicker" target="_blank">https://github.com/pokeclicker/pokeclicker</a></span>
 
                 <p><h5 class="text-primary"><strong>Subreddit:</strong></h5></p>
-                <span class="text-muted">Check out some of the trending posts from the PokéClicker community: <a href="https://www.reddit.com/r/PokeClicker/" target="_blank">https://www.reddit.com/r/PokeClicker/</a></span>
+                <span class="text-muted">浏览 PokéClicker 社区热门讨论帖： <a href="https://www.reddit.com/r/PokeClicker/" target="_blank">https://www.reddit.com/r/PokeClicker/</a></span>
 
                 <p><h5 class="text-primary"><strong>Wiki:</strong></h5></p>
-                <span class="text-muted">Check out the community wiki to learn more information about PokéClicker: <a href="https://wiki.pokeclicker.com/" target="_blank">https://wiki.pokeclicker.com/</a></span>
+                <span class="text-muted">访问社区 Wiki 百科查询详细资料： <a href="https://wiki.pokeclicker.com/" target="_blank">https://wiki.pokeclicker.com/</a></span>
 
                 <p><h5 class="text-primary"><strong>Companion Tool:</strong></h5></p>
-                <span class="text-muted">Check out the Companion Tool for more information about your save file: <a href="https://companion.pokeclicker.com/" target="_blank">https://companion.pokeclicker.com/</a></span>
+                <span class="text-muted">使用存档伴侣工具查看存档详细分析： <a href="https://companion.pokeclicker.com/" target="_blank">https://companion.pokeclicker.com/</a></span>
             </div>
             
             <div class="modal-footer">
@@ -49402,18 +49402,18 @@ aria-labelledby="startSequenceModalLabel" aria-hidden="true">
             </div>
             <div class="modal-body">
                 <p>
-                Hello, there! Welcome to the world of Pokémon!<br/>
-                My name is Oak. People affectionately refer to me as the Pokémon Professor.<br/>
-                This world is inhabited by creatures called Pokémon!<br/>
-                For some people, Pokémon are pets. Other use them for battling.<br/>
-                As for myself… I study Pokémon as a profession.<br/>
-                However, your very own Pokémon legend is about to unfold!<br/>
-                A world of dreams and adventures with Pokémon awaits! Let's go!
+                你好呀！欢迎来到宝可梦的世界！<br/>
+                我的名字是大木，大家都亲切地称我为宝可梦博士。<br/>
+                这个世界生活着叫做“宝可梦”的生物！<br/>
+                有人把它们当成伙伴，也有人和它们一起对战。<br/>
+                至于我嘛……我正在专心研究宝可梦。<br/>
+                而属于你自己的宝可梦冒险传奇，即将展开！<br/>
+                梦想与冒险的宝可梦世界正等着你！出发吧！
                 </p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-warning mr-auto" href="#challengeModeModal" data-toggle="modal">挑战模式</button>
-                <button type="button" class="btn btn-primary" data-dismiss="modal">Next</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal">下一步</button>
             </div>
         </div>
     </div>
@@ -49433,8 +49433,8 @@ aria-labelledby="pickStarterTutorialModalLabel" aria-hidden="true">
            </div>
        </div>
        <div class="modal-body">
-           <p id="pickStarterTutorialModalText">Oh No! We got ambushed by these Pokémon!<br>
-               I can only hold off two! Pick the one you want to fight!</p>
+           <p id="pickStarterTutorialModalText">糟糕！我们被这些宝可梦埋伏了！<br>
+               我最多只能牵制住两只！快选一只由你来迎战吧！</p>
            <div class="row justify-content-center">
                <div class="col-lg-8">
                    <div id="starterSelection" class="row">
@@ -49456,7 +49456,7 @@ aria-labelledby="pickStarterTutorialModalLabel" aria-hidden="true">
                    </div>
                </div>
            </div>
-           <p>You can click on it to inflict damage</p>
+           <p>你可以不断点击它来造成伤害</p>
        </div>
    </div>
 </div>
@@ -49511,11 +49511,11 @@ aria-labelledby="starterCaughtModalLabel" aria-hidden="true">
        </div>
        <div class="modal-body">
            <p>
-               Hm! Excellent! You have caught your first Pokémon!<br>
-               This is where your journey begins. <br>
-               You can progress to the next route after you have defeated 10 Pokémon.<br>
-               To help you on your journey, I will give you these <b>Key Items</b>!<br>
-               You can view all your <b>Key Items</b> in the start menu.<br>
+               嗯！太棒了！你成功捕捉到了第一只宝可梦！<br>
+               你的旅程就从这里正式开始。<br>
+               击败 10 只宝可梦后即可前往下一条道路。<br>
+               为了协助你的旅途，我送给你这些<b>重要道具</b>！<br>
+               你可以在菜单的「重要道具」中随时查看它们。<br>
            </p>
            <div class="row justify-content-center">
                <div class="col-sm-3">
@@ -49524,7 +49524,7 @@ aria-labelledby="starterCaughtModalLabel" aria-hidden="true">
                            class="key-item"
                            src="assets/images/keyitems/Teachy_tv.png"/>
                    <br>
-                   <p>Teachy TV</p>
+                   <p>教学电视</p>
                </div>
                <div class="col-sm-3">
                    <img
@@ -49532,7 +49532,7 @@ aria-labelledby="starterCaughtModalLabel" aria-hidden="true">
                            class="key-item"
                            src="assets/images/keyitems/Coin_case.png"/>
                    <br>
-                   <p>Coin Case</p>
+                   <p>代币盒</p>
                </div>
                <div class="col-sm-3">
                    <img
@@ -49540,14 +49540,14 @@ aria-labelledby="starterCaughtModalLabel" aria-hidden="true">
                            class="key-item"
                            src="assets/images/keyitems/Pokeball_bag.png"/>
                    <br>
-                   <p>Poké Ball Bag</p>
+                   <p>精灵球袋</p>
                </div>
 
            </div>
 
        </div>
        <div class="modal-footer">
-           <button type="button" class="btn btn-primary" data-dismiss="modal">Next</button>
+           <button type="button" class="btn btn-primary" data-dismiss="modal">下一步</button>
        </div>
    </div>
 </div>
@@ -49569,43 +49569,43 @@ aria-labelledby="hallOfFameModalLabel" aria-hidden="true">
        <div class="modal-body">
            <p>
                 <p data-bind="visible: player.region == GameConstants.Region.kanto">
-                    So, you won! Congratulations!<br/>
-                    You are the new Pokémon League champion!<br/>
-                    You have grown up so much since you first left with <span data-bind="text: PokemonHelper.getPokemonById(GameConstants.RegionalStarters[GameConstants.Region.kanto][player.regionStarters[GameConstants.Region.kanto]()]).name">starter</span>!<br/>
+                    你赢了！恭喜你！<br/>
+                    你成为了新的宝可梦联盟冠军！<br/>
+                    自从你和 <span data-bind="text: PokemonHelper.getPokemonById(GameConstants.RegionalStarters[GameConstants.Region.kanto][player.regionStarters[GameConstants.Region.kanto]()]).name">初始宝可梦</span> 一起出发以来，你成长了太多！<br/>
                     <br/>
-                    There are many more regions to explore!
+                    还有更多精彩的地区等着你去探索！
                 </p>
                 <p data-bind="visible: player.region == GameConstants.Region.johto">
-                    I heard from Professor Elm that you had just conquered the Johto Pokémon League! Congratulations!<br/>
-                    You are the new Johto League champion!
+                    空木博士告诉我，你刚征服了城都联盟！恭喜你！<br/>
+                    你成为了新的城都联盟冠军！
                 </p>
                 <p data-bind="visible: player.region == GameConstants.Region.hoenn">
-                    Professor Birch told me that you just beat the Hoenn Pokémon League! Congratulations!<br/>
-                    You are the new Hoenn League champion!
+                    小田卷博士告诉我，你刚击败了丰缘联盟！恭喜你！<br/>
+                    你成为了新的丰缘联盟冠军！
                 </p>
                 <p data-bind="visible: player.region == GameConstants.Region.sinnoh">
-                    I heard from Professor Rowan that you had just conquered the Sinnoh Pokémon League! Congratulations!<br/>
-                    You are the new Sinnoh League champion!
+                    山梨博士告诉我，你刚征服了神奥联盟！恭喜你！<br/>
+                    你成为了新的神奥联盟冠军！
                 </p>
                 <p data-bind="visible: player.region == GameConstants.Region.unova">
-                    Professor Juniper told me that you also beat the Unova Pokémon League! Congratulations!<br/>
-                    You are the new Unova League champion!
+                    红豆杉博士告诉我，你也击败了合众联盟！恭喜你！<br/>
+                    你成为了新的合众联盟冠军！
                 </p>
                 <p data-bind="visible: player.region == GameConstants.Region.kalos">
-                    Professor Sycamore just told me. You are unstoppable! Congratulations!<br/>
-                    You are the new Kalos League champion!
+                    布拉塔诺博士刚告诉我，你简直势不可挡！恭喜你！<br/>
+                    你成为了新的卡洛斯联盟冠军！
                 </p>
                 <p data-bind="visible: player.region == GameConstants.Region.alola">
-                    Professor Kukui told me that you just beat the Alola Pokémon League! Congratulations!<br/>
-                    You are the new Alola League champion!
+                    库库伊博士告诉我，你刚击败了阿罗拉联盟！恭喜你！<br/>
+                    你成为了新的阿罗拉联盟冠军！
                 </p>
                 <p data-bind="visible: player.region == GameConstants.Region.galar">
-                    Professor Magnolia told me that you just beat the Galar Pokémon League! Congratulations!<br/>
-                    You are the new Galar League champion!
+                    木兰博士告诉我，你刚击败了伽勒尔联盟！恭喜你！<br/>
+                    你成为了新的伽勒尔联盟冠军！
                 </p>
 
                 <p data-bind="visible: App.game.challenges.list.requireCompletePokedex.active()">
-                    In order to move on you will need to capture all available Pokémon from the current region!
+                    若要前往下一地区，请先集齐当前地区的全部宝可梦！
                 </p>
            </p>
        </div>
@@ -49631,23 +49631,23 @@ aria-labelledby="hallOfFameModalLabel" aria-hidden="true">
            <div class="modal-body">
                <p>
                    <!-- ko if: App.game.challenges.list.requireCompletePokedex.active() -->
-                   <strong>Congratulations on completing the <span data-bind="text: GameConstants.camelCaseToString(GameConstants.Region[player.highestRegion()])"></span> Pokédex!</strong><br />
+                   <strong>恭喜你集齐了 <span data-bind="text: GameConstants.camelCaseToString(GameConstants.Region[player.highestRegion()])"></span> 地区图鉴！</strong><br />
                    <!-- /ko -->
-                   You can now travel on to <span data-bind="text: GameConstants.camelCaseToString(GameConstants.Region[player.highestRegion() + 1])"></span>!<br />
+                   你现在可以前往 <span data-bind="text: GameConstants.camelCaseToString(GameConstants.Region[player.highestRegion() + 1])"></span>!<br />
                    <br />
-                   <strong>There are a few things you should know before you depart:</strong><br />
-                   You will gain <strong data-bind="text: App.game.breeding.queueSlotsGainedFromRegion(player.highestRegion())"></strong> queue slots in the Hatchery.<br /><br />
+                   <strong>出发前有几点需要了解：</strong><br />
+                   你将在培育屋额外获得 <strong data-bind="text: App.game.breeding.queueSlotsGainedFromRegion(player.highestRegion())"></strong> 个培育队列槽位。<br /><br />
                    <!-- ko if: App.game.challenges.list.regionalAttackDebuff.active() -->
-                   When Pokémon are in a Region they're not native to, they will only retain <strong data-bind="text: App.game.party.getRegionAttackMultiplier(player.highestRegion() + 1).toLocaleString('en-US',{style: 'percent'})"></strong> of their total attack.<br /><br />
+                   非当前地区原生的宝可梦在战斗中只会保留 <strong data-bind="text: App.game.party.getRegionAttackMultiplier(player.highestRegion() + 1).toLocaleString('en-US',{style: 'percent'})"></strong> 的攻击力。<br /><br />
                    <!-- /ko -->
                    <!-- ko if: player.highestRegion() - 2 >= GameConstants.Region.kanto -->
-                   Dungeons in the <strong data-bind="text: GameConstants.camelCaseToString(GameConstants.Region[player.highestRegion() - 2])"></strong> Region will be significantly less likely to drop Epic, Legendary, and Mythic loot.<br /><br />
+                   以下地区的地牢：<strong data-bind="text: GameConstants.camelCaseToString(GameConstants.Region[player.highestRegion() - 2])"></strong>，其史诗、传说与幻之战利品掉落率将大幅降低。<br /><br />
                    <!-- /ko -->
-                   You will also have to progress to the Dock in <span data-bind="text: GameConstants.camelCaseToString(GameConstants.Region[player.highestRegion() + 1])"></span> before you are able to travel between regions again.<br />
-                   It is recommended to download your save in case that you get stuck on your journey.
+                   你还需要先推进至 <span data-bind="text: GameConstants.camelCaseToString(GameConstants.Region[player.highestRegion() + 1])"></span> 的港口，之后才能再次往返各地区。<br />
+                   建议在出发前先下载备份一份存档以防万一。
                </p>
                <button class="btn btn-block btn-secondary" onclick="Save.download()">下载存档</button>
-               <button class="btn btn-success btn-block" onclick="MapHelper.travelToNextRegion()" data-dismiss="modal">Let's Go!</button>
+               <button class="btn btn-success btn-block" onclick="MapHelper.travelToNextRegion()" data-dismiss="modal">出发！</button>
            </div>
        </div>
     </div>
@@ -54997,8 +54997,8 @@ aria-labelledby="badgeCaseModalLabel">
         <img class="npc-gift-image mb-4" data-bind="visible: $data.giftImage, attr: { src: $data.giftImage }" />
         <div class="d-flex">
           <button type="button" class="btn btn-success col mr-1" data-dismiss="modal"
-            data-bind="click: () => $data.acceptGift()">Accept</button>
-          <button type="button" class="btn btn-primary col ml-1" data-dismiss="modal">Maybe Later</button>
+            data-bind="click: () => $data.acceptGift()">接受</button>
+          <button type="button" class="btn btn-primary col ml-1" data-dismiss="modal">以后再说</button>
         </div>
         <!-- /ko -->
       </div>
@@ -55125,7 +55125,7 @@ aria-labelledby="badgeCaseModalLabel">
                                     <div class="pokeballFilterHeader">
                                         <div class="pokeballFilterEnableToggle" data-bind="
                                             tooltip: {
-                                                title: $data.enabled() ? 'Enabled' : 'Disabled',
+                                                title: $data.enabled() ? '已启用' : '已禁用',
                                                 trigger: 'hover',
                                                 animation: false,
                                                 placement: 'bottom',
@@ -55206,7 +55206,7 @@ aria-labelledby="badgeCaseModalLabel">
                                                      Can be re-enabled in a future release if we find it is wanted
                                                     tr>
                                                     <td></td>
-                                                    <td class="p-2"><label class="m-0" data-bind="attr: { 'for': `checkbox-inverted-${$index()}` }">Invert Filter:</label></td>
+                                                    <td class="p-2"><label class="m-0" data-bind="attr: { 'for': `checkbox-inverted-${$index()}` }">反转过滤：</label></td>
                                                     <td class="p-2" data-bind="template: {
                                                         name: 'toggleSliderTemplate',
                                                         data: {
@@ -55256,7 +55256,7 @@ aria-labelledby="badgeCaseModalLabel">
                                     attr: {
                                         src: 'assets/images/pokeball/' + GameConstants.Pokeball[$data?.ball()] + '.svg'},
                                         tooltip: {
-                                            title: $data?.ball() === -1 ? 'Do not catch' : ItemList[GameConstants.Pokeball[$data?.ball()]].displayName,
+                                            title: $data?.ball() === -1 ? '不捕捉' : ItemList[GameConstants.Pokeball[$data?.ball()]].displayName,
                                             trigger: 'hover',
                                             animation: false,
                                             placement: 'bottom'
