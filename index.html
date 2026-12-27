@@ -17,10 +17,10 @@
     <script src="libs/Sortable.min.js"></script>
 
     <!-- New module-based code from './modules' -->
-    <script src="scripts/modules.min.js?v=0.10.26-zh6"></script>
+    <script src="scripts/modules.min.js?v=0.10.26-zh7"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh6"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh7"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -87,8 +87,8 @@
 </head>
 <body class="no-select" data-bind="class: 'no-select ' + Settings.getSetting('theme').observableValue() + ' ' + Settings.getSetting('backgroundImage').observableValue(), attr : {'oncontextmenu' : 'return !' + Settings.getSetting('disableRightClickMenu').observableValue().toString() + ';'}">
 <!-- imported from src\components\dynamicBackground.html -->
-<script src="chs.js?v=0.10.26-zh6"></script>
-<script src="core.js?v=0.10.26-zh6"></script>    
+<script src="chs.js?v=0.10.26-zh7"></script>
+<script src="core.js?v=0.10.26-zh7"></script>    
 <div id="dynamic-background">
     <!-- Sky -->
     <div id="sky1" class="sky sky-0" style="opacity: 1;"></div>
@@ -1627,7 +1627,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                                         attr: {src: 'assets/images/pokeball/' + GameConstants.Pokeball[$data.ball()] + '.svg'},
                                         css: { 'pokeball-selected': $data.enabled() },
                                         tooltip: {
-                                            title: $data.ball() === GameConstants.Pokeball.None ? 'Do not catch' : ItemList[GameConstants.Pokeball[$data.ball()]].displayName,
+                                            title: $data.ball() === GameConstants.Pokeball.None ? '不捕捉' : ItemList[GameConstants.Pokeball[$data.ball()]].displayName,
                                             trigger: 'hover', animation: false,
                                             placement: 'right'
                                         },
@@ -56318,7 +56318,8 @@ if (self !== top) {
 <link rel="stylesheet" href="//g8hh.github.io/static/css/kf.css" type="text/css" media="screen" charset="utf-8">
 <script src="//g8hh.github.io/static/js/kf.js"></script>
 <!-- 客服 结束 -->
-<script src="translations/popup-zh.js?v=0.10.26-zh6"></script>
-<script src="translations/pch-translation.js?v=0.10.26-zh6"></script>
+<script src="translations/dict-bundle.js?v=0.10.26-zh7"></script>
+<script src="translations/popup-zh.js?v=0.10.26-zh7"></script>
+<script src="translations/pch-translation.js?v=0.10.26-zh7"></script>
 </body>
 </html>

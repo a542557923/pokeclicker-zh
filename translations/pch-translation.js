@@ -6,7 +6,7 @@
  */
 (() => {
 'use strict';
-const PCH_LOCAL_VERSION = '0.10.26-zh1';
+const PCH_LOCAL_VERSION = '0.10.26-zh7';
 /* global 
    TownList, QuestLine:true, Notifier, MultipleQuestsQuest, App, NPC, NPCController, GameController, ko,
    GameConstants, SubRegions, Routes, GymList, Gym, Achievement, SecretAchievement, AchievementHandler, AchievementTracker,
@@ -128,59 +128,86 @@ class TranslationCore {
         }
     }
 
-    /** 正式初始化所有子模块，并尝试获取 JSON 资源 */
-    async start() {
-        Notifier.notify({
-            title: "宝可梦点击中文版",
-            message: "正在加载本地内核汉化词库……",
-            timeout: 4000,
-        });
+    /** 正式初始化所有子模块：优先同步读取内置 dict-bundle.js，彻底消除异步竞态 */
+    start() {
+        const hasFullBundle =
+            typeof window.__PCH_DICT__ === "object" &&
+            window.__PCH_DICT__ !== null &&
+            Object.values(this.modules).every(
+                (m) => m.disabled || !m.pullResource || Object.prototype.hasOwnProperty.call(window.__PCH_DICT__, m.name)
+            );
 
-        for (const module of Object.values(this.modules)) {
-            if (module.disabled) {
-                continue;
-            }
-            const moduleName = module.name;
-            if (module.pullResource) {
-                await this.#pullResource(moduleName);
-            }
-            if (module.disabled) {
-                continue;
-            }
-            try {
-                module.init();
-                if (module.exportData) {
-                    this.TranslationHelper.ExportTranslation[moduleName] = module.exportData;
+        if (hasFullBundle) {
+            // 同步极速初始化：先保持 toggleRaw = true 完成 raw* 快照与全部 data-bind 改写，随后立刻切回中文
+            this.TranslationHelper.toggleRaw = true;
+            for (const module of Object.values(this.modules)) {
+                if (module.disabled) continue;
+                const moduleName = module.name;
+                if (module.pullResource) {
+                    this.TranslationCache[moduleName] = JSON.stringify(window.__PCH_DICT__[moduleName]);
                 }
-                if (module.parser) {
-                    this.parserSubcribers.add(module.parser);
-                }
-            } catch (e) {
-                console.error(`[汉化模块加载失败]: ${moduleName}`, e);
+                this.#initModule(module);
             }
+            this.#finish(true);
+            return;
         }
 
-        this.#finish();
+        // 兜底：若缺失 dict-bundle.js，则并行 fetch（含单次重试），避免串行阻塞或单点抖动永久禁用
+        this.#startAsyncFallback();
+    }
+
+    #initModule(module) {
+        try {
+            module.init();
+            if (module.exportData) {
+                this.TranslationHelper.ExportTranslation[module.name] = module.exportData;
+            }
+            if (module.parser) {
+                this.parserSubcribers.add(module.parser);
+            }
+        } catch (e) {
+            console.error(`[汉化模块加载失败]: ${module.name}`, e);
+        }
+    }
+
+    async #startAsyncFallback() {
+        const activeModules = Object.values(this.modules).filter((m) => !m.disabled && m.pullResource);
+        await Promise.all(activeModules.map((m) => this.#pullResource(m.name)));
+        for (const module of Object.values(this.modules)) {
+            if (!module.disabled) {
+                this.#initModule(module);
+            }
+        }
+        this.#finish(false);
     }
 
     /**
-     * 获取 JSON 资源，失败时尝试从 localStorage 恢复
+     * 获取 JSON 资源（兜底模式，带重试）
      * @private
-     * @param {string} resource 资源名（与模块名相同） // TODO
+     * @param {string} resource 资源名（与模块名相同）
      */
     async #pullResource(resource) {
-        try {
-            const url = `./translations/json/${resource}.json?v=${PCH_LOCAL_VERSION}`;
-            const response = await fetch(url, { cache: "default" });
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status} (${url})`);
+        if (window.__PCH_DICT__ && Object.prototype.hasOwnProperty.call(window.__PCH_DICT__, resource)) {
+            this.TranslationCache[resource] = JSON.stringify(window.__PCH_DICT__[resource]);
+            return;
+        }
+        const url = `./translations/json/${resource}.json?v=${PCH_LOCAL_VERSION}`;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+                const response = await fetch(url, { cache: "default" });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status} (${url})`);
+                }
+                this.TranslationCache[resource] = await response.text();
+                return;
+            } catch (err) {
+                if (attempt === 1) {
+                    console.error("[PCH] 读取本地汉化文件失败:", resource, err);
+                    this.#failed.push(resource);
+                    this.modules[resource].disabled = true;
+                    this.TranslationCache[resource] = "{}";
+                }
             }
-            this.TranslationCache[resource] = await response.text();
-        } catch (err) {
-            console.error("[PCH] 读取本地汉化文件失败:", resource, err);
-            this.#failed.push(resource);
-            this.modules[resource].disabled = true;
-            this.TranslationCache[resource] = "{}";
         }
     }
 
@@ -278,15 +305,16 @@ class TranslationCore {
     };
 
     /** @private 完成所有模块加载后的通知逻辑 */
-    #finish() {
-        setTimeout(() => $('.toast:contains("正在加载本地内核汉化") [data-dismiss="toast"]').trigger("click"), 600);
+    #finish(isSync = false) {
+        // 同步模式下立刻切换为中文，彻底避免进入存档前后的竞态掉汉化
+        this.TranslationHelper.toggleRaw = false;
 
         if (this.#failed.length === 0) {
-            console.log("[PCH] 离线内核汉化加载完毕 (v" + PCH_LOCAL_VERSION + ")");
+            console.log(`[PCH] 离线内核汉化已同步就绪 (v${PCH_LOCAL_VERSION}, sync=${isSync})`);
             Notifier.notify({
                 title: "宝可梦点击中文版",
                 message: "离线汉化已就绪，请尽情游玩！",
-                timeout: 3500,
+                timeout: 2500,
             });
         } else {
             Notifier.notify({
@@ -298,15 +326,15 @@ class TranslationCore {
         GameLoadState.onLoadState(
             GameLoadState.states.running,
             () => {
-                this.TranslationHelper.toggleRaw = false;
+                if (!this.TranslationHelper.manualRaw) {
+                    this.TranslationHelper.toggleRaw = false;
+                }
             },
             true
         );
-        if (GameLoadState.getLoadState && GameLoadState.getLoadState() === GameLoadState.states.running) {
-            this.TranslationHelper.toggleRaw = false;
-        }
         window.PCH_toggleRaw = () => {
             this.TranslationHelper.toggleRaw = !this.TranslationHelper.toggleRaw;
+            this.TranslationHelper.manualRaw = this.TranslationHelper.toggleRaw;
             return this.TranslationHelper.toggleRaw ? 'EN' : 'ZH';
         };
     }
@@ -621,20 +649,26 @@ class QuestLineModule extends BaseModule {
             },
         });
 
-        // TODO 解耦
+        // TODO 解耦：保存任务原始英文描述时强制置 exporting = true，保证即使默认 toggleRaw = false 也捕获英文键
         const saveRawDescriptions = () => {
-            App.game.quests
-                .questLines()
-                .filter((questLine) => !this.#specialHookList.includes(questLine.name))
-                .flatMap((q) => q.quests())
-                .forEach((quest) => {
-                    if (!quest.rawDescription) quest.rawDescription = quest.description;
-                    if (quest instanceof MultipleQuestsQuest) {
-                        quest.quests.forEach((subQuest) => {
-                            if (!subQuest.rawDescription) subQuest.rawDescription = subQuest.description;
-                        });
-                    }
-                });
+            const prev = this.core.TranslationHelper.exporting;
+            this.core.TranslationHelper.exporting = true;
+            try {
+                App.game.quests
+                    .questLines()
+                    .filter((questLine) => !this.#specialHookList.includes(questLine.name))
+                    .flatMap((q) => q.quests())
+                    .forEach((quest) => {
+                        if (!quest.rawDescription) quest.rawDescription = quest.description;
+                        if (quest instanceof MultipleQuestsQuest) {
+                            quest.quests.forEach((subQuest) => {
+                                if (!subQuest.rawDescription) subQuest.rawDescription = subQuest.description;
+                            });
+                        }
+                    });
+            } finally {
+                this.core.TranslationHelper.exporting = prev;
+            }
         };
         GameLoadState.onLoadState(GameLoadState.states.appliedBindings, saveRawDescriptions, true);
         if (App.game?.quests?.questLines) {
@@ -2254,10 +2288,7 @@ const MODULES_LIST = [
 
 MODULES_LIST.forEach((ModuleClass) => Core.registerModule(new ModuleClass()));
 window.TranslationCore = Core;
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => Core.start(), { once: true });
-} else {
-    Core.start();
-}
+// 位于 </body> 前，DOM 与游戏脚本已解析完成，直接同步启动，抢在 ko.applyBindings 与用户点击存档前就绪
+Core.start();
 
 })();

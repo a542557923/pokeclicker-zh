@@ -114,8 +114,35 @@ const transTaskMgr = {
     },
 };
 
+const TRANS_ATTRS = ['title', 'data-original-title', 'placeholder'];
+
+function translateAttrValue(val, el) {
+    if (typeof val !== 'string' || !ASCII_LETTER_RE.test(val)) return val;
+    if (!val.includes('<')) {
+        return cnItem(val, el);
+    }
+    // 对含 HTML 的 Bootstrap tooltip 仅翻译标签间的纯文本，绝不破坏标签与属性
+    return val.replace(/(^|>)([^<>]+)(?=<|$)/g, (m, lead, seg) => (ASCII_LETTER_RE.test(seg) ? lead + cnItem(seg, el) : m));
+}
+
+function TransElementAttrs(el) {
+    if (!el || el.nodeType !== 1 || shouldSkipNode(el)) return;
+    for (let attr of TRANS_ATTRS) {
+        if (!el.hasAttribute(attr)) continue;
+        let oldVal = el.getAttribute(attr);
+        if (!oldVal || !ASCII_LETTER_RE.test(oldVal)) continue;
+        let newVal = translateAttrValue(oldVal, el);
+        if (newVal !== oldVal) {
+            el.setAttribute(attr, newVal);
+        }
+    }
+}
+
 function TransSubTextNode(node) {
     if (!node || shouldSkipNode(node)) return;
+    if (node.nodeType === 1) {
+        TransElementAttrs(node);
+    }
     if (node.childNodes && node.childNodes.length > 0) {
         for (let subnode of node.childNodes) {
             if (subnode.nodeType === 3) {
@@ -137,7 +164,8 @@ function TransSubTextNode(node) {
         transTaskMgr.doTask();
 
         const observer_config = {
-            attributes: false,
+            attributes: true,
+            attributeFilter: TRANS_ATTRS,
             characterData: true,
             childList: true,
             subtree: true,
@@ -146,7 +174,9 @@ function TransSubTextNode(node) {
             observer.disconnect();
             for (let mutation of mutations) {
                 if (shouldSkipNode(mutation.target)) continue;
-                if (mutation.target.nodeType === 3) {
+                if (mutation.type === 'attributes') {
+                    TransElementAttrs(mutation.target);
+                } else if (mutation.target.nodeType === 3) {
                     let t = mutation.target.textContent;
                     let c = cnItem(t, mutation.target);
                     if (c !== t) mutation.target.textContent = c;
@@ -167,6 +197,15 @@ function TransSubTextNode(node) {
             observer.observe(targetNode, observer_config);
         });
         observer.observe(targetNode, observer_config);
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                observer.disconnect();
+                TransSubTextNode(targetNode);
+                transTaskMgr.doTask();
+                observer.observe(targetNode, observer_config);
+            }, { once: true });
+        }
     };
 
     if (document.body) {
