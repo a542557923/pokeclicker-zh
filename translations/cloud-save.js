@@ -21,6 +21,7 @@
     const API_VERSION = '2022-11-28';
     const CHUNKED_FORMAT = 'pokeclicker-zh-cloud-chunked-v2';
     const CHUNK_BYTES = 10 * 1024; // 10 KB raw -> Base64 JSON ~13.4 KB，留足 20 KB 余量
+    const MAX_CLOUD_SLOTS = 5; // 云端存档槽位上限
 
     let _sessionToken = '';
     let _autoTimer = null;
@@ -292,6 +293,30 @@
 
     function isManifestPath(path) {
         return /\.manifest\.json$/i.test(String(path || ''));
+    }
+
+    function slotBaseFromFileName(name) {
+        return String(name || '').replace(/\.manifest\.json$/i, '').replace(/\.json$/i, '');
+    }
+
+    async function fetchRemoteSlotList(cfg, parsed) {
+        const ref = encodeURIComponent(cfg.branch || 'main');
+        const res = await githubRequest(cfg, `/repos/${parsed.normalized}/contents/saves?ref=${ref}`);
+        if (res.status === 404) {
+            return [];
+        }
+        if (!res.ok) {
+            throw new Error(describeHttpError(res.status, res.message, 'repo'));
+        }
+        const files = Array.isArray(res.data)
+            ? res.data.filter((f) => f.type === 'file' && /\.json$/i.test(f.name))
+            : [];
+        const manifestBases = new Set(
+            files.filter((f) => isManifestPath(f.name)).map((f) => slotBaseFromFileName(f.name))
+        );
+        return files
+            .filter((f) => isManifestPath(f.name) || !manifestBases.has(slotBaseFromFileName(f.name)))
+            .sort((a, b) => a.name.localeCompare(b.name));
     }
 
     function describeHttpError(status, message, context) {
@@ -566,6 +591,8 @@
     }
 
     function renderRemoteList() {
+        const countEl = document.getElementById('cloudSaveSlotCount');
+        if (countEl) countEl.textContent = `${_remoteList.length} / ${MAX_CLOUD_SLOTS}`;
         const container = document.getElementById('cloudSaveList');
         if (!container) return;
         container.textContent = '';
@@ -581,7 +608,7 @@
             row.className = 'd-flex align-items-center justify-content-between border-bottom py-2 px-1';
 
             const info = document.createElement('div');
-            info.className = 'small text-left mr-2';
+            info.className = 'small text-left mr-2 flex-grow-1';
             const title = document.createElement('div');
             title.className = 'font-weight-bold';
             const isChunked = isManifestPath(item.path);
@@ -594,16 +621,31 @@
             info.appendChild(title);
             info.appendChild(sub);
 
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'btn btn-sm btn-outline-primary flex-shrink-0';
-            btn.textContent = '拉取此档';
-            btn.addEventListener('click', () => {
+            const actions = document.createElement('div');
+            actions.className = 'd-flex flex-shrink-0';
+            actions.style.gap = '4px';
+
+            const pullBtn = document.createElement('button');
+            pullBtn.type = 'button';
+            pullBtn.className = 'btn btn-sm btn-outline-primary';
+            pullBtn.textContent = '拉取';
+            pullBtn.addEventListener('click', () => {
                 CloudSave.pull(item.path);
             });
 
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-sm btn-outline-danger';
+            delBtn.textContent = '删除';
+            delBtn.addEventListener('click', () => {
+                CloudSave.remove(item.path);
+            });
+
+            actions.appendChild(pullBtn);
+            actions.appendChild(delBtn);
+
             row.appendChild(info);
-            row.appendChild(btn);
+            row.appendChild(actions);
             container.appendChild(row);
         });
     }
@@ -767,28 +809,11 @@
             }
             if (!silent) setStatus('正在读取云端存档列表……', 'info');
             try {
-                const ref = encodeURIComponent(cfg.branch || 'main');
-                const res = await githubRequest(cfg, `/repos/${parsed.normalized}/contents/saves?ref=${ref}`);
-                if (res.status === 404) {
-                    _remoteList = [];
-                    renderRemoteList();
-                    if (!silent) setStatus('云端 saves/ 目录为空（尚未上传过存档）。', 'info');
-                    return [];
-                }
-                if (!res.ok) {
-                    throw new Error(describeHttpError(res.status, res.message, 'repo'));
-                }
-                const files = Array.isArray(res.data)
-                    ? res.data.filter((f) => f.type === 'file' && /\.json$/i.test(f.name))
-                    : [];
-                const manifestBases = new Set(
-                    files.filter((f) => isManifestPath(f.name)).map((f) => f.name.replace(/\.manifest\.json$/i, ''))
-                );
-                _remoteList = files
-                    .filter((f) => isManifestPath(f.name) || !manifestBases.has(f.name.replace(/\.json$/i, '')))
-                    .sort((a, b) => a.name.localeCompare(b.name));
+                _remoteList = await fetchRemoteSlotList(cfg, parsed);
                 renderRemoteList();
-                if (!silent) setStatus(`已加载 ${_remoteList.length} 个云端存档。`, 'success');
+                if (!silent) {
+                    setStatus(_remoteList.length ? `已加载 ${_remoteList.length}/${MAX_CLOUD_SLOTS} 个云端存档。` : '云端 saves/ 目录为空（尚未上传过存档）。', _remoteList.length ? 'success' : 'info');
+                }
                 return _remoteList;
             } catch (err) {
                 if (!silent) setStatus(err.message || String(err), 'danger');
@@ -833,7 +858,18 @@
                     if (!head) throw new Error('初始化仓库分支失败，请检查分支名是否正确。');
                 }
 
-                // 冲突检测：先读取当前槽位的 manifest（<1 KB）
+                // 冲突检测 + 云端槽位上限（5 个）检查
+                const slotBase = getSlotBaseName(payload.saveKey);
+                const remoteSlots = await fetchRemoteSlotList(cfg, parsed);
+                const slotExists = remoteSlots.some((f) => slotBaseFromFileName(f.name) === slotBase);
+                if (!slotExists && remoteSlots.length >= MAX_CLOUD_SLOTS) {
+                    const msg = `云端存档槽位已达上限（${remoteSlots.length}/${MAX_CLOUD_SLOTS}），请先在下方列表删除不需要的云端存档后再上传新槽位。`;
+                    setStatus(msg, 'warning');
+                    if (!isAuto) notify(msg, 'warning');
+                    _remoteList = remoteSlots;
+                    renderRemoteList();
+                    return false;
+                }
                 const existingManifest = await fetchManifest(cfg, parsed, manifestPath);
                 if (existingManifest) {
                     const cloudNewerPlaytime = (existingManifest.secondsPlayed || 0) > payload.secondsPlayed;
@@ -954,7 +990,7 @@
                 setStatus(tip, 'success');
                 if (!isAuto) notify(tip, 'success');
                 this.refreshUI();
-                this.listRemoteSaves(true);
+                await this.listRemoteSaves(true);
                 return true;
             } catch (err) {
                 const msg = err.message || String(err);
@@ -1060,6 +1096,90 @@
             }
         },
 
+        async remove(targetPath) {
+            if (_busy || !targetPath) return false;
+            if (!this.saveFormConfig()) return false;
+            const cfg = loadConfig();
+            const parsed = parseOwnerRepo(cfg.ownerRepo);
+            if (!parsed || !cfg.token) {
+                setStatus('请先填写并保存仓库名和 GitHub Token。', 'danger');
+                return false;
+            }
+            if (!window.confirm(`确定从云端仓库永久删除 ${targetPath} 及其分片文件吗？（不会影响本机存档）`)) {
+                return false;
+            }
+            _busy = true;
+            try {
+                setStatus(`正在删除云端存档 ${targetPath}……`, 'info');
+                const head = await fetchBranchHead(cfg, parsed);
+                if (!head) {
+                    setStatus('云端分支不存在或仓库为空。', 'warning');
+                    return false;
+                }
+                const treeEntries = [{ path: targetPath, mode: '100644', type: 'blob', sha: null }];
+                if (isManifestPath(targetPath)) {
+                    const manifest = await fetchManifest(cfg, parsed, targetPath);
+                    if (manifest && Array.isArray(manifest.chunks)) {
+                        const chunksDir = manifest.chunksDir || targetPath.replace(/\.manifest\.json$/i, '.chunks');
+                        for (let i = 0; i < manifest.chunks.length; i++) {
+                            treeEntries.push({
+                                path: `${chunksDir}/${padChunkIndex(i)}.gzp`,
+                                mode: '100644',
+                                type: 'blob',
+                                sha: null,
+                            });
+                        }
+                    }
+                }
+                const treeRes = await githubRequest(cfg, `/repos/${parsed.normalized}/git/trees`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ base_tree: head.treeSha, tree: treeEntries }),
+                }, 'file');
+                if (!treeRes.ok || !treeRes.data?.sha) {
+                    throw new Error(describeHttpError(treeRes.status, treeRes.message, 'file'));
+                }
+                const commitRes = await githubRequest(cfg, `/repos/${parsed.normalized}/git/commits`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: `chore: delete cloud save ${slotBaseFromFileName(targetPath.split('/').pop())}`,
+                        tree: treeRes.data.sha,
+                        parents: [head.commitSha],
+                    }),
+                }, 'file');
+                if (!commitRes.ok || !commitRes.data?.sha) {
+                    throw new Error(describeHttpError(commitRes.status, commitRes.message, 'file'));
+                }
+                const branch = encodeURIComponent(cfg.branch || 'main');
+                const refUpdateRes = await githubRequest(cfg, `/repos/${parsed.normalized}/git/refs/heads/${branch}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sha: commitRes.data.sha, force: false }),
+                }, 'file');
+                if (!refUpdateRes.ok) {
+                    throw new Error(describeHttpError(refUpdateRes.status, refUpdateRes.message, 'file'));
+                }
+                const meta = loadMeta();
+                delete meta[targetPath];
+                writeJson(META_KEY, meta);
+                _remoteList = await fetchRemoteSlotList(cfg, parsed);
+                renderRemoteList();
+                this.refreshUI();
+                const tip = `已删除云端存档 ${targetPath}（当前 ${_remoteList.length}/${MAX_CLOUD_SLOTS}）。`;
+                setStatus(tip, 'success');
+                notify(tip, 'info');
+                return true;
+            } catch (err) {
+                const msg = err.message || String(err);
+                setStatus(msg, 'danger');
+                notify(`删除失败：${msg}`, 'danger');
+                return false;
+            } finally {
+                _busy = false;
+            }
+        },
+
         restoreLocalBackup() {
             const backup = readJson(BACKUP_KEY, null);
             if (!backup || !backup.player || !backup.save) {
@@ -1137,6 +1257,7 @@
             describeHttpError,
             formatPlaytime,
             CHUNK_BYTES,
+            MAX_CLOUD_SLOTS,
             CHUNKED_FORMAT,
             CONFIG_KEY,
             META_KEY,
