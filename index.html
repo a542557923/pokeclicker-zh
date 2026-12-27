@@ -143,8 +143,9 @@
         <div class="save-container justify-content-center container row"></div>
 
         <div class="new-import-buttons justify-content-center container row">
-            <label class="btn btn-success col-md-4 col-xs-12 mx-1" onclick="Save.key = Rand.string(6); document.querySelector('#saveSelector').remove(); App.start();">新建存档</label>
-            <label for="import-save" class="btn btn-warning col-md-4 col-xs-12 mx-1" onclick="Save.key = Rand.string(6);">导入存档</label>
+            <label class="btn btn-success col-md-3 col-xs-12 mx-1" onclick="Save.key = Rand.string(6); document.querySelector('#saveSelector').remove(); App.start();">新建存档</label>
+            <label for="import-save" class="btn btn-warning col-md-3 col-xs-12 mx-1" onclick="Save.key = Rand.string(6);">导入存档</label>
+            <label class="btn btn-info col-md-3 col-xs-12 mx-1" data-toggle="modal" data-target="#cloudSaveModal" onclick="if(window.CloudSave) CloudSave.open();">云存档</label>
         </div>
 
     </div>
@@ -258,6 +259,9 @@
         </li>
         <li>
             <a class="dropdown-item" href="#saveModal" data-toggle="modal">存档 / 兑换码</a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="#cloudSaveModal" data-toggle="modal" onclick="if(window.CloudSave) CloudSave.open();">云存档</a>
         </li>
         <li>
             <a class="dropdown-item" href="#settingsModal" data-toggle="modal">设置</a>
@@ -52991,6 +52995,8 @@ aria-labelledby="badgeCaseModalLabel">
                     <hr>
                     <!-- /ko -->
 
+                    <button class="btn btn-info btn-block" data-toggle="modal" data-target="#cloudSaveModal" onclick="if(window.CloudSave) CloudSave.open();">云存档（GitHub 私有仓库）</button>
+                    <hr>
                     <button class="btn btn-primary btn-block" onClick="Save.download()">下载存档</button>
                     <i>若无法下载，可复制存档内容并自行粘贴保存到 .txt 文件中</i>
                     <button class="btn btn-primary btn-block" onclick="Save.copySaveToClipboard()">复制到剪贴板</button>
@@ -53007,6 +53013,112 @@ aria-labelledby="badgeCaseModalLabel">
 
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" data-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cloud Save Modal (pure DOM, works on saveSelector before Knockout binds) -->
+<div class="modal fade noselect" id="cloudSaveModal" tabindex="-1" role="dialog" aria-labelledby="cloudSaveModalLabel">
+    <div class="modal-dialog modal-dialog-scrollable modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="justify-content: space-around;">
+                <h5 class="modal-title" id="cloudSaveModalLabel">云存档（GitHub 私有仓库）</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body text-left">
+                <div class="border rounded p-2 mb-3 small">
+                    <div>当前状态：<strong id="cloudSaveMode">未加载</strong></div>
+                    <div>对应云端文件：<code id="cloudSaveSlotPath">-</code></div>
+                    <div>本地游玩时长：<span id="cloudSaveLocalTime">-</span></div>
+                    <div>上次同步：<span id="cloudSaveLastSync">尚未同步</span></div>
+                </div>
+
+                <div id="cloudSaveStatus" class="small mb-2 text-muted">仅在本机浏览器保存 Token，不会上传至任何第三方服务器。</div>
+
+                <div class="form-group mb-2">
+                    <label class="small font-weight-bold mb-1" for="cloudSaveRepo">私有仓库（用户名/仓库名）</label>
+                    <input type="text" class="form-control form-control-sm" id="cloudSaveRepo" placeholder="例如：你的用户名/pokeclicker-saves" autocomplete="off">
+                </div>
+                <div class="form-group mb-2">
+                    <label class="small font-weight-bold mb-1" for="cloudSaveBranch">分支</label>
+                    <input type="text" class="form-control form-control-sm" id="cloudSaveBranch" value="main" autocomplete="off">
+                </div>
+                <div class="form-group mb-2">
+                    <label class="small font-weight-bold mb-1" for="cloudSaveToken">GitHub Token（仅本机保存）</label>
+                    <div class="input-group input-group-sm">
+                        <input type="password" class="form-control" id="cloudSaveToken" placeholder="粘贴 Fine-grained PAT" autocomplete="off">
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-outline-secondary" id="cloudSaveTokenToggle" onclick="CloudSave.toggleTokenVisibility()">显示</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="custom-control custom-checkbox mb-2">
+                    <input type="checkbox" class="custom-control-input" id="cloudSaveRememberToken" checked>
+                    <label class="custom-control-label small" for="cloudSaveRememberToken">记住 Token 到本机浏览器（关闭则仅当前页面有效）</label>
+                </div>
+
+                <div class="d-flex flex-wrap mb-2" style="gap: 6px;">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="CloudSave.saveFormConfig()">保存配置</button>
+                    <button type="button" class="btn btn-sm btn-info" onclick="CloudSave.testConnection()">测试连接</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="CloudSave.clearConfig()">清除本机配置</button>
+                </div>
+
+                <details class="small mb-3">
+                    <summary class="text-info" style="cursor: pointer;">如何 3 步创建最安全的 Token？</summary>
+                    <ol class="pl-3 mt-1 mb-0 text-muted">
+                        <li>打开 GitHub 右上角头像 → Settings → Developer settings → Personal access tokens → <strong>Fine-grained tokens</strong> → Generate new token。</li>
+                        <li>Repository access 选择 <strong>Only select repositories</strong>，只勾选你的私有存档仓库（如 <code>pokeclicker-saves</code>）。</li>
+                        <li>Repository permissions 里把 <strong>Contents</strong> 设为 <strong>Read and write</strong>，生成后粘贴到上方即可。</li>
+                    </ol>
+                </details>
+
+                <hr class="my-2">
+
+                <div class="row no-gutters mb-2">
+                    <div class="col-6 pr-1">
+                        <button type="button" class="btn btn-success btn-block btn-sm" id="cloudSaveUploadBtn" onclick="CloudSave.upload()">立即上传到云端</button>
+                    </div>
+                    <div class="col-6 pl-1">
+                        <button type="button" class="btn btn-warning btn-block btn-sm" id="cloudSavePullCurrentBtn" onclick="CloudSave.pull()">从云端拉取当前槽位</button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline-warning btn-block btn-sm mb-2" id="cloudSaveRestoreBackupBtn" style="display: none;" onclick="CloudSave.restoreLocalBackup()">恢复上次拉取前本地备份</button>
+
+                <div class="border rounded p-2 mb-3 small">
+                    <div class="font-weight-bold mb-1">自动同步（可选，默认关闭）</div>
+                    <div class="form-group mb-1 d-flex align-items-center justify-content-between">
+                        <label class="mb-0 mr-2" for="cloudSaveAutoMinutes">定时自动上传</label>
+                        <select class="form-control form-control-sm" id="cloudSaveAutoMinutes" style="width: auto;" onchange="CloudSave.saveFormConfig()">
+                            <option value="0">关闭</option>
+                            <option value="15">每 15 分钟</option>
+                            <option value="30">每 30 分钟</option>
+                            <option value="60">每 60 分钟</option>
+                        </select>
+                    </div>
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input" id="cloudSaveAutoManual" onchange="CloudSave.saveFormConfig()">
+                        <label class="custom-control-label" for="cloudSaveAutoManual">点击“手动保存”时同步上传</label>
+                    </div>
+                    <div class="text-muted mt-1">自动上传若发现云端已被其他设备更新，会自动跳过以免覆盖。</div>
+                </div>
+
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="small font-weight-bold">云端存档列表（<code>saves/</code>）</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="CloudSave.listRemoteSaves()">刷新列表</button>
+                    </div>
+                    <div id="cloudSaveList" class="border rounded px-2 py-1" style="max-height: 180px; overflow-y: auto;">
+                        <div class="text-muted small py-2 text-center">点击「测试连接」或「刷新列表」查看云端存档</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
             </div>
         </div>
     </div>
@@ -56343,6 +56455,7 @@ if (self !== top) {
 <script src="translations/popup-zh.js?v=0.10.26-zh11"></script>
 <script src="translations/systems-zh.js?v=0.10.26-zh10"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh12"></script>
+<script src="translations/cloud-save.js?v=0.10.26-zh13"></script>
 <script src="translations/pch-translation.js?v=0.10.26-zh11"></script>
 </body>
 </html>

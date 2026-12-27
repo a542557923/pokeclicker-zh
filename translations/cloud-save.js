@@ -1,0 +1,838 @@
+/*
+ * 宝可梦点击 (PokéClicker) v0.10.26 - GitHub 私有仓库云存档模块
+ * 特性：
+ *   - 使用用户自己的 GitHub 私有仓库 + Fine-grained PAT（仅授权该仓库 Contents: Read and write）
+ *   - Token 仅保存在当前浏览器 localStorage，绝不写入代码或发往任何第三方服务器
+ *   - 支持多存档槽位（saves/default.json、saves/slot-<key>.json）、>1 MB 大文件 Blob 回退
+ *   - 原生 sha 并发冲突保护（409）、上传/拉取前游玩时长对比确认、拉取前自动备份本机存档可一键还原
+ *   - 兼容选档界面（未进入游戏前即可拉取云端存档）与游戏内菜单/存档弹窗
+ *   - 可选定时自动上传（默认关闭）与“手动保存时同步上传”（默认关闭）
+ */
+(() => {
+    'use strict';
+
+    // 注意：绝不能以 "save" 开头，以免被 SaveSelector.loadSaves() 误识别为游戏存档槽
+    const CONFIG_KEY = 'pch_cloud_save_config';
+    const META_KEY = 'pch_cloud_meta';
+    const BACKUP_KEY = 'pch_cloud_local_backup';
+    const API_BASE = 'https://api.github.com';
+    const API_VERSION = '2022-11-28';
+    const CLOUD_FORMAT = 'pokeclicker-zh-cloud-v1';
+
+    let _sessionToken = '';
+    let _autoTimer = null;
+    let _busy = false;
+    let _storeHooked = false;
+    let _remoteList = [];
+
+    function readJson(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+            return fallback;
+        }
+    }
+
+    function writeJson(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function loadConfig() {
+        const raw = readJson(CONFIG_KEY, {});
+        const interval = Number(raw.autoSyncMinutes);
+        return {
+            ownerRepo: typeof raw.ownerRepo === 'string' ? raw.ownerRepo.trim() : '',
+            branch: typeof raw.branch === 'string' && raw.branch.trim() ? raw.branch.trim() : 'main',
+            rememberToken: raw.rememberToken !== false,
+            token: raw.rememberToken !== false ? (typeof raw.token === 'string' ? raw.token.trim() : '') : _sessionToken,
+            autoSyncMinutes: [0, 15, 30, 60].includes(interval) ? interval : 0,
+            autoOnManualSave: !!raw.autoOnManualSave,
+        };
+    }
+
+    function saveConfig(cfg) {
+        _sessionToken = cfg.token || '';
+        writeJson(CONFIG_KEY, {
+            ownerRepo: cfg.ownerRepo.trim(),
+            branch: (cfg.branch || 'main').trim(),
+            rememberToken: !!cfg.rememberToken,
+            token: cfg.rememberToken ? (cfg.token || '').trim() : '',
+            autoSyncMinutes: [0, 15, 30, 60].includes(Number(cfg.autoSyncMinutes)) ? Number(cfg.autoSyncMinutes) : 0,
+            autoOnManualSave: !!cfg.autoOnManualSave,
+        });
+    }
+
+    function loadMeta() {
+        const raw = readJson(META_KEY, {});
+        return raw && typeof raw === 'object' ? raw : {};
+    }
+
+    function setSlotMeta(remotePath, info) {
+        const meta = loadMeta();
+        meta[remotePath] = Object.assign({}, meta[remotePath] || {}, info);
+        writeJson(META_KEY, meta);
+    }
+
+    function getSlotMeta(remotePath) {
+        const meta = loadMeta();
+        return meta[remotePath] || {};
+    }
+
+    function isInGame() {
+        return typeof App !== 'undefined' && !!App.game && typeof player !== 'undefined' && !!player && !document.getElementById('saveSelector');
+    }
+
+    function sanitizeKey(key) {
+        return String(key || '').replace(/[^A-Za-z0-9_-]/g, '_');
+    }
+
+    function getRemotePath(saveKey) {
+        const k = String(saveKey || '');
+        if (!k) return 'saves/default.json';
+        return `saves/slot-${sanitizeKey(k)}.json`;
+    }
+
+    function getCurrentSaveKey() {
+        return typeof Save !== 'undefined' && typeof Save.key === 'string' ? Save.key : '';
+    }
+
+    function parseOwnerRepo(ownerRepo) {
+        const clean = String(ownerRepo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+        const parts = clean.split('/').filter(Boolean);
+        if (parts.length !== 2) return null;
+        if (!/^[A-Za-z0-9_.-]+$/.test(parts[0]) || !/^[A-Za-z0-9_.-]+$/.test(parts[1])) return null;
+        return { owner: parts[0], repo: parts[1], normalized: `${parts[0]}/${parts[1]}` };
+    }
+
+    function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        const chunkSize = 0x8000;
+        const parts = [];
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+            parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize)));
+        }
+        return btoa(parts.join(''));
+    }
+
+    function base64ToUtf8(b64) {
+        const clean = String(b64 || '').replace(/\s+/g, '');
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+    }
+
+    function encodeRepoPath(path) {
+        return String(path || '').split('/').map(encodeURIComponent).join('/');
+    }
+
+    function formatPlaytime(seconds) {
+        const s = Math.max(0, Math.floor(Number(seconds) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        if (h > 0) return `${h} 小时 ${m} 分钟`;
+        if (m > 0) return `${m} 分钟`;
+        return `${s} 秒`;
+    }
+
+    function formatLocalTime(iso) {
+        if (!iso) return '未知';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function extractSecondsPlayed(saveObj) {
+        const v = saveObj?.statistics?.secondsPlayed;
+        return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+    }
+
+    function extractRegion(playerObj) {
+        const r = playerObj?._region ?? playerObj?.region;
+        return typeof r === 'number' ? r : 0;
+    }
+
+    function extractTrainerName(saveObj) {
+        return typeof saveObj?.profile?.name === 'string' ? saveObj.profile.name : '';
+    }
+
+    function getRegionName(regionIdx) {
+        try {
+            const names = {
+                0: '关都',
+                1: '城都',
+                2: '丰缘',
+                3: '神奥',
+                4: '合众',
+                5: '卡洛斯',
+                6: '阿罗拉',
+                7: '伽勒尔',
+                8: '洗翠',
+                9: '帕底亚',
+            };
+            return names[regionIdx] || `地区 #${regionIdx}`;
+        } catch (_) {
+            return '';
+        }
+    }
+
+    function buildLocalPayload() {
+        const saveKey = getCurrentSaveKey();
+        if (isInGame() && typeof Save !== 'undefined' && typeof Save.getSaveObject === 'function') {
+            Save.store(player, false);
+        }
+        const rawPlayer = localStorage.getItem(`player${saveKey}`);
+        const rawSave = localStorage.getItem(`save${saveKey}`);
+        const rawSettings = localStorage.getItem(`settings${saveKey}`);
+        if (!rawPlayer || !rawSave) {
+            throw new Error('当前没有可上传的本地存档数据。');
+        }
+        const playerObj = JSON.parse(rawPlayer);
+        const saveObj = JSON.parse(rawSave);
+        const settingsObj = rawSettings ? JSON.parse(rawSettings) : {};
+        const version = (typeof App !== 'undefined' && App.game?.update?.version) ? App.game.update.version : '0.10.26';
+        return {
+            format: CLOUD_FORMAT,
+            version,
+            saveKey,
+            savedAt: new Date().toISOString(),
+            secondsPlayed: extractSecondsPlayed(saveObj),
+            region: extractRegion(playerObj),
+            trainerName: extractTrainerName(saveObj),
+            player: playerObj,
+            save: saveObj,
+            settings: settingsObj,
+            extras: {
+                mapColorsFlag: localStorage.getItem(`pch_map_colors_v1_${saveKey}`),
+                safariAutoPrefs: localStorage.getItem('pch_safari_auto_prefs'),
+            },
+        };
+    }
+
+    function validateCloudPayload(json) {
+        if (!json || typeof json !== 'object' || !json.player || !json.save) {
+            throw new Error('云端文件内容不是有效的 PokéClicker 存档 JSON。');
+        }
+        return json;
+    }
+
+    function describeHttpError(status, message, context) {
+        const msg = String(message || '');
+        if (status === 401) {
+            return 'Token 无效或已过期，请检查 Fine-grained PAT。';
+        }
+        if (status === 403) {
+            if (/rate limit/i.test(msg)) {
+                return '触发 GitHub API 频率限制，请稍后再试。';
+            }
+            return '权限不足，请确认 Token 已授予该私有仓库 Contents: Read and write 权限。';
+        }
+        if (status === 404) {
+            if (context === 'repo') {
+                return '找不到该仓库或无权访问，请检查「用户名/仓库名」及 Token 仓库授权范围。';
+            }
+            return '云端暂未找到对应文件。';
+        }
+        if (status === 409) {
+            return '发生并发冲突（另一台设备刚更新过该存档），请先拉取或稍后重试。';
+        }
+        return `GitHub API 请求失败（HTTP ${status}）${msg ? '：' + msg : ''}`;
+    }
+
+    async function githubRequest(cfg, path, options = {}, context = '') {
+        const parsed = parseOwnerRepo(cfg.ownerRepo);
+        if (!parsed) throw new Error('仓库格式不正确，请填写「用户名/仓库名」。');
+        if (!cfg.token) throw new Error('请先填写 GitHub Fine-grained Token。');
+
+        const url = `${API_BASE}${path}`;
+        const headers = Object.assign({
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: 'application/vnd.github+json',
+            'X-GitHub-Api-Version': API_VERSION,
+        }, options.headers || {});
+
+        let resp;
+        try {
+            resp = await fetch(url, {
+                method: options.method || 'GET',
+                headers,
+                body: options.body,
+                cache: 'no-store',
+            });
+        } catch (_) {
+            throw new Error('网络请求失败，无法连接 api.github.com（若当前环境需代理请先开启）。');
+        }
+
+        if (options.raw && resp.ok) {
+            return { ok: true, status: resp.status, text: await resp.text() };
+        }
+
+        let data = null;
+        const text = await resp.text();
+        if (text) {
+            try { data = JSON.parse(text); } catch (_) { data = null; }
+        }
+        return {
+            ok: resp.ok,
+            status: resp.status,
+            data,
+            message: data?.message || text.slice(0, 200),
+        };
+    }
+
+    async function fetchRemoteFile(cfg, remotePath, parsed) {
+        const ref = encodeURIComponent(cfg.branch || 'main');
+        const res = await githubRequest(cfg, `/repos/${parsed.normalized}/contents/${encodeRepoPath(remotePath)}?ref=${ref}`);
+        if (res.status === 404) {
+            return null;
+        }
+        if (!res.ok) {
+            throw new Error(describeHttpError(res.status, res.message, 'file'));
+        }
+        const sha = res.data?.sha;
+        let rawText = '';
+        if (res.data?.content) {
+            rawText = base64ToUtf8(res.data.content);
+        } else if (sha) {
+            // 超过 1 MB 的文件 Contents API 不内联返回 content，回退到 Git Blob Raw 读取
+            const blobRes = await githubRequest(cfg, `/repos/${parsed.normalized}/git/blobs/${encodeURIComponent(sha)}`, {
+                headers: { Accept: 'application/vnd.github.raw' },
+                raw: true,
+            });
+            if (!blobRes.ok) {
+                throw new Error(describeHttpError(blobRes.status, blobRes.message, 'file'));
+            }
+            rawText = blobRes.text;
+        } else {
+            throw new Error('未能读取云端存档内容。');
+        }
+        const json = validateCloudPayload(JSON.parse(rawText));
+        return {
+            sha,
+            size: res.data?.size || rawText.length,
+            json,
+            secondsPlayed: typeof json.secondsPlayed === 'number' ? json.secondsPlayed : extractSecondsPlayed(json.save),
+            savedAt: json.savedAt || '',
+            trainerName: json.trainerName || extractTrainerName(json.save),
+            region: typeof json.region === 'number' ? json.region : extractRegion(json.player),
+        };
+    }
+
+    function notify(message, type = 'info') {
+        if (typeof Notifier !== 'undefined' && Notifier.notify && typeof NotificationConstants !== 'undefined') {
+            const opt = NotificationConstants.NotificationOption[type] ?? NotificationConstants.NotificationOption.info;
+            Notifier.notify({
+                title: 'GitHub 云存档',
+                message,
+                type: opt,
+                timeout: type === 'danger' ? 10000 : 5000,
+            });
+        }
+    }
+
+    function setStatus(message, tone = 'muted') {
+        const el = document.getElementById('cloudSaveStatus');
+        if (!el) return;
+        el.textContent = message;
+        el.className = `small mb-2 text-${tone}`;
+    }
+
+    function backupLocalSave(saveKey) {
+        const backup = {
+            backedUpAt: new Date().toISOString(),
+            saveKey,
+            player: localStorage.getItem(`player${saveKey}`),
+            save: localStorage.getItem(`save${saveKey}`),
+            settings: localStorage.getItem(`settings${saveKey}`),
+            mapColorsFlag: localStorage.getItem(`pch_map_colors_v1_${saveKey}`),
+            safariAutoPrefs: localStorage.getItem('pch_safari_auto_prefs'),
+        };
+        writeJson(BACKUP_KEY, backup);
+    }
+
+    function applyCloudPayload(targetKey, payload, sha) {
+        backupLocalSave(targetKey);
+        localStorage.setItem(`player${targetKey}`, JSON.stringify(payload.player));
+        localStorage.setItem(`save${targetKey}`, JSON.stringify(payload.save));
+        if (payload.settings && typeof payload.settings === 'object') {
+            localStorage.setItem(`settings${targetKey}`, JSON.stringify(payload.settings));
+        } else {
+            localStorage.removeItem(`settings${targetKey}`);
+        }
+        if (payload.extras?.mapColorsFlag) {
+            localStorage.setItem(`pch_map_colors_v1_${targetKey}`, String(payload.extras.mapColorsFlag));
+        }
+        if (payload.extras?.safariAutoPrefs) {
+            localStorage.setItem('pch_safari_auto_prefs', String(payload.extras.safariAutoPrefs));
+        }
+        const remotePath = getRemotePath(targetKey);
+        setSlotMeta(remotePath, {
+            lastSyncedSha: sha || '',
+            lastSyncedAt: payload.savedAt || new Date().toISOString(),
+            lastAction: '拉取成功',
+            lastActionAt: new Date().toISOString(),
+        });
+        window.onbeforeunload = () => {};
+        location.reload();
+    }
+
+    function renderRemoteList() {
+        const container = document.getElementById('cloudSaveList');
+        if (!container) return;
+        container.textContent = '';
+        if (!_remoteList.length) {
+            const empty = document.createElement('div');
+            empty.className = 'text-muted small py-2 text-center';
+            empty.textContent = '云端 saves/ 目录下暂无存档文件';
+            container.appendChild(empty);
+            return;
+        }
+        _remoteList.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'd-flex align-items-center justify-content-between border-bottom py-2 px-1';
+
+            const info = document.createElement('div');
+            info.className = 'small text-left mr-2';
+            const title = document.createElement('div');
+            title.className = 'font-weight-bold';
+            title.textContent = item.path;
+            const sub = document.createElement('div');
+            sub.className = 'text-muted';
+            sub.textContent = `大小：${(item.size / 1024).toFixed(1)} KB`;
+            info.appendChild(title);
+            info.appendChild(sub);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-sm btn-outline-primary flex-shrink-0';
+            btn.textContent = '拉取此档';
+            btn.addEventListener('click', () => {
+                CloudSave.pull(item.path);
+            });
+
+            row.appendChild(info);
+            row.appendChild(btn);
+            container.appendChild(row);
+        });
+    }
+
+    function syncFormFromConfig() {
+        const cfg = loadConfig();
+        const repoEl = document.getElementById('cloudSaveRepo');
+        const branchEl = document.getElementById('cloudSaveBranch');
+        const tokenEl = document.getElementById('cloudSaveToken');
+        const rememberEl = document.getElementById('cloudSaveRememberToken');
+        const autoMinEl = document.getElementById('cloudSaveAutoMinutes');
+        const autoManualEl = document.getElementById('cloudSaveAutoManual');
+
+        if (repoEl) repoEl.value = cfg.ownerRepo;
+        if (branchEl) branchEl.value = cfg.branch;
+        if (tokenEl) tokenEl.value = cfg.token;
+        if (rememberEl) rememberEl.checked = cfg.rememberToken;
+        if (autoMinEl) autoMinEl.value = String(cfg.autoSyncMinutes);
+        if (autoManualEl) autoManualEl.checked = cfg.autoOnManualSave;
+
+        CloudSave.refreshUI();
+    }
+
+    function readConfigFromForm() {
+        const repoEl = document.getElementById('cloudSaveRepo');
+        const branchEl = document.getElementById('cloudSaveBranch');
+        const tokenEl = document.getElementById('cloudSaveToken');
+        const rememberEl = document.getElementById('cloudSaveRememberToken');
+        const autoMinEl = document.getElementById('cloudSaveAutoMinutes');
+        const autoManualEl = document.getElementById('cloudSaveAutoManual');
+        return {
+            ownerRepo: repoEl ? repoEl.value.trim() : loadConfig().ownerRepo,
+            branch: branchEl && branchEl.value.trim() ? branchEl.value.trim() : 'main',
+            token: tokenEl ? tokenEl.value.trim() : loadConfig().token,
+            rememberToken: rememberEl ? rememberEl.checked : true,
+            autoSyncMinutes: autoMinEl ? Number(autoMinEl.value) : 0,
+            autoOnManualSave: autoManualEl ? autoManualEl.checked : false,
+        };
+    }
+
+    const CloudSave = {
+        open() {
+            syncFormFromConfig();
+            this.installHooks();
+            this.applyAutoTimer();
+        },
+
+        refreshUI() {
+            const inGame = isInGame();
+            const saveKey = getCurrentSaveKey();
+            const remotePath = getRemotePath(saveKey);
+            const meta = getSlotMeta(remotePath);
+            const backup = readJson(BACKUP_KEY, null);
+
+            const modeEl = document.getElementById('cloudSaveMode');
+            if (modeEl) modeEl.textContent = inGame ? '游戏中' : '选档界面';
+
+            const slotEl = document.getElementById('cloudSaveSlotPath');
+            if (slotEl) slotEl.textContent = inGame ? remotePath : '（进入存档后自动匹配槽位，或从下方列表拉取）';
+
+            const localTimeEl = document.getElementById('cloudSaveLocalTime');
+            if (localTimeEl) {
+                if (inGame) {
+                    const sec = App.game.statistics?.secondsPlayed ? App.game.statistics.secondsPlayed() : 0;
+                    localTimeEl.textContent = formatPlaytime(sec);
+                } else {
+                    localTimeEl.textContent = '未加载存档';
+                }
+            }
+
+            const lastEl = document.getElementById('cloudSaveLastSync');
+            if (lastEl) {
+                lastEl.textContent = meta.lastActionAt
+                    ? `${meta.lastAction || '已同步'}（${formatLocalTime(meta.lastActionAt)}）`
+                    : '尚未同步';
+            }
+
+            const uploadBtn = document.getElementById('cloudSaveUploadBtn');
+            if (uploadBtn) uploadBtn.disabled = !inGame;
+
+            const pullCurrentBtn = document.getElementById('cloudSavePullCurrentBtn');
+            if (pullCurrentBtn) pullCurrentBtn.disabled = !inGame;
+
+            const restoreBtn = document.getElementById('cloudSaveRestoreBackupBtn');
+            if (restoreBtn) {
+                if (backup && backup.player && backup.save) {
+                    restoreBtn.style.display = '';
+                    restoreBtn.textContent = `恢复上次拉取前本地备份（${formatLocalTime(backup.backedUpAt)}）`;
+                } else {
+                    restoreBtn.style.display = 'none';
+                }
+            }
+        },
+
+        saveFormConfig() {
+            const cfg = readConfigFromForm();
+            if (cfg.ownerRepo && !parseOwnerRepo(cfg.ownerRepo)) {
+                setStatus('仓库格式应为「用户名/仓库名」，例如 example/pokeclicker-saves。', 'danger');
+                return false;
+            }
+            saveConfig(cfg);
+            this.applyAutoTimer();
+            this.refreshUI();
+            setStatus(cfg.rememberToken ? '配置已保存到本机浏览器（localStorage）。' : '配置已保存（Token 仅本次页面有效，刷新后需重填）。', 'success');
+            return true;
+        },
+
+        clearConfig() {
+            if (!window.confirm('确定清除本机保存的云存档仓库与 Token 配置吗？（不会删除云端或本地游戏存档）')) {
+                return;
+            }
+            _sessionToken = '';
+            localStorage.removeItem(CONFIG_KEY);
+            localStorage.removeItem(META_KEY);
+            _remoteList = [];
+            this.applyAutoTimer();
+            syncFormFromConfig();
+            renderRemoteList();
+            setStatus('已清除本机云存档配置。', 'info');
+        },
+
+        toggleTokenVisibility() {
+            const el = document.getElementById('cloudSaveToken');
+            const btn = document.getElementById('cloudSaveTokenToggle');
+            if (!el) return;
+            const show = el.type === 'password';
+            el.type = show ? 'text' : 'password';
+            if (btn) btn.textContent = show ? '隐藏' : '显示';
+        },
+
+        async testConnection() {
+            if (!this.saveFormConfig()) return;
+            const cfg = loadConfig();
+            const parsed = parseOwnerRepo(cfg.ownerRepo);
+            if (!parsed || !cfg.token) {
+                setStatus('请先填写有效的「用户名/仓库名」和 GitHub Token。', 'danger');
+                return;
+            }
+            setStatus('正在测试连接……', 'info');
+            try {
+                const res = await githubRequest(cfg, `/repos/${parsed.normalized}`, {}, 'repo');
+                if (!res.ok) {
+                    throw new Error(describeHttpError(res.status, res.message, 'repo'));
+                }
+                const isPrivate = !!res.data?.private;
+                const pushPerm = res.data?.permissions?.push;
+                const warn = !isPrivate ? '（警告：该仓库是公开的，建议改为私有！）' : (pushPerm === false ? '（警告：当前 Token 似乎没有写入权限）' : '');
+                setStatus(`连接成功：${res.data.full_name}（${isPrivate ? '私有仓库' : '公开仓库'}）${warn}`, isPrivate && pushPerm !== false ? 'success' : 'warning');
+                await this.listRemoteSaves(true);
+            } catch (err) {
+                setStatus(err.message || String(err), 'danger');
+            }
+        },
+
+        async listRemoteSaves(silent = false) {
+            const cfg = loadConfig();
+            const parsed = parseOwnerRepo(cfg.ownerRepo);
+            if (!parsed || !cfg.token) {
+                if (!silent) setStatus('请先填写并保存仓库名和 Token。', 'danger');
+                return [];
+            }
+            if (!silent) setStatus('正在读取云端存档列表……', 'info');
+            try {
+                const ref = encodeURIComponent(cfg.branch || 'main');
+                const res = await githubRequest(cfg, `/repos/${parsed.normalized}/contents/saves?ref=${ref}`);
+                if (res.status === 404) {
+                    _remoteList = [];
+                    renderRemoteList();
+                    if (!silent) setStatus('云端 saves/ 目录为空（尚未上传过存档）。', 'info');
+                    return [];
+                }
+                if (!res.ok) {
+                    throw new Error(describeHttpError(res.status, res.message, 'repo'));
+                }
+                _remoteList = Array.isArray(res.data)
+                    ? res.data.filter((f) => f.type === 'file' && /\.json$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name))
+                    : [];
+                renderRemoteList();
+                if (!silent) setStatus(`已加载 ${_remoteList.length} 个云端存档文件。`, 'success');
+                return _remoteList;
+            } catch (err) {
+                if (!silent) setStatus(err.message || String(err), 'danger');
+                return [];
+            }
+        },
+
+        async upload(options = {}) {
+            const isAuto = !!options.auto;
+            if (_busy) return false;
+            if (!isInGame()) {
+                if (!isAuto) setStatus('请先进入一个存档再上传。', 'warning');
+                return false;
+            }
+            if (!isAuto && !this.saveFormConfig()) return false;
+            const cfg = loadConfig();
+            const parsed = parseOwnerRepo(cfg.ownerRepo);
+            if (!parsed || !cfg.token) {
+                if (!isAuto) setStatus('请先填写并保存仓库名和 GitHub Token。', 'danger');
+                return false;
+            }
+
+            _busy = true;
+            try {
+                if (!isAuto) setStatus('正在检查云端版本并准备上传……', 'info');
+                const payload = buildLocalPayload();
+                const remotePath = getRemotePath(payload.saveKey);
+                const meta = getSlotMeta(remotePath);
+                const existing = await fetchRemoteFile(cfg, remotePath, parsed);
+
+                if (existing) {
+                    const cloudNewerPlaytime = existing.secondsPlayed > payload.secondsPlayed;
+                    const shaDiverged = !!meta.lastSyncedSha && existing.sha !== meta.lastSyncedSha;
+                    if (cloudNewerPlaytime || shaDiverged) {
+                        const msg = `检测到云端存档可能较新或已被其他设备修改：\n` +
+                            `• 本地：游玩 ${formatPlaytime(payload.secondsPlayed)}\n` +
+                            `• 云端：游玩 ${formatPlaytime(existing.secondsPlayed)}（${formatLocalTime(existing.savedAt)}）\n` +
+                            (isAuto ? '\n自动上传已取消，请手动打开云存档确认。' : '\n确定要用本地存档覆盖云端吗？');
+                        if (isAuto) {
+                            setSlotMeta(remotePath, { lastAction: '自动上传跳过（云端有更新）', lastActionAt: new Date().toISOString() });
+                            notify('云端存档已被其他设备更新，已跳过自动上传以免覆盖。', 'warning');
+                            setStatus('云端存档较新，已跳过自动上传。', 'warning');
+                            this.refreshUI();
+                            return false;
+                        }
+                        if (!window.confirm(msg)) {
+                            setStatus('已取消上传。', 'info');
+                            return false;
+                        }
+                    }
+                }
+
+                const contentStr = JSON.stringify(payload);
+                const b64 = utf8ToBase64(contentStr);
+                const slotLabel = payload.saveKey ? `slot-${payload.saveKey}` : 'default';
+                const body = {
+                    message: `sync ${slotLabel} | 游玩 ${formatPlaytime(payload.secondsPlayed)} | ${formatLocalTime(payload.savedAt)}`,
+                    content: b64,
+                    branch: cfg.branch || 'main',
+                };
+                if (existing?.sha) {
+                    body.sha = existing.sha;
+                }
+
+                const res = await githubRequest(cfg, `/repos/${parsed.normalized}/contents/${encodeRepoPath(remotePath)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                }, 'file');
+
+                if (!res.ok) {
+                    throw new Error(describeHttpError(res.status, res.message, 'file'));
+                }
+
+                const newSha = res.data?.content?.sha || '';
+                setSlotMeta(remotePath, {
+                    lastSyncedSha: newSha,
+                    lastSyncedAt: payload.savedAt,
+                    lastAction: isAuto ? '自动上传成功' : '上传成功',
+                    lastActionAt: new Date().toISOString(),
+                });
+                const kb = (contentStr.length / 1024).toFixed(1);
+                const tip = `已上传到 ${remotePath}（${kb} KB，游玩 ${formatPlaytime(payload.secondsPlayed)}）。`;
+                setStatus(tip, 'success');
+                if (!isAuto) notify(tip, 'success');
+                this.refreshUI();
+                this.listRemoteSaves(true);
+                return true;
+            } catch (err) {
+                const msg = err.message || String(err);
+                setStatus(msg, 'danger');
+                if (!isAuto) notify(`上传失败：${msg}`, 'danger');
+                return false;
+            } finally {
+                _busy = false;
+            }
+        },
+
+        async pull(explicitPath = '') {
+            if (_busy) return false;
+            if (!this.saveFormConfig()) return false;
+            const cfg = loadConfig();
+            const parsed = parseOwnerRepo(cfg.ownerRepo);
+            if (!parsed || !cfg.token) {
+                setStatus('请先填写并保存仓库名和 GitHub Token。', 'danger');
+                return false;
+            }
+
+            const inGame = isInGame();
+            const remotePath = explicitPath || getRemotePath(getCurrentSaveKey());
+            _busy = true;
+            try {
+                setStatus(`正在拉取 ${remotePath}……`, 'info');
+                const remote = await fetchRemoteFile(cfg, remotePath, parsed);
+                if (!remote) {
+                    setStatus(`云端未找到 ${remotePath}。`, 'warning');
+                    return false;
+                }
+
+                const targetKey = inGame
+                    ? getCurrentSaveKey()
+                    : (typeof remote.json.saveKey === 'string' ? remote.json.saveKey : '');
+                const localRaw = localStorage.getItem(`save${targetKey}`);
+                let localDesc = '（本机暂无该槽位存档）';
+                if (localRaw) {
+                    try {
+                        const localSaveObj = JSON.parse(localRaw);
+                        localDesc = `游玩 ${formatPlaytime(extractSecondsPlayed(localSaveObj))}`;
+                    } catch (_) {
+                        localDesc = '（本机已有存档）';
+                    }
+                }
+                const cloudTrainer = remote.trainerName ? `${remote.trainerName} | ` : '';
+                const confirmMsg =
+                    `即将从云端拉取：${remotePath}\n` +
+                    `• 云端：${cloudTrainer}${getRegionName(remote.region)} | 游玩 ${formatPlaytime(remote.secondsPlayed)}（${formatLocalTime(remote.savedAt)}）\n` +
+                    `• 本地目标槽位（${targetKey || 'default'}）：${localDesc}\n\n` +
+                    `拉取前会自动备份本地原档到本机浏览器，随后刷新页面加载云端存档。\n确定继续吗？`;
+
+                if (!window.confirm(confirmMsg)) {
+                    setStatus('已取消拉取。', 'info');
+                    return false;
+                }
+
+                applyCloudPayload(targetKey, remote.json, remote.sha);
+                return true;
+            } catch (err) {
+                const msg = err.message || String(err);
+                setStatus(msg, 'danger');
+                notify(`拉取失败：${msg}`, 'danger');
+                return false;
+            } finally {
+                _busy = false;
+            }
+        },
+
+        restoreLocalBackup() {
+            const backup = readJson(BACKUP_KEY, null);
+            if (!backup || !backup.player || !backup.save) {
+                setStatus('没有可恢复的本地备份。', 'warning');
+                return;
+            }
+            const k = typeof backup.saveKey === 'string' ? backup.saveKey : '';
+            if (!window.confirm(`确定恢复 ${formatLocalTime(backup.backedUpAt)} 备份的本地存档（槽位 ${k || 'default'}）吗？当前进度会被替换。`)) {
+                return;
+            }
+            localStorage.setItem(`player${k}`, backup.player);
+            localStorage.setItem(`save${k}`, backup.save);
+            if (backup.settings) {
+                localStorage.setItem(`settings${k}`, backup.settings);
+            } else {
+                localStorage.removeItem(`settings${k}`);
+            }
+            if (backup.mapColorsFlag) {
+                localStorage.setItem(`pch_map_colors_v1_${k}`, backup.mapColorsFlag);
+            }
+            if (backup.safariAutoPrefs) {
+                localStorage.setItem('pch_safari_auto_prefs', backup.safariAutoPrefs);
+            }
+            window.onbeforeunload = () => {};
+            location.reload();
+        },
+
+        applyAutoTimer() {
+            if (_autoTimer) {
+                clearInterval(_autoTimer);
+                _autoTimer = null;
+            }
+            const cfg = loadConfig();
+            if (cfg.autoSyncMinutes > 0 && parseOwnerRepo(cfg.ownerRepo) && cfg.token) {
+                _autoTimer = setInterval(() => {
+                    if (isInGame()) {
+                        CloudSave.upload({ auto: true });
+                    }
+                }, cfg.autoSyncMinutes * 60 * 1000);
+            }
+        },
+
+        installHooks() {
+            if (_storeHooked || typeof Save === 'undefined' || typeof Save.store !== 'function') return;
+            const origStore = Save.store;
+            Save.store = function (p, showNotification = false) {
+                const ret = origStore.call(this, p, showNotification);
+                if (showNotification === true && isInGame()) {
+                    const cfg = loadConfig();
+                    if (cfg.autoOnManualSave && parseOwnerRepo(cfg.ownerRepo) && cfg.token) {
+                        setTimeout(() => CloudSave.upload({ auto: true }), 100);
+                    }
+                }
+                return ret;
+            };
+            _storeHooked = true;
+        },
+
+        // 暴露内部纯函数供单测校验
+        _internal: {
+            parseOwnerRepo,
+            getRemotePath,
+            utf8ToBase64,
+            base64ToUtf8,
+            validateCloudPayload,
+            describeHttpError,
+            formatPlaytime,
+            CONFIG_KEY,
+            META_KEY,
+            BACKUP_KEY,
+        },
+    };
+
+    window.CloudSave = CloudSave;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            CloudSave.installHooks();
+            CloudSave.applyAutoTimer();
+        });
+    } else {
+        CloudSave.installHooks();
+        CloudSave.applyAutoTimer();
+    }
+})();
