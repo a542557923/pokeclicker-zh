@@ -53354,24 +53354,6 @@ aria-labelledby="badgeCaseModalLabel">
                 </div>
                 <button type="button" class="btn btn-outline-warning btn-block btn-sm mb-2" id="cloudSaveRestoreBackupBtn" style="display: none;" onclick="CloudSave.restoreLocalBackup()">恢复上次拉取前本地备份</button>
 
-                <div class="border rounded p-2 mb-3 small">
-                    <div class="font-weight-bold mb-1">自动同步（可选，默认关闭）</div>
-                    <div class="form-group mb-1 d-flex align-items-center justify-content-between">
-                        <label class="mb-0 mr-2" for="cloudSaveAutoMinutes">定时自动上传</label>
-                        <select class="form-control form-control-sm" id="cloudSaveAutoMinutes" style="width: auto;" onchange="CloudSave.saveFormConfig()">
-                            <option value="0">关闭</option>
-                            <option value="15">每 15 分钟</option>
-                            <option value="30">每 30 分钟</option>
-                            <option value="60">每 60 分钟</option>
-                        </select>
-                    </div>
-                    <div class="custom-control custom-checkbox">
-                        <input type="checkbox" class="custom-control-input" id="cloudSaveAutoManual" onchange="CloudSave.saveFormConfig()">
-                        <label class="custom-control-label" for="cloudSaveAutoManual">点击“手动保存”时同步上传</label>
-                    </div>
-                    <div class="text-muted mt-1">自动上传若发现云端已被其他设备更新，会自动跳过以免覆盖。</div>
-                </div>
-
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-1">
                         <span class="small font-weight-bold">云端存档列表（<code>saves/</code> · 最多 5 个：<span id="cloudSaveSlotCount">0 / 5</span>）</span>
@@ -56721,7 +56703,7 @@ if (self !== top) {
 <script src="translations/popup-zh.js?v=0.10.26-zh35"></script>
 <script src="translations/systems-zh.js?v=0.10.26-zh38"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh36"></script>
-<script src="translations/cloud-save.js?v=0.10.26-zh17"></script>
+<script src="translations/cloud-save.js?v=0.10.26-zh39"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh27"></script>
 <script src="translations/pch-translation.js?v=0.10.26-zh12"></script>
 </body>

@@ -24,9 +24,7 @@
     const MAX_CLOUD_SLOTS = 5; // 云端存档槽位上限
 
     let _sessionToken = '';
-    let _autoTimer = null;
     let _busy = false;
-    let _storeHooked = false;
     let _remoteList = [];
 
     function readJson(key, fallback) {
@@ -44,14 +42,11 @@
 
     function loadConfig() {
         const raw = readJson(CONFIG_KEY, {});
-        const interval = Number(raw.autoSyncMinutes);
         return {
             ownerRepo: typeof raw.ownerRepo === 'string' ? raw.ownerRepo.trim() : '',
             branch: typeof raw.branch === 'string' && raw.branch.trim() ? raw.branch.trim() : 'main',
             rememberToken: raw.rememberToken !== false,
             token: raw.rememberToken !== false ? (typeof raw.token === 'string' ? raw.token.trim() : '') : _sessionToken,
-            autoSyncMinutes: [0, 15, 30, 60].includes(interval) ? interval : 0,
-            autoOnManualSave: !!raw.autoOnManualSave,
         };
     }
 
@@ -62,8 +57,6 @@
             branch: (cfg.branch || 'main').trim(),
             rememberToken: !!cfg.rememberToken,
             token: cfg.rememberToken ? (cfg.token || '').trim() : '',
-            autoSyncMinutes: [0, 15, 30, 60].includes(Number(cfg.autoSyncMinutes)) ? Number(cfg.autoSyncMinutes) : 0,
-            autoOnManualSave: !!cfg.autoOnManualSave,
         });
     }
 
@@ -656,15 +649,11 @@
         const branchEl = document.getElementById('cloudSaveBranch');
         const tokenEl = document.getElementById('cloudSaveToken');
         const rememberEl = document.getElementById('cloudSaveRememberToken');
-        const autoMinEl = document.getElementById('cloudSaveAutoMinutes');
-        const autoManualEl = document.getElementById('cloudSaveAutoManual');
 
         if (repoEl) repoEl.value = cfg.ownerRepo;
         if (branchEl) branchEl.value = cfg.branch;
         if (tokenEl) tokenEl.value = cfg.token;
         if (rememberEl) rememberEl.checked = cfg.rememberToken;
-        if (autoMinEl) autoMinEl.value = String(cfg.autoSyncMinutes);
-        if (autoManualEl) autoManualEl.checked = cfg.autoOnManualSave;
 
         CloudSave.refreshUI();
     }
@@ -674,23 +663,17 @@
         const branchEl = document.getElementById('cloudSaveBranch');
         const tokenEl = document.getElementById('cloudSaveToken');
         const rememberEl = document.getElementById('cloudSaveRememberToken');
-        const autoMinEl = document.getElementById('cloudSaveAutoMinutes');
-        const autoManualEl = document.getElementById('cloudSaveAutoManual');
         return {
             ownerRepo: repoEl ? repoEl.value.trim() : loadConfig().ownerRepo,
             branch: branchEl && branchEl.value.trim() ? branchEl.value.trim() : 'main',
             token: tokenEl ? tokenEl.value.trim() : loadConfig().token,
             rememberToken: rememberEl ? rememberEl.checked : true,
-            autoSyncMinutes: autoMinEl ? Number(autoMinEl.value) : 0,
-            autoOnManualSave: autoManualEl ? autoManualEl.checked : false,
         };
     }
 
     const CloudSave = {
         open() {
             syncFormFromConfig();
-            this.installHooks();
-            this.applyAutoTimer();
         },
 
         refreshUI() {
@@ -747,7 +730,6 @@
                 return false;
             }
             saveConfig(cfg);
-            this.applyAutoTimer();
             this.refreshUI();
             setStatus(cfg.rememberToken ? '配置已保存到本机浏览器（localStorage）。' : '配置已保存（Token 仅本次页面有效，刷新后需重填）。', 'success');
             return true;
@@ -761,7 +743,6 @@
             localStorage.removeItem(CONFIG_KEY);
             localStorage.removeItem(META_KEY);
             _remoteList = [];
-            this.applyAutoTimer();
             syncFormFromConfig();
             renderRemoteList();
             setStatus('已清除本机云存档配置。', 'info');
@@ -821,24 +802,23 @@
             }
         },
 
-        async upload(options = {}) {
-            const isAuto = !!options.auto;
+        async upload() {
             if (_busy) return false;
             if (!isInGame()) {
-                if (!isAuto) setStatus('请先进入一个存档再上传。', 'warning');
+                setStatus('请先进入一个存档再上传。', 'warning');
                 return false;
             }
-            if (!isAuto && !this.saveFormConfig()) return false;
+            if (!this.saveFormConfig()) return false;
             const cfg = loadConfig();
             const parsed = parseOwnerRepo(cfg.ownerRepo);
             if (!parsed || !cfg.token) {
-                if (!isAuto) setStatus('请先填写并保存仓库名和 GitHub Token。', 'danger');
+                setStatus('请先填写并保存仓库名和 GitHub Token。', 'danger');
                 return false;
             }
 
             _busy = true;
             try {
-                if (!isAuto) setStatus('正在压缩并检查云端版本……', 'info');
+                setStatus('正在压缩并检查云端版本……', 'info');
                 const payload = buildLocalPayload();
                 const manifestPath = getManifestPath(payload.saveKey);
                 const chunksDir = getChunksDir(payload.saveKey);
@@ -865,7 +845,7 @@
                 if (!slotExists && remoteSlots.length >= MAX_CLOUD_SLOTS) {
                     const msg = `云端存档槽位已达上限（${remoteSlots.length}/${MAX_CLOUD_SLOTS}），请先在下方列表删除不需要的云端存档后再上传新槽位。`;
                     setStatus(msg, 'warning');
-                    if (!isAuto) notify(msg, 'warning');
+                    notify(msg, 'warning');
                     _remoteList = remoteSlots;
                     renderRemoteList();
                     return false;
@@ -878,14 +858,7 @@
                         const msg = `检测到云端存档可能较新或已被其他设备修改：\n` +
                             `• 本地：游玩 ${formatPlaytime(payload.secondsPlayed)}\n` +
                             `• 云端：游玩 ${formatPlaytime(existingManifest.secondsPlayed || 0)}（${formatLocalTime(existingManifest.savedAt)}）\n` +
-                            (isAuto ? '\n自动上传已取消，请手动打开云存档确认。' : '\n确定要用本地存档覆盖云端吗？');
-                        if (isAuto) {
-                            setSlotMeta(manifestPath, { lastAction: '自动上传跳过（云端有更新）', lastActionAt: new Date().toISOString() });
-                            notify('云端存档已被其他设备更新，已跳过自动上传以免覆盖。', 'warning');
-                            setStatus('云端存档较新，已跳过自动上传。', 'warning');
-                            this.refreshUI();
-                            return false;
-                        }
+                            `\n确定要用本地存档覆盖云端吗？`;
                         if (!window.confirm(msg)) {
                             setStatus('已取消上传。', 'info');
                             return false;
@@ -896,7 +869,7 @@
                 // 逐片上传压缩数据（每片请求体 ≤ ~13.7 KB）
                 const chunkShas = [];
                 for (let i = 0; i < chunks.length; i++) {
-                    if (!isAuto) setStatus(`正在上传分片 ${i + 1}/${chunks.length}（每片 ≤ 10 KB 原始数据）……`, 'info');
+                    setStatus(`正在上传分片 ${i + 1}/${chunks.length}（每片 ≤ 10 KB 原始数据）……`, 'info');
                     const sha = await createGitBlob(cfg, parsed, bytesToBase64(chunks[i]), 'base64');
                     chunkShas.push(sha);
                 }
@@ -982,20 +955,20 @@
                     lastSyncedGzSha256: gzHash,
                     lastSyncedCommitSha: commitRes.data.sha,
                     lastSyncedAt: payload.savedAt,
-                    lastAction: isAuto ? `自动上传成功（${chunkShas.length} 片）` : `上传成功（${chunkShas.length} 片）`,
+                    lastAction: `上传成功（${chunkShas.length} 片）`,
                     lastActionAt: new Date().toISOString(),
                 });
                 const maxRawChunkKB = (chunks.reduce((m, c) => Math.max(m, c.length), 0) / 1024).toFixed(1);
                 const tip = `已上传 ${manifestPath}：原始 ${(rawBytes.length / 1024).toFixed(1)} KB → gzip ${(gzData.length / 1024).toFixed(1)} KB，共 ${chunkShas.length} 片（最大单片 ${maxRawChunkKB} KB）。`;
                 setStatus(tip, 'success');
-                if (!isAuto) notify(tip, 'success');
+                notify(tip, 'success');
                 this.refreshUI();
                 await this.listRemoteSaves(true);
                 return true;
             } catch (err) {
                 const msg = err.message || String(err);
                 setStatus(msg, 'danger');
-                if (!isAuto) notify(`上传失败：${msg}`, 'danger');
+                notify(`上传失败：${msg}`, 'danger');
                 return false;
             } finally {
                 _busy = false;
@@ -1207,37 +1180,6 @@
             location.reload();
         },
 
-        applyAutoTimer() {
-            if (_autoTimer) {
-                clearInterval(_autoTimer);
-                _autoTimer = null;
-            }
-            const cfg = loadConfig();
-            if (cfg.autoSyncMinutes > 0 && parseOwnerRepo(cfg.ownerRepo) && cfg.token) {
-                _autoTimer = setInterval(() => {
-                    if (isInGame()) {
-                        CloudSave.upload({ auto: true });
-                    }
-                }, cfg.autoSyncMinutes * 60 * 1000);
-            }
-        },
-
-        installHooks() {
-            if (_storeHooked || typeof Save === 'undefined' || typeof Save.store !== 'function') return;
-            const origStore = Save.store;
-            Save.store = function (p, showNotification = false) {
-                const ret = origStore.call(this, p, showNotification);
-                if (showNotification === true && isInGame()) {
-                    const cfg = loadConfig();
-                    if (cfg.autoOnManualSave && parseOwnerRepo(cfg.ownerRepo) && cfg.token) {
-                        setTimeout(() => CloudSave.upload({ auto: true }), 100);
-                    }
-                }
-                return ret;
-            };
-            _storeHooked = true;
-        },
-
         // 暴露内部纯函数供单测校验
         _internal: {
             parseOwnerRepo,
@@ -1266,14 +1208,4 @@
     };
 
     window.CloudSave = CloudSave;
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-            CloudSave.installHooks();
-            CloudSave.applyAutoTimer();
-        });
-    } else {
-        CloudSave.installHooks();
-        CloudSave.applyAutoTimer();
-    }
 })();
