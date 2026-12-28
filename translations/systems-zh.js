@@ -542,6 +542,146 @@
         }
     }
 
+    // 一键售卖地下矿场「钻石类」与「石板类」宝藏
+    const BULK_SELL_PREF_KEY = 'pch_bulk_sell_keep_key';
+    const BULK_SELL_KEEP_MAP = {
+        Everstone: Infinity, // 携带可阻止进化
+        Star_piece: 1,       // 丰缘 Delta Episode 任务线需要 1 颗
+        Heat_rock: 3,        // 丰缘原始回归任务线需要 3 颗
+    };
+    const loadBulkKeep = () => {
+        try {
+            return localStorage.getItem(BULK_SELL_PREF_KEY) !== '0';
+        } catch (_) {
+            return true;
+        }
+    };
+    const UndergroundBulkSell = {
+        keepKeyItems: (typeof ko !== 'undefined' && ko.observable) ? ko.observable(loadBulkKeep()) : (() => true),
+
+        getPlan() {
+            const items = (typeof UndergroundItems !== 'undefined' && Array.isArray(UndergroundItems.list))
+                ? UndergroundItems.list
+                : [];
+            const keepKey = !!this.keepKeyItems();
+            const entries = [];
+            let diamondCount = 0;
+            let diamondValue = 0;
+            let plateCount = 0;
+            let gemValue = 0;
+            let skippedLocked = 0;
+            let skippedKept = 0;
+            let skippedGemsLocked = 0;
+            const gemsUnlocked = !!(typeof App !== 'undefined' && App.game?.gems?.canAccess?.());
+
+            for (const item of items) {
+                if (!item) continue;
+                const isDiamond = item.valueType === UndergroundItemValueType.Diamond;
+                const isGem = item.valueType === UndergroundItemValueType.Gem;
+                if (!isDiamond && !isGem) continue;
+
+                const owned = Number(player?.itemList?.[item.itemName]?.() || 0);
+                if (owned <= 0) continue;
+
+                if (isGem && (!gemsUnlocked || (typeof PokemonType !== 'undefined' && item.type === PokemonType.None))) {
+                    skippedGemsLocked += owned;
+                    continue;
+                }
+
+                if (typeof item.sellLocked === 'function' && item.sellLocked()) {
+                    skippedLocked += owned;
+                    continue;
+                }
+
+                const keepAmt = (keepKey && Object.prototype.hasOwnProperty.call(BULK_SELL_KEEP_MAP, item.itemName))
+                    ? BULK_SELL_KEEP_MAP[item.itemName]
+                    : 0;
+                const sellAmt = Math.max(0, owned - Math.min(owned, keepAmt));
+                if (owned > sellAmt) skippedKept += (owned - sellAmt);
+                if (sellAmt <= 0) continue;
+
+                entries.push({ item, sellAmt, isDiamond, isGem });
+                if (isDiamond) {
+                    diamondCount += sellAmt;
+                    diamondValue += sellAmt * (item.value || 0);
+                } else {
+                    plateCount += sellAmt;
+                    gemValue += sellAmt * (item.value || 100);
+                }
+            }
+
+            return { entries, diamondCount, diamondValue, plateCount, gemValue, skippedLocked, skippedKept, skippedGemsLocked };
+        },
+
+        execute() {
+            const plan = this.getPlan();
+            if (!plan.entries.length) {
+                if (typeof Notifier !== 'undefined') {
+                    Notifier.notify({
+                        title: '地下矿场',
+                        message: '当前没有可售卖的钻石类或石板类宝藏（已自动排除已锁定及受保护物品）。',
+                        type: NotificationConstants.NotificationOption.info,
+                    });
+                }
+                return { sold: 0, diamondCount: 0, diamondValue: 0, plateCount: 0, gemValue: 0 };
+            }
+
+            const lines = [];
+            if (plan.diamondCount > 0) {
+                lines.push(`• 钻石类：${plan.diamondCount.toLocaleString('en-US')} 件 → ${plan.diamondValue.toLocaleString('en-US')} 钻石`);
+            }
+            if (plan.plateCount > 0) {
+                lines.push(`• 石板类：${plan.plateCount.toLocaleString('en-US')} 件 → ${plan.gemValue.toLocaleString('en-US')} 宝石`);
+            }
+            if (this.keepKeyItems()) {
+                lines.push('', '默认保留：不变之石（全留）、星星碎片（留 1）、炽热岩石（留 3）');
+            }
+            if (plan.skippedLocked > 0) {
+                lines.push(`已跳过手动锁定物品：${plan.skippedLocked.toLocaleString('en-US')} 件`);
+            }
+            if (plan.skippedGemsLocked > 0) {
+                lines.push(`已跳过石板类（尚未解锁宝石盒或无属性石板，防止白白损失）：${plan.skippedGemsLocked.toLocaleString('en-US')} 件`);
+            }
+
+            const doSell = () => {
+                for (const { item, sellAmt } of plan.entries) {
+                    UndergroundController.sellMineItem(item, sellAmt);
+                }
+                const summary = [];
+                if (plan.diamondValue > 0) summary.push(`${plan.diamondValue.toLocaleString('en-US')} 钻石`);
+                if (plan.gemValue > 0) summary.push(`${plan.gemValue.toLocaleString('en-US')} 宝石`);
+                if (typeof Notifier !== 'undefined') {
+                    Notifier.notify({
+                        title: '地下矿场',
+                        message: `一键售卖完成：共售出 ${(plan.diamondCount + plan.plateCount).toLocaleString('en-US')} 件，获得 ${summary.join(' + ')}。`,
+                        type: NotificationConstants.NotificationOption.success,
+                    });
+                }
+            };
+
+            if (typeof Notifier !== 'undefined' && typeof Notifier.confirm === 'function') {
+                Notifier.confirm({
+                    title: '一键售卖钻石与石板',
+                    message: lines.join('\n'),
+                    type: NotificationConstants.NotificationOption.warning,
+                    confirm: '确认售卖',
+                    cancel: '取消',
+                }).then((confirmed) => {
+                    if (confirmed) doSell();
+                });
+            } else {
+                doSell();
+            }
+            return plan;
+        },
+    };
+    if (typeof UndergroundBulkSell.keepKeyItems.subscribe === 'function') {
+        UndergroundBulkSell.keepKeyItems.subscribe((v) => {
+            try { localStorage.setItem(BULK_SELL_PREF_KEY, v ? '1' : '0'); } catch (_) {}
+        });
+    }
+
+    window.UndergroundBulkSell = UndergroundBulkSell;
     window.PCH_WEATHER_NAME_ZH = WEATHER_NAME_ZH;
     window.PCH_systemsApplyAll = applyAll;
     window.PCH_trItemName = trItemName;

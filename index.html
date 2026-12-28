@@ -51230,6 +51230,20 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                         ">
                                             快速出售模式
                                         </button>
+                                        <button type="button" class="btn btn-warning btn-block mt-2" data-bind="
+                                            click: () => window.UndergroundBulkSell && UndergroundBulkSell.execute(),
+                                            tooltip: {
+                                                title: '一键出售未锁定的钻石类与石板类宝藏（弹出确认框预览数量）。',
+                                                placement: 'top',
+                                                trigger: 'hover',
+                                            }
+                                        ">
+                                            一键售卖钻石与石板
+                                        </button>
+                                        <label class="small mt-1 mb-0 d-flex align-items-start clickable text-left" style="gap: 4px;" title="不变之石可防止进化；星星碎片×1与炽热岩石×3为丰缘任务线所需。">
+                                            <input type="checkbox" class="mt-1" data-bind="checked: window.UndergroundBulkSell ? UndergroundBulkSell.keepKeyItems : true"/>
+                                            <span>保留关键宝藏（不变之石 / 星星碎片×1 / 炽热岩石×3）</span>
+                                        </label>
                                     </div>
                                 </div>
                         </div>
@@ -56701,7 +56715,7 @@ if (self !== top) {
 </script>
 <script src="translations/dict-bundle.js?v=0.10.26-zh26"></script>
 <script src="translations/popup-zh.js?v=0.10.26-zh11"></script>
-<script src="translations/systems-zh.js?v=0.10.26-zh25"></script>
+<script src="translations/systems-zh.js?v=0.10.26-zh33"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh31"></script>
 <script src="translations/cloud-save.js?v=0.10.26-zh17"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh27"></script>
