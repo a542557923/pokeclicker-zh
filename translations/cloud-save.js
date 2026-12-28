@@ -84,6 +84,53 @@
         return String(key || '').replace(/[^A-Za-z0-9_-]/g, '_');
     }
 
+    function formatSnapshotStamp(date = new Date()) {
+        const d = date instanceof Date ? date : new Date(date);
+        const pad = (n, len = 2) => String(n).padStart(len, '0');
+        return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${pad(d.getMilliseconds(), 3)}`;
+    }
+
+    function getSnapshotBaseName(saveKey, date = new Date()) {
+        const k = sanitizeKey(saveKey) || 'default';
+        return `snap-${formatSnapshotStamp(date)}-${k}`;
+    }
+
+    function isSnapshotName(name) {
+        return /^snap-\d{8}-\d{6}(?:-\d{3})?(?:-|$)/i.test(String(name || ''));
+    }
+
+    function formatSnapshotLabel(name) {
+        const m = String(name || '').match(/^snap-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})(?:-\d{3})?-?(.*)$/i);
+        if (!m) return slotBaseFromFileName(name);
+        const slotPart = m[7] ? ` · ${m[7].replace(/\.manifest\.json$/i, '').replace(/\.json$/i, '')}` : '';
+        return `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]}${slotPart}`;
+    }
+
+    function parseSnapshotSortKey(name) {
+        const base = slotBaseFromFileName(name);
+        const m = base.match(/^snap-(\d{8}-\d{6}(?:-\d{3})?)(?:-(.*))?$/i);
+        return m ? { stamp: m[1], rest: m[2] || '', base } : null;
+    }
+
+    function compareOldestFirst(a, b) {
+        const aKey = parseSnapshotSortKey(a.name);
+        const bKey = parseSnapshotSortKey(b.name);
+        // 旧版非时间戳文件排在最前，新上传 5 份快照后会自然滚出清理
+        if (!!aKey !== !!bKey) return aKey ? 1 : -1;
+        if (aKey && bKey) {
+            if (aKey.stamp !== bKey.stamp) return aKey.stamp < bKey.stamp ? -1 : 1;
+            const aMatch = aKey.rest.match(/^(.*)-(\d+)$/);
+            if (aMatch && aMatch[1] === bKey.rest) return 1;
+            const bMatch = bKey.rest.match(/^(.*)-(\d+)$/);
+            if (bMatch && bMatch[1] === aKey.rest) return -1;
+            if (aMatch && bMatch && aMatch[1] === bMatch[1]) {
+                return Number(aMatch[2]) - Number(bMatch[2]);
+            }
+            return aKey.rest.localeCompare(bKey.rest);
+        }
+        return a.name.localeCompare(b.name);
+    }
+
     function getSlotBaseName(saveKey) {
         const k = String(saveKey || '');
         if (!k) return 'default';
@@ -309,7 +356,7 @@
         );
         return files
             .filter((f) => isManifestPath(f.name) || !manifestBases.has(slotBaseFromFileName(f.name)))
-            .sort((a, b) => a.name.localeCompare(b.name));
+            .sort(compareOldestFirst);
     }
 
     function describeHttpError(status, message, context) {
@@ -596,7 +643,9 @@
             container.appendChild(empty);
             return;
         }
-        _remoteList.forEach((item) => {
+        // 最新快照排在最上方展示
+        const displayList = [..._remoteList].sort((a, b) => compareOldestFirst(b, a));
+        displayList.forEach((item, idx) => {
             const row = document.createElement('div');
             row.className = 'd-flex align-items-center justify-content-between border-bottom py-2 px-1';
 
@@ -605,12 +654,19 @@
             const title = document.createElement('div');
             title.className = 'font-weight-bold';
             const isChunked = isManifestPath(item.path);
-            title.textContent = isChunked
-                ? `${item.name.replace(/\.manifest\.json$/i, '')}（gzip 分片）`
-                : `${item.name}（旧明文）`;
+            const isSnap = isSnapshotName(item.name);
+            title.textContent = isSnap
+                ? `${formatSnapshotLabel(item.name)}`
+                : (isChunked ? `${item.name.replace(/\.manifest\.json$/i, '')}（旧槽位分片）` : `${item.name}（旧明文）`);
+            if (idx === 0) {
+                const badge = document.createElement('span');
+                badge.className = 'badge badge-success ml-1';
+                badge.textContent = '最新';
+                title.appendChild(badge);
+            }
             const sub = document.createElement('div');
             sub.className = 'text-muted';
-            sub.textContent = isChunked ? `索引文件：${item.path}` : `大小：${(item.size / 1024).toFixed(1)} KB`;
+            sub.textContent = isChunked ? `文件：${item.path}` : `大小：${(item.size / 1024).toFixed(1)} KB`;
             info.appendChild(title);
             info.appendChild(sub);
 
@@ -687,7 +743,7 @@
             if (modeEl) modeEl.textContent = inGame ? '游戏中' : '选档界面';
 
             const slotEl = document.getElementById('cloudSaveSlotPath');
-            if (slotEl) slotEl.textContent = inGame ? manifestPath : '（进入存档后自动匹配槽位，或从下方列表拉取）';
+            if (slotEl) slotEl.textContent = inGame ? `saves/snap-<时间戳>-${sanitizeKey(saveKey) || 'default'}.manifest.json（留最新 ${MAX_CLOUD_SLOTS} 份）` : '（选档界面可从下方列表拉取任意快照）';
 
             const localTimeEl = document.getElementById('cloudSaveLocalTime');
             if (localTimeEl) {
@@ -818,11 +874,11 @@
 
             _busy = true;
             try {
-                setStatus('正在压缩并检查云端版本……', 'info');
+                setStatus('正在压缩并准备新快照……', 'info');
                 const payload = buildLocalPayload();
-                const manifestPath = getManifestPath(payload.saveKey);
-                const chunksDir = getChunksDir(payload.saveKey);
-                const slotMeta = getSlotMeta(manifestPath);
+                const now = new Date();
+                payload.savedAt = now.toISOString();
+                let baseName = getSnapshotBaseName(payload.saveKey, now);
 
                 const rawStr = JSON.stringify(payload);
                 const rawBytes = new TextEncoder().encode(rawStr);
@@ -838,38 +894,25 @@
                     if (!head) throw new Error('初始化仓库分支失败，请检查分支名是否正确。');
                 }
 
-                // 冲突检测 + 云端槽位上限（5 个）检查
-                const slotBase = getSlotBaseName(payload.saveKey);
+                // 拉取现有快照列表；若同名同毫秒冲突，加序号后缀保证新建不覆盖
                 const remoteSlots = await fetchRemoteSlotList(cfg, parsed);
-                const slotExists = remoteSlots.some((f) => slotBaseFromFileName(f.name) === slotBase);
-                if (!slotExists && remoteSlots.length >= MAX_CLOUD_SLOTS) {
-                    const msg = `云端存档槽位已达上限（${remoteSlots.length}/${MAX_CLOUD_SLOTS}），请先在下方列表删除不需要的云端存档后再上传新槽位。`;
-                    setStatus(msg, 'warning');
-                    notify(msg, 'warning');
-                    _remoteList = remoteSlots;
-                    renderRemoteList();
-                    return false;
+                const existingBases = new Set(remoteSlots.map((f) => slotBaseFromFileName(f.name)));
+                if (existingBases.has(baseName)) {
+                    let seq = 2;
+                    while (existingBases.has(`${baseName}-${seq}`)) seq++;
+                    baseName = `${baseName}-${seq}`;
                 }
-                const existingManifest = await fetchManifest(cfg, parsed, manifestPath);
-                if (existingManifest) {
-                    const cloudNewerPlaytime = (existingManifest.secondsPlayed || 0) > payload.secondsPlayed;
-                    const hashDiverged = !!slotMeta.lastSyncedGzSha256 && !!existingManifest.gzSha256 && existingManifest.gzSha256 !== slotMeta.lastSyncedGzSha256;
-                    if (cloudNewerPlaytime || hashDiverged) {
-                        const msg = `检测到云端存档可能较新或已被其他设备修改：\n` +
-                            `• 本地：游玩 ${formatPlaytime(payload.secondsPlayed)}\n` +
-                            `• 云端：游玩 ${formatPlaytime(existingManifest.secondsPlayed || 0)}（${formatLocalTime(existingManifest.savedAt)}）\n` +
-                            `\n确定要用本地存档覆盖云端吗？`;
-                        if (!window.confirm(msg)) {
-                            setStatus('已取消上传。', 'info');
-                            return false;
-                        }
-                    }
-                }
+                const manifestPath = `saves/${baseName}.manifest.json`;
+                const chunksDir = `saves/${baseName}.chunks`;
+
+                // 滚动保留最新 MAX_CLOUD_SLOTS（5）份，超过时在同一次原子提交中删除最旧快照及分片
+                const overflow = remoteSlots.length + 1 - MAX_CLOUD_SLOTS;
+                const toDelete = overflow > 0 ? [...remoteSlots].sort(compareOldestFirst).slice(0, overflow) : [];
 
                 // 逐片上传压缩数据（每片请求体 ≤ ~13.7 KB）
                 const chunkShas = [];
                 for (let i = 0; i < chunks.length; i++) {
-                    setStatus(`正在上传分片 ${i + 1}/${chunks.length}（每片 ≤ 10 KB 原始数据）……`, 'info');
+                    setStatus(`正在上传快照分片 ${i + 1}/${chunks.length}（每片 ≤ 10 KB 原始数据）……`, 'info');
                     const sha = await createGitBlob(cfg, parsed, bytesToBase64(chunks[i]), 'base64');
                     chunkShas.push(sha);
                 }
@@ -904,16 +947,24 @@
                     type: 'blob',
                     sha: manifestBlobSha,
                 });
-                // 若上次分片数更多，删除多余的旧分片文件保持仓库整洁
-                if (existingManifest && existingManifest.chunks.length > chunkShas.length) {
-                    const oldDir = existingManifest.chunksDir || chunksDir;
-                    for (let i = chunkShas.length; i < existingManifest.chunks.length; i++) {
-                        treeEntries.push({
-                            path: `${oldDir}/${padChunkIndex(i)}.gzp`,
-                            mode: '100644',
-                            type: 'blob',
-                            sha: null,
-                        });
+
+                for (const oldItem of toDelete) {
+                    treeEntries.push({ path: oldItem.path, mode: '100644', type: 'blob', sha: null });
+                    if (isManifestPath(oldItem.path)) {
+                        try {
+                            const oldManifest = await fetchManifest(cfg, parsed, oldItem.path);
+                            if (oldManifest && Array.isArray(oldManifest.chunks)) {
+                                const oldDir = oldManifest.chunksDir || oldItem.path.replace(/\.manifest\.json$/i, '.chunks');
+                                for (let i = 0; i < oldManifest.chunks.length; i++) {
+                                    treeEntries.push({
+                                        path: `${oldDir}/${padChunkIndex(i)}.gzp`,
+                                        mode: '100644',
+                                        type: 'blob',
+                                        sha: null,
+                                    });
+                                }
+                            }
+                        } catch (_) {}
                     }
                 }
 
@@ -926,8 +977,8 @@
                     throw new Error(describeHttpError(treeRes.status, treeRes.message, 'file'));
                 }
 
-                const slotLabel = getSlotBaseName(payload.saveKey);
-                const commitMsg = `sync ${slotLabel} | ${(gzData.length / 1024).toFixed(1)}KB (${chunkShas.length}片) | 游玩 ${formatPlaytime(payload.secondsPlayed)}`;
+                const pruneSuffix = toDelete.length ? ` | 清理最旧 ${toDelete.length} 份` : '';
+                const commitMsg = `snap ${baseName} | ${(gzData.length / 1024).toFixed(1)}KB (${chunkShas.length}片) | 游玩 ${formatPlaytime(payload.secondsPlayed)}${pruneSuffix}`;
                 const commitRes = await githubRequest(cfg, `/repos/${parsed.normalized}/git/commits`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -951,15 +1002,20 @@
                     throw new Error(describeHttpError(refUpdateRes.status, refUpdateRes.message, 'file'));
                 }
 
-                setSlotMeta(manifestPath, {
+                const meta = loadMeta();
+                toDelete.forEach((oldItem) => delete meta[oldItem.path]);
+                writeJson(META_KEY, meta);
+
+                setSlotMeta(getManifestPath(payload.saveKey), {
                     lastSyncedGzSha256: gzHash,
                     lastSyncedCommitSha: commitRes.data.sha,
                     lastSyncedAt: payload.savedAt,
-                    lastAction: `上传成功（${chunkShas.length} 片）`,
+                    lastAction: `已上传新快照（${chunkShas.length} 片${toDelete.length ? `，删旧 ${toDelete.length} 份` : ''}）`,
                     lastActionAt: new Date().toISOString(),
                 });
                 const maxRawChunkKB = (chunks.reduce((m, c) => Math.max(m, c.length), 0) / 1024).toFixed(1);
-                const tip = `已上传 ${manifestPath}：原始 ${(rawBytes.length / 1024).toFixed(1)} KB → gzip ${(gzData.length / 1024).toFixed(1)} KB，共 ${chunkShas.length} 片（最大单片 ${maxRawChunkKB} KB）。`;
+                const pruneTip = toDelete.length ? `，已自动删除最旧 ${toDelete.length} 份` : '';
+                const tip = `已保存新快照 ${baseName}：${(rawBytes.length / 1024).toFixed(1)} KB → gzip ${(gzData.length / 1024).toFixed(1)} KB（${chunkShas.length} 片，最大单片 ${maxRawChunkKB} KB）${pruneTip}。`;
                 setStatus(tip, 'success');
                 notify(tip, 'success');
                 this.refreshUI();
@@ -1005,18 +1061,34 @@
                         remote = await fetchLegacySave(cfg, parsed, explicitPath);
                     }
                 } else {
-                    const manifestPath = getManifestPath(currentKey);
-                    setStatus(`正在读取 ${manifestPath}……`, 'info');
-                    const manifest = await fetchManifest(cfg, parsed, manifestPath);
-                    if (manifest) {
-                        sourcePath = manifestPath;
-                        remote = await fetchChunkedSave(cfg, parsed, manifest, (cur, tot) => {
-                            setStatus(`正在下载分片 ${cur}/${tot}（每片 ≤ 10 KB）……`, 'info');
-                        });
+                    setStatus('正在查找云端最新快照……', 'info');
+                    const remoteSlots = await fetchRemoteSlotList(cfg, parsed);
+                    if (remoteSlots.length > 0) {
+                        const latest = remoteSlots[remoteSlots.length - 1];
+                        sourcePath = latest.path;
+                        if (isManifestPath(latest.path)) {
+                            const manifest = await fetchManifest(cfg, parsed, latest.path);
+                            if (manifest) {
+                                remote = await fetchChunkedSave(cfg, parsed, manifest, (cur, tot) => {
+                                    setStatus(`正在下载分片 ${cur}/${tot}（每片 ≤ 10 KB）……`, 'info');
+                                });
+                            }
+                        } else {
+                            remote = await fetchLegacySave(cfg, parsed, latest.path);
+                        }
                     } else {
-                        const legacyPath = getLegacyPath(currentKey);
-                        remote = await fetchLegacySave(cfg, parsed, legacyPath);
-                        if (remote) sourcePath = legacyPath;
+                        const manifestPath = getManifestPath(currentKey);
+                        const manifest = await fetchManifest(cfg, parsed, manifestPath);
+                        if (manifest) {
+                            sourcePath = manifestPath;
+                            remote = await fetchChunkedSave(cfg, parsed, manifest, (cur, tot) => {
+                                setStatus(`正在下载分片 ${cur}/${tot}（每片 ≤ 10 KB）……`, 'info');
+                            });
+                        } else {
+                            const legacyPath = getLegacyPath(currentKey);
+                            remote = await fetchLegacySave(cfg, parsed, legacyPath);
+                            if (remote) sourcePath = legacyPath;
+                        }
                     }
                 }
 
@@ -1198,6 +1270,9 @@
             validateCloudPayload,
             describeHttpError,
             formatPlaytime,
+            formatSnapshotLabel,
+            isSnapshotName,
+            compareOldestFirst,
             CHUNK_BYTES,
             MAX_CLOUD_SLOTS,
             CHUNKED_FORMAT,

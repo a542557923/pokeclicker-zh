@@ -53346,17 +53346,17 @@ aria-labelledby="badgeCaseModalLabel">
 
                 <div class="row no-gutters mb-2">
                     <div class="col-6 pr-1">
-                        <button type="button" class="btn btn-success btn-block btn-sm" id="cloudSaveUploadBtn" onclick="CloudSave.upload()">立即上传到云端</button>
+                        <button type="button" class="btn btn-success btn-block btn-sm" id="cloudSaveUploadBtn" onclick="CloudSave.upload()">上传为新快照</button>
                     </div>
                     <div class="col-6 pl-1">
-                        <button type="button" class="btn btn-warning btn-block btn-sm" id="cloudSavePullCurrentBtn" onclick="CloudSave.pull()">从云端拉取当前槽位</button>
+                        <button type="button" class="btn btn-warning btn-block btn-sm" id="cloudSavePullCurrentBtn" onclick="CloudSave.pull()">拉取最新快照</button>
                     </div>
                 </div>
                 <button type="button" class="btn btn-outline-warning btn-block btn-sm mb-2" id="cloudSaveRestoreBackupBtn" style="display: none;" onclick="CloudSave.restoreLocalBackup()">恢复上次拉取前本地备份</button>
 
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="small font-weight-bold">云端存档列表（<code>saves/</code> · 最多 5 个：<span id="cloudSaveSlotCount">0 / 5</span>）</span>
+                        <span class="small font-weight-bold">云端快照列表（<code>saves/</code> · 仅留最新 5 份，超出自动删最旧：<span id="cloudSaveSlotCount">0 / 5</span>）</span>
                         <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="CloudSave.listRemoteSaves()">刷新列表</button>
                     </div>
                     <div id="cloudSaveList" class="border rounded px-2 py-1" style="max-height: 180px; overflow-y: auto;">
@@ -56703,7 +56703,7 @@ if (self !== top) {
 <script src="translations/popup-zh.js?v=0.10.26-zh35"></script>
 <script src="translations/systems-zh.js?v=0.10.26-zh38"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh36"></script>
-<script src="translations/cloud-save.js?v=0.10.26-zh39"></script>
+<script src="translations/cloud-save.js?v=0.10.26-zh40"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh27"></script>
 <script src="translations/pch-translation.js?v=0.10.26-zh12"></script>
 </body>
