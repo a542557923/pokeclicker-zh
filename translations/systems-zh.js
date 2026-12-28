@@ -468,6 +468,68 @@
         } catch (e) {
             console.warn('[PCH systems] UndergroundBattery 汉化失败:', e);
         }
+        // 11. UndergroundHelpers：移除战利品截留率（0%），改为每小时扣除 500 农场点数
+        try {
+            const HELPER_FP_PER_HOUR = 500;
+            const list = typeof App !== 'undefined' && typeof App.game?.underground?.helpers?.available === 'function'
+                ? App.game.underground.helpers.available()
+                : null;
+            if (Array.isArray(list)) {
+                list.forEach((helper) => {
+                    if (!helper || helper.__pchNoRetention) return;
+                    helper.__pchNoRetention = true;
+                    // 彻底关闭战利品截留（0% 截留率）
+                    helper._rewardRetention = ko.pureComputed(() => 0);
+                    helper.retainItem = function () {};
+                    helper.__pchCostSec = 0;
+
+                    const origHire = helper.hire.bind(helper);
+                    helper.hire = function () {
+                        const fee = new Amount(HELPER_FP_PER_HOUR, GameConstants.Currency.farmPoint);
+                        if (!App.game.wallet.hasAmount(fee)) {
+                            Notifier.notify({
+                                title: '挖矿专家',
+                                message: `农场点数不足！雇佣 ${this.name} 需要预付 ${HELPER_FP_PER_HOUR} 农场点数（每小时）。`,
+                                type: NotificationConstants.NotificationOption.warning,
+                                timeout: 10000,
+                            });
+                            return false;
+                        }
+                        const prevHired = this.hired;
+                        const ret = origHire();
+                        if (this.hired && !prevHired) {
+                            App.game.wallet.loseAmount(fee);
+                            this.__pchCostSec = 0;
+                        }
+                        return ret;
+                    };
+
+                    const origTick = helper.tick.bind(helper);
+                    helper.tick = function (delta) {
+                        if (this.hired && typeof delta === 'number' && delta > 0) {
+                            this.__pchCostSec = (this.__pchCostSec || 0) + delta;
+                            if (this.__pchCostSec >= 3600) {
+                                this.__pchCostSec -= 3600;
+                                const fee = new Amount(HELPER_FP_PER_HOUR, GameConstants.Currency.farmPoint);
+                                if (!App.game.wallet.loseAmount(fee)) {
+                                    Notifier.notify({
+                                        title: '挖矿专家',
+                                        message: `农场点数不足（需要 ${HELPER_FP_PER_HOUR}/小时），${this.name} 已自动离职！`,
+                                        type: NotificationConstants.NotificationOption.warning,
+                                        timeout: 15000,
+                                    });
+                                    this.fire();
+                                    return;
+                                }
+                            }
+                        }
+                        return origTick(delta);
+                    };
+                });
+            }
+        } catch (e) {
+            console.warn('[PCH systems] UndergroundHelpers 农场点数计费补丁失败:', e);
+        }
     }
 
     function applyAll() {

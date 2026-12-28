@@ -51067,8 +51067,8 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                         <td class="text-center tight" data-bind="text: $data.smartToolUsageChance.toLocaleString('en-US', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })"></td>
                                     </tr>
                                     <tr>
-                                        <td class="text-left">战利品截留率</td>
-                                        <td class="text-center tight" data-bind="text: $data.rewardRetention.toLocaleString('en-US', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })"></td>
+                                        <td class="text-left">雇佣费用</td>
+                                        <td class="text-center tight"><img src="assets/images/currency/farmPoint.svg" width="16px" height="16px" alt="农场点数"/> 500 / 小时（无截留）</td>
                                     </tr>
                                     <tr>
                                         <td class="text-left">工作周期</td>
@@ -51403,13 +51403,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                         </li>
                                     </ul>
                                 </li>
-                                <li><strong>战利品截留率：</strong>专家挖出宝藏最后一下时，有几率自己留着作为报酬。
-                                    <ul>
-                                        <li>
-                                            初始截留率为 <knockout data-bind="text: GameConstants.REWARD_RETENTION_BASE.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>，每级降低 <knockout data-bind="text: GameConstants.REWARD_RETENTION_DECREASE_PER_LEVEL.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>，最低 <knockout data-bind="text: GameConstants.REWARD_RETENTION_MINIMUM.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>。
-                                        </li>
-                                    </ul>
-                                </li>
+                                <li><strong>雇佣费用（已取消截留）：</strong>专家不会再截留任何宝藏（<strong>0% 截留率</strong>），改为每小时扣除 <strong>500 农场点数</strong>（雇佣时先扣首小时费用；若农场点数不足会自动解雇）。</li>
                                 <li>
                                     <strong>工作周期：</strong>初始 <knockout data-bind="text: GameConstants.WORKCYCLE_TIMEOUT_BASE"></knockout> 秒，每级降低 <knockout data-bind="text: GameConstants.WORKCYCLE_TIMEOUT_DECREASE_PER_LEVEL"></knockout> 秒，最低 <knockout data-bind="text: GameConstants.WORKCYCLE_TIMEOUT_MINIMUM"></knockout> 秒/次行动。
                                 </li>
@@ -56441,7 +56435,7 @@ if (self !== top) {
 </script>
 <script src="translations/dict-bundle.js?v=0.10.26-zh11"></script>
 <script src="translations/popup-zh.js?v=0.10.26-zh11"></script>
-<script src="translations/systems-zh.js?v=0.10.26-zh19"></script>
+<script src="translations/systems-zh.js?v=0.10.26-zh25"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh12"></script>
 <script src="translations/cloud-save.js?v=0.10.26-zh17"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh16"></script>
