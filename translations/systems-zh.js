@@ -313,6 +313,40 @@
             };
             Gym.prototype.__pchTextHooked = true;
         }
+        // SafariTownContent（含城都自然公园「捕虫大赛」、朋友狩猎区、钓鱼池等）
+        if (typeof SafariTownContent !== 'undefined' && SafariTownContent.prototype && !SafariTownContent.prototype.__pchTextHooked) {
+            const SAFARI_BTN_ZH = {
+                'Enter Safari Zone': '进入狩猎地带',
+                'Bug Catching Contest': '捕虫大赛',
+                'Enter Friend Safari': '进入朋友狩猎区',
+                'Fishing Pond': '钓鱼池',
+            };
+            const origSafariText = SafariTownContent.prototype.text;
+            SafariTownContent.prototype.text = function () {
+                const raw = origSafariText.call(this);
+                return SAFARI_BTN_ZH[raw] || raw;
+            };
+            SafariTownContent.prototype.__pchTextHooked = true;
+        }
+        // Shop（友好商店、自然公园「大赛商店」、百货大楼等）
+        if (typeof Shop !== 'undefined' && Shop.prototype && !Shop.prototype.__pchTextHooked) {
+            const SHOP_BTN_ZH = {
+                'Poké Mart': '友好商店',
+                'Contest Shop': '大赛商店',
+                'Explorers Poké Mart': '探险队友好商店',
+                'Department Store': '百货大楼',
+                'Game Corner Shop': '游戏城兑换处',
+                'Gift Shop': '礼品店',
+                'Secret Berry Shop': '秘密树果店',
+                'Badly Disguised Shop': '可疑的伪装商店',
+            };
+            const origShopText = Shop.prototype.text;
+            Shop.prototype.text = function () {
+                const raw = origShopText.call(this);
+                return SHOP_BTN_ZH[raw] || raw;
+            };
+            Shop.prototype.__pchTextHooked = true;
+        }
     }
 
     function patchHatcheryHelperPrototype() {
@@ -335,10 +369,23 @@
                 }
             });
         }
-        // 2. HatcheryHelpers (12) tooltips
+        // 2. HatcheryHelpers (12) tooltips & unlockRequirement hints
+        const wrapReqHint = (req) => {
+            if (!req || req.__pchHintWrapped || typeof req.hint !== 'function') return;
+            req.__pchHintWrapped = true;
+            const origHint = req.hint.bind(req);
+            req.hint = function () {
+                const raw = origHint();
+                return typeof window.PCH_translatePopupText === 'function'
+                    ? window.PCH_translatePopupText(raw)
+                    : raw;
+            };
+        };
         if (typeof HatcheryHelpers !== 'undefined' && Array.isArray(HatcheryHelpers.list)) {
             HatcheryHelpers.list.forEach((h) => {
-                if (!h || h.__pchTooltipWrapped) return;
+                if (!h) return;
+                wrapReqHint(h.unlockRequirement);
+                if (h.__pchTooltipWrapped) return;
                 h.__pchTooltipWrapped = true;
                 h.tooltip = ko.pureComputed(() => `<strong>${h.name}</strong><br/>
                     费用：<img src="assets/images/currency/${GameConstants.Currency[h.cost.currency]}.svg" width="20px">&nbsp;${(h.cost.amount).toLocaleString('en-US')}/次孵化<br/>
@@ -346,6 +393,12 @@
                     攻击效率：${h.attackEfficiency()}%<br/>
                     已孵化：${h.hatched().toLocaleString('en-US')}<br/><br/>
                     ${h.nextPokemonTooltip()}`);
+            });
+        }
+        // 2b. FarmHands (9) unlockRequirement hints
+        if (typeof FarmHands !== 'undefined' && Array.isArray(FarmHands.list)) {
+            FarmHands.list.forEach((fh) => {
+                if (fh) wrapReqHint(fh.unlockRequirement);
             });
         }
         // 3. Weather conditions

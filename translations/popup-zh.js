@@ -573,6 +573,11 @@
             .replace(/The weather needs to be ([^.]+)\./gi, (_, w) => `需要特定天气：${w.split(/ or /i).map(x => window.PCH_WEATHER_NAME_ZH?.[x.trim().replace(/\s+/g, '_')] || x.trim()).join('或')}。`)
             .replace(/The moon phase must be ([^.]+)\./gi, '需要特定月相：$1。')
             .replace(/The ([A-Za-z]+) Berry must be ([^.]+)\./gi, (_, b, st) => `需要树果 ${trBerry(b)}（${st}）。`)
+            .replace(/Obtain and redeem a code from the Pok[eé]Clicker Discord server\.?/gi, '获取并兑换来自 PokéClicker Discord 服务器的兑换码。')
+            .replace(/Purchased in the (Kanto|Johto|Hoenn|Sinnoh|Unova|Kalos|Alola|Galar|Hisui|Paldea) region\.?/gi, (_, r) => {
+                const rm = { Kanto: '关都', Johto: '城都', Hoenn: '丰缘', Sinnoh: '神奥', Unova: '合众', Kalos: '卡洛斯', Alola: '阿罗拉', Galar: '伽勒尔', Hisui: '洗翠', Paldea: '帕底亚' };
+                return `在${rm[r] || r}地区购买。`;
+            })
             .replace(/Purchase from the ([^.<]+)/gi, (_, s) => `需在 ${trEntity(s)} 购买`);
     }
 

@@ -20,7 +20,7 @@
     <script src="scripts/modules.min.js?v=0.10.26-zh30"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh29"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh34"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -50123,7 +50123,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                                 <input id="breeding-filter-nameID" autocomplete="off" class="form-control"
                                                     oninput="BreedingController.formatSearch(this.value)"
                                                     data-bind="value: BreedingController.getSearchString(),
-                                                        attr: { placeholder: `${PokemonHelper.displayName('Bulbasaur')} or 1` }"/>
+                                                        attr: { placeholder: `${PokemonHelper.displayName('Bulbasaur')} 或 1` }"/>
                                             </div>
 
                                             <div class="form-group col-lg-6 col-6" data-bind="let: { breedingType1Filter: Settings.getSetting('breedingType1Filter') }">
@@ -54243,7 +54243,7 @@ aria-labelledby="badgeCaseModalLabel">
                                             </tr>
                                             <tr>
                                                 <td class="text-left">效率：</td>
-                                                <td class="text-right tight" data-bind="text: `${$data.efficiency.toLocaleString('en-US')} ${GameConstants.pluralizeString('action', $data.efficiency)}/cycle`"></td>
+                                                <td class="text-right tight" data-bind="text: `${$data.efficiency.toLocaleString('en-US')} 次/周期（${Math.floor($data.efficiency / 2)} 格）`"></td>
                                             </tr>
                                             <tr>
                                                 <td class="text-left">体力：</td>
@@ -56714,8 +56714,8 @@ if (self !== top) {
 }
 </script>
 <script src="translations/dict-bundle.js?v=0.10.26-zh26"></script>
-<script src="translations/popup-zh.js?v=0.10.26-zh11"></script>
-<script src="translations/systems-zh.js?v=0.10.26-zh33"></script>
+<script src="translations/popup-zh.js?v=0.10.26-zh34"></script>
+<script src="translations/systems-zh.js?v=0.10.26-zh34"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh31"></script>
 <script src="translations/cloud-save.js?v=0.10.26-zh17"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh27"></script>
