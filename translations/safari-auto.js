@@ -49,20 +49,42 @@
 
         toggle() {
             const next = !this.enabled();
-            this.enabled(next);
             if (next) {
-                this.statusText('已启动');
-                if (typeof Safari !== 'undefined' && !Safari.inProgress() && this.autoReenter() && Safari.canPay()) {
-                    Safari.payEntranceFee();
+                if (typeof Safari !== 'undefined' && !Safari.inProgress()) {
+                    if (this.autoReenter()) {
+                        if (Safari.canPay()) {
+                            Safari.payEntranceFee();
+                        } else {
+                            this.stop();
+                            const need = Safari.cost().amount;
+                            this.statusText(`任务点数不足（需 ${need}）`);
+                            if (typeof Notifier !== 'undefined') {
+                                Notifier.notify({
+                                    title: '狩猎地带',
+                                    message: `任务点数不足（本地区入场需 ${need} 任务点数），自动探索未启动。`,
+                                    type: NotificationConstants.NotificationOption.warning,
+                                });
+                            }
+                            return;
+                        }
+                    } else {
+                        this.stop();
+                        this.statusText('请先支付入场费或勾选自动续票');
+                        if (typeof Notifier !== 'undefined') {
+                            Notifier.notify({
+                                title: '狩猎地带',
+                                message: '请先点击「支付入场费」进入，或勾选「自动续票」后再开启自动探索。',
+                                type: NotificationConstants.NotificationOption.warning,
+                            });
+                        }
+                        return;
+                    }
                 }
+                this.enabled(true);
+                this.statusText('已启动');
                 this.startLoop();
             } else {
-                this.stopLoop();
-                this.statusText('待机');
-                if (typeof Safari !== 'undefined') {
-                    Safari.walking = false;
-                    Safari.queue = [];
-                }
+                this.stop();
             }
         },
 
@@ -215,7 +237,9 @@
         tick() {
             if (!this.enabled() || this._reentering) return;
             if (typeof Safari === 'undefined' || typeof SafariBattle === 'undefined') return;
-            if (typeof DisplayObservables !== 'undefined' && DisplayObservables.modalState?.safariModal === 'hidden') {
+            const modalEl = document.getElementById('safariModal');
+            const modalOpen = modalEl && (modalEl.classList.contains('show') || getComputedStyle(modalEl).display !== 'none');
+            if (!modalOpen) {
                 this.stop();
                 return;
             }
@@ -237,13 +261,20 @@
                     this.statusText('自动续票中');
                     Safari.payEntranceFee();
                 } else {
+                    const lowQp = this.autoReenter() && !Safari.canPay();
+                    const need = Safari.cost().amount;
                     this.stop();
-                    if (this.autoReenter() && !Safari.canPay() && typeof Notifier !== 'undefined') {
-                        Notifier.notify({
-                            title: '狩猎地带',
-                            message: '任务点数不足，自动探索已停止。',
-                            type: NotificationConstants.NotificationOption.warning,
-                        });
+                    if (lowQp) {
+                        this.statusText(`任务点数不足（需 ${need}）`);
+                        if (typeof Notifier !== 'undefined') {
+                            Notifier.notify({
+                                title: '狩猎地带',
+                                message: `任务点数不足（本地区入场需 ${need} 任务点数），自动探索已停止。`,
+                                type: NotificationConstants.NotificationOption.warning,
+                            });
+                        }
+                    } else {
+                        this.statusText('本局已结束');
                     }
                 }
                 return;
@@ -302,7 +333,8 @@
             };
 
             if (typeof $ !== 'undefined') {
-                $('#safariModal').on('hide.bs.modal', () => {
+                $('#safariModal').on('hide.bs.modal', (e) => {
+                    if (e && e.target !== e.currentTarget) return;
                     if (!this._reentering) {
                         this.stop();
                     }
