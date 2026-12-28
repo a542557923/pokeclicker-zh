@@ -4,6 +4,7 @@
  *   - BFS 自动寻路（绝不撞墙卡死）：闪光 > 未捕捉 > 道具 > 普通可见宝可梦（抓全部模式）> 草丛/水面巡逻
  *   - 三种捕捉策略：仅抓未捕捉/闪光（默认）、抓全部、仅抓闪光
  *   - 可选「自动续票」（精灵球用完时自动扣除任务点数续费继续）
+ *   - 可选「跳过改丢石头」（遇已捕捉且非闪光宝可梦时零球耗丢石头刷 +10 经验，默认开启）
  *   - 任意模式下均不会对闪光宝可梦逃跑
  */
 (() => {
@@ -23,15 +24,16 @@
             return {
                 mode: ['uncaught', 'all', 'shinyOnly'].includes(raw.mode) ? raw.mode : 'uncaught',
                 autoReenter: !!raw.autoReenter,
+                throwRockOnSkip: raw.throwRockOnSkip !== undefined ? !!raw.throwRockOnSkip : true,
             };
         } catch (_) {
-            return { mode: 'uncaught', autoReenter: false };
+            return { mode: 'uncaught', autoReenter: false, throwRockOnSkip: true };
         }
     }
 
-    function savePrefs(mode, autoReenter) {
+    function savePrefs(mode, autoReenter, throwRockOnSkip) {
         try {
-            localStorage.setItem(PREF_KEY, JSON.stringify({ mode, autoReenter }));
+            localStorage.setItem(PREF_KEY, JSON.stringify({ mode, autoReenter, throwRockOnSkip }));
         } catch (_) {}
     }
 
@@ -41,6 +43,7 @@
         enabled: ko.observable(false),
         mode: ko.observable(prefs.mode), // 'uncaught' | 'all' | 'shinyOnly'
         autoReenter: ko.observable(prefs.autoReenter),
+        throwRockOnSkip: ko.observable(prefs.throwRockOnSkip),
         statusText: ko.observable('待机'),
         _timer: null,
         _lastPatrolKey: '',
@@ -249,6 +252,9 @@
                 if (this.shouldCatch(SafariBattle.enemy)) {
                     this.statusText(SafariBattle.enemy.shiny ? '捕捉闪光中！' : '捕捉中');
                     SafariBattle.throwBall();
+                } else if (this.throwRockOnSkip() && typeof SafariBattle.throwRock === 'function') {
+                    this.statusText('丢石头刷经验');
+                    SafariBattle.throwRock();
                 } else {
                     this.statusText('跳过已捕捉');
                     SafariBattle.run();
@@ -343,8 +349,9 @@
         },
     };
 
-    SafariAuto.mode.subscribe((m) => savePrefs(m, SafariAuto.autoReenter()));
-    SafariAuto.autoReenter.subscribe((v) => savePrefs(SafariAuto.mode(), v));
+    SafariAuto.mode.subscribe((m) => savePrefs(m, SafariAuto.autoReenter(), SafariAuto.throwRockOnSkip()));
+    SafariAuto.autoReenter.subscribe((v) => savePrefs(SafariAuto.mode(), v, SafariAuto.throwRockOnSkip()));
+    SafariAuto.throwRockOnSkip.subscribe((v) => savePrefs(SafariAuto.mode(), SafariAuto.autoReenter(), v));
 
     window.SafariAuto = SafariAuto;
     SafariAuto.hookGame();
