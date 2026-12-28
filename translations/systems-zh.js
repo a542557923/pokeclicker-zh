@@ -262,34 +262,32 @@
 
     function patchTownContentPrototypes() {
         const map = [
-            ['DockTownContent', () => '港口'],
-            ['BattleFrontierTownContent', () => '进入对战开拓区'],
-            ['BulletinBoard', () => '告示板'],
-            ['BattleCafe', () => '对战咖啡厅'],
-            ['DreamOrbTownContent', () => '开启梦境宝珠'],
-            ['PurifyChamberTownContent', () => '净化舱'],
-            ['WeatherAppTownContent', () => '打开漂浮泡泡天气'],
-            ['PickStarterContent', () => '选择初始宝可梦'],
-            ['NextRegionTownContent', function () {
+            [typeof DockTownContent !== 'undefined' ? DockTownContent : null, () => '港口'],
+            [typeof BattleFrontierTownContent !== 'undefined' ? BattleFrontierTownContent : null, () => '进入对战开拓区'],
+            [typeof BulletinBoard !== 'undefined' ? BulletinBoard : null, () => '告示板'],
+            [typeof BattleCafe !== 'undefined' ? BattleCafe : null, () => '对战咖啡厅'],
+            [typeof DreamOrbTownContent !== 'undefined' ? DreamOrbTownContent : null, () => '开启梦境宝珠'],
+            [typeof PurifyChamberTownContent !== 'undefined' ? PurifyChamberTownContent : null, () => '净化舱'],
+            [typeof WeatherAppTownContent !== 'undefined' ? WeatherAppTownContent : null, () => '打开漂浮泡泡天气'],
+            [typeof PickStarterContent !== 'undefined' ? PickStarterContent : null, () => '选择初始宝可梦'],
+            [typeof NextRegionTownContent !== 'undefined' ? NextRegionTownContent : null, function () {
                 const reg = GameConstants.camelCaseToString(GameConstants.Region[player.highestRegion() + 1]);
                 return `前往${trRegion(reg)}`;
             }],
-            ['MoveToDungeon', function () {
+            [typeof MoveToDungeon !== 'undefined' ? MoveToDungeon : null, function () {
                 return trDungeon(this.dungeon?.name || '');
             }],
-            ['MoveToTown', function () {
+            [typeof MoveToTown !== 'undefined' ? MoveToTown : null, function () {
                 return trTown(this.townName || '');
             }],
-            ['TemporaryBattle', function () {
+            [typeof TemporaryBattle !== 'undefined' ? TemporaryBattle : null, function () {
                 const raw = typeof this.getDisplayName === 'function' ? this.getDisplayName() : '';
                 const api = getAPI();
                 const zh = api.TemporaryBattleName?.(raw) || api.Town?.(raw) || raw;
                 return `挑战 ${zh}`;
             }],
         ];
-        const g = window;
-        for (const [clsName, fn] of map) {
-            const C = g[clsName];
+        for (const [C, fn] of map) {
             if (C && C.prototype && !C.prototype.__pchTextHooked) {
                 C.prototype.text = fn;
                 C.prototype.__pchTextHooked = true;
@@ -328,7 +326,7 @@
             };
             SafariTownContent.prototype.__pchTextHooked = true;
         }
-        // Shop（友好商店、自然公园「大赛商店」、百货大楼等）
+        // Shop / BerryMasterShop / GemMasterShop / ShardTraderShop / VeteranShop / GenericTraderShop 全量按钮名
         if (typeof Shop !== 'undefined' && Shop.prototype && !Shop.prototype.__pchTextHooked) {
             const SHOP_BTN_ZH = {
                 'Poké Mart': '友好商店',
@@ -338,7 +336,49 @@
                 'Game Corner Shop': '游戏城兑换处',
                 'Gift Shop': '礼品店',
                 'Secret Berry Shop': '秘密树果店',
+                'Exclusive Berry Shop': '限定树果店',
                 'Badly Disguised Shop': '可疑的伪装商店',
+                'Shard Trader': '碎片商人',
+                'Berry Master': '树果大师',
+                'Gem Master': '宝石大师',
+                'Veteran Shop': '老兵商店',
+                'Trader': '商人',
+                'Johto Berry Master': '城都树果大师',
+                'Hoenn Berry Master': '丰缘树果大师',
+                'Sinnoh Berry Master': '神奥树果大师',
+                'Unova Berry Master': '合众树果大师',
+                "Officer Jenny's Pinkan Trade Shop": '君莎小姐的粉红岛兑换店',
+                'Stone Salesman': '石头推销员',
+                'Deoxys Replica': '代欧奇希斯复制品',
+                'Furfrou Gem Trader': '多丽米亚宝石商人',
+                'Stone Emporium': '石头专卖店',
+                'Trade': '交换',
+                'Memory Replicator': '碟片复制机',
+                "Santa's Secret Daycare": '圣诞老人的秘密培育屋',
+                'Furfrou Shard Trader': '多丽米亚碎片商人',
+                'Palaeontologist': '古生物学家',
+                'Cinnabar Lab': '红莲研究所',
+                'Rocío Noevo': '洛西奥',
+                'Shady Fence': '可疑销赃贩',
+                'Devon Corporation': '得文制造公司',
+                'Perfumer': '调香师',
+                'Oreburgh Mining Museum': '黑金炭矿博物馆',
+                'Nacrene Museum': '七宝博物馆',
+                'Ambrette Fossil Lab': '古香化石研究所',
+                'Cara Liss': '白抚',
+                'Shady Deal': '可疑交易',
+                'Trade with Prof. Ivy': '与内木博士交换',
+                'Friseur Furfrou': '多丽米亚沙龙',
+                'Looker’s Exchange': '帅哥兑换处',
+                "Looker's Exchange": '帅哥兑换处',
+                "Lana's Trade": '水莲的交换',
+                "Mallow's Trade": '玛奥的交换',
+                "Kiawe's Trade": '卡奇的交换',
+                "Sophocles's Trade": '马玛内的交换',
+                "Veteran Aristo's Trade": '精英训练家亚历克斯的交换',
+                "Hapu's Trade": '哈普乌的交换',
+                'Shady Salesman': '可疑商人',
+                'Zarude Village': '萨戮德村落',
             };
             const origShopText = Shop.prototype.text;
             Shop.prototype.text = function () {
@@ -346,6 +386,119 @@
                 return SHOP_BTN_ZH[raw] || raw;
             };
             Shop.prototype.__pchTextHooked = true;
+        }
+    }
+
+    // 补充汉化重写了 dialogHTML 的 NPC 子类（AssistantNPC、ProfNPC、KantoBerryMasterNPC、RoamerNPC）
+    const PROF_DIALOG_ZH = {
+        'Congratulations on completing your Kanto Pokédex!': '恭喜你集齐了关都地区图鉴！',
+        "Your journey isn't over yet, a whole world awaits you! Onwards to Johto!": '你的旅程才刚刚开始，还有更广阔的世界在等着你！向城都出发吧！',
+        'Oh, another regional Pokédex completed so soon?': '哦，这么快就又集齐一个地区图鉴了吗？',
+        "Amazing! Next stop is Hoenn, enjoy the sunshine while you're there!": '太了不起了！下一站是丰缘地区，好好享受那里的阳光吧！',
+        "That's another regional Pokédex completed! Fantastic.": '又集齐了一个地区图鉴！太棒了！',
+        'I really appreciate being able to see your outstanding progress, thank you! Sinnoh is next up.': '能见证你如此出色的进步真是太开心了，谢谢你！下一站是神奥地区。',
+        "Congratulations, you're more than half-way completed on the national Pokédex!": '恭喜你，全国图鉴已经完成过半了！',
+        "Next stop is Unova! I've always wanted to visit Castelia City, personally...": '下一站是合众地区！我自己也一直很想去飞云市看看呢……',
+        'Let me see your progress...Ah, fantastic, as usual!': '让我看看你的进度……啊，还是一如既往地出色！',
+        'Allow me some time to arrange tickets for your next destination.': '请给我一点时间，为你安排前往下一站的船票。',
+        "You're encountering Pokémon at a really good clip, aren't you? Congratulations! You completed the Pokédex!": '你遇到宝可梦的速度真快呢！恭喜你完成了图鉴！',
+        'Onward to Alola, shall we?': '我们向阿罗拉地区出发吧？',
+        'This is truly an astounding feat! Congratulations on completing the Pokédex!': '这真是了不起的壮举！恭喜你完成了图鉴！',
+        'With that, you can stamp your ticket to the noble Galar region!': '这样一来，你就可以启程前往伽勒尔地区了！',
+        'Ahhh, how incredible. Look how far you have come, dear trainer. Congratulations on another complete Pokédex.': '啊啊，真是不可思议。亲爱的训练家，你已经走了这么远啊。恭喜你再次完成图鉴。',
+        'I hear word of an exotic region on the horizon, but there has been no word yet when the blimp will be able to reach such faraway lands.': '听说远方还有一片异域地区，但飞艇何时能抵达那里还没有消息。',
+    };
+    function patchNpcSubclasses() {
+        // AssistantNPC（空木博士的助手、山梨博士的助手）
+        if (typeof AssistantNPC !== 'undefined' && AssistantNPC.prototype && !AssistantNPC.prototype.__pchDlgHooked) {
+            const desc = Object.getOwnPropertyDescriptor(AssistantNPC.prototype, 'dialogHTML');
+            if (desc && typeof desc.get === 'function') {
+                const origGet = desc.get;
+                Object.defineProperty(AssistantNPC.prototype, 'dialogHTML', {
+                    configurable: true,
+                    get() {
+                        const rawHtml = origGet.call(this);
+                        const api = getAPI();
+                        let out = rawHtml;
+                        if (Array.isArray(this.listingDialogue)) {
+                            const origJoined = this.listingDialogue.join('');
+                            const trJoined = this.listingDialogue.map((line) => api.NPCDialog?.(line) || line).join('');
+                            if (origJoined && trJoined && trJoined !== origJoined) {
+                                out = out.replace(origJoined, trJoined);
+                            }
+                        }
+                        return out;
+                    },
+                });
+                AssistantNPC.prototype.__pchDlgHooked = true;
+            }
+        }
+        // ProfNPC（各地区博士）
+        if (typeof ProfNPC !== 'undefined' && ProfNPC.prototype && !ProfNPC.prototype.__pchDlgHooked) {
+            const desc = Object.getOwnPropertyDescriptor(ProfNPC.prototype, 'dialogHTML');
+            if (desc && typeof desc.get === 'function') {
+                Object.defineProperty(ProfNPC.prototype, 'dialogHTML', {
+                    configurable: true,
+                    get() {
+                        const requiresCompleteDex = App.game.challenges.list.requireCompletePokedex.active();
+                        const nextRegionUnlocked = TownList[GameConstants.StartingTowns[this.region + 1]]?.isUnlocked() ?? false;
+                        const completeDexAchievement = AchievementHandler.findByName(`${GameConstants.camelCaseToString(GameConstants.Region[this.region])} Master`);
+                        if (!nextRegionUnlocked) {
+                            return '<p>你好，新晋冠军！你已经走了很远呢！</p><p>等你击败四天王后再来找我吧！</p>';
+                        }
+                        let html = '';
+                        if (completeDexAchievement.isCompleted()) {
+                            html += `<p>${PROF_DIALOG_ZH[this.pokedexCompleteText] || this.pokedexCompleteText}</p>`;
+                        } else {
+                            if (requiresCompleteDex) {
+                                html += '<p>要前往下一个地区，你需要先捕捉齐本地区的全部本土宝可梦。</p>';
+                            }
+                            html += `<p>本地区还有 ${completeDexAchievement.property.requiredValue - completeDexAchievement.getProgress()} 只宝可梦尚未捕捉！你快成功了！</p>`;
+                        }
+                        if (nextRegionUnlocked && (completeDexAchievement.isCompleted() || !requiresCompleteDex)) {
+                            html += `<p>${PROF_DIALOG_ZH[this.nextRegionUnlockedText] || this.nextRegionUnlockedText}</p>`;
+                        }
+                        return html;
+                    },
+                });
+                ProfNPC.prototype.__pchDlgHooked = true;
+            }
+        }
+        // KantoBerryMasterNPC 静态提示
+        if (typeof KantoBerryMasterNPC !== 'undefined' && typeof KantoBerryMasterNPC.generateMessage === 'function' && !KantoBerryMasterNPC.__pchMsgHooked) {
+            const origGen = KantoBerryMasterNPC.generateMessage.bind(KantoBerryMasterNPC);
+            KantoBerryMasterNPC.generateMessage = function (date) {
+                const msg = origGen(date);
+                if (msg === 'The disciple has surpassed the master. I have nothing more to teach you.') {
+                    return '青出于蓝而胜于蓝，我已经没有什么可以教你的了。';
+                }
+                if (msg === 'It seems as though you have hit a roadblock in your Berry progress. Focus on other areas before returning.') {
+                    return '你在树果种植上似乎遇到了瓶颈，先去推进其他进度再回来吧。';
+                }
+                return msg;
+            };
+            KantoBerryMasterNPC.__pchMsgHooked = true;
+        }
+        // RoamerNPC（无漫游宝可梦时的提示）
+        if (typeof RoamerNPC !== 'undefined' && RoamerNPC.prototype && !RoamerNPC.prototype.__pchDlgHooked) {
+            const desc = Object.getOwnPropertyDescriptor(RoamerNPC.prototype, 'dialogHTML');
+            if (desc && typeof desc.get === 'function') {
+                const origGet = desc.get;
+                Object.defineProperty(RoamerNPC.prototype, 'dialogHTML', {
+                    configurable: true,
+                    get() {
+                        const raw = origGet.call(this);
+                        if (typeof raw === 'string') {
+                            return raw.replace(
+                                /There haven't been any reports of roaming Pok[eé]mon around ([^.]+) lately\./i,
+                                (_, r) => `最近没有关于 ${trRegion(r)} 附近出现漫游宝可梦的目击报告。`
+                            );
+                        }
+                        return raw;
+                    },
+                });
+                RoamerNPC.prototype.__pchDlgHooked = true;
+            }
         }
     }
 
@@ -588,7 +741,7 @@
     }
 
     function applyAll() {
-        for (const fn of [patchTownContentPrototypes, patchHatcheryHelperPrototype, patchStaticRegistries, patchGameInstances]) {
+        for (const fn of [patchTownContentPrototypes, patchNpcSubclasses, patchHatcheryHelperPrototype, patchStaticRegistries, patchGameInstances]) {
             try {
                 fn();
             } catch (e) {
