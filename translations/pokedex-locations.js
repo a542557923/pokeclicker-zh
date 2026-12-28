@@ -6,12 +6,10 @@
  *      化石、狩猎地带/道具、对战开拓区、农场游荡、兑换码、任务线/道馆/地牢/临时战斗奖励、
  *      交换、NPC 赠送、梦境宝珠、对战咖啡馆）。
  *   2. 进化前形态支持点击直接跳转查看。
- *   3. 管理右侧固定快捷菜单的展开/收起偏好（localStorage: pch_quick_menu_collapsed）。
+ *   3. 同步可拖动「快捷菜单」中「宝石」按钮的解锁可用状态。
  */
 (() => {
     'use strict';
-
-    const QUICK_MENU_KEY = 'pch_quick_menu_collapsed';
 
     const REGION_ZH = {
         0: '关都',
@@ -472,17 +470,11 @@
         body.appendChild(table);
     }
 
-    function applyQuickMenuState(collapsed) {
-        const panel = document.getElementById('quickRightMenu');
-        const toggleBtn = document.getElementById('quickRightMenuRestoreBtn');
-        if (panel) panel.classList.toggle('is-collapsed', !!collapsed);
-        if (toggleBtn) toggleBtn.classList.toggle('is-visible', !!collapsed);
-    }
-
     function syncQuickMenuGemState() {
         const gemBtn = document.getElementById('quickMenuGemBtn');
         if (!gemBtn || typeof App === 'undefined' || !App.game?.gems) return;
         const can = !!App.game.gems.canAccess();
+        gemBtn.disabled = !can;
         gemBtn.classList.toggle('disabled', !can);
         gemBtn.title = can ? '' : '继续推进进度以解锁……';
     }
@@ -491,17 +483,7 @@
         collectSources,
         renderSources,
 
-        toggleQuickMenu() {
-            const cur = localStorage.getItem(QUICK_MENU_KEY) === '1';
-            const next = !cur;
-            try { localStorage.setItem(QUICK_MENU_KEY, next ? '1' : '0'); } catch (_) {}
-            applyQuickMenuState(next);
-        },
-
         init() {
-            const collapsed = localStorage.getItem(QUICK_MENU_KEY) === '1';
-            applyQuickMenuState(collapsed);
-
             if (typeof $ !== 'undefined') {
                 $('#pokemonStatisticsModal').on('show.bs.modal shown.bs.modal', () => {
                     if (typeof App !== 'undefined' && App.game?.statistics?.selectedPokemonID) {
