@@ -552,7 +552,7 @@
             .replace(/You must be in the ([^.<]+) gym\.?/gi, (_, g) => `你必须位于 ${trEntity(g)} 道馆内。`)
             .replace(/You must be in the ([^.<]+)\./gi, (_, loc) => `你必须位于 ${trEntity(loc)}。`)
             .replace(/You need to be in the ([^.<]+)\./gi, (_, loc) => `你必须位于 ${trEntity(loc)}。`)
-            .replace(/You need to reach the ([^.<]+) region\.?/gi, (_, r) => `你需要先抵达${trEntity(r)}地区。`)
+            .replace(/You need to reach the ([^.<]+) region\.?/gi, (_, r) => `你需要先抵达${trEntity(r).replace(/地区$/, '')}地区。`)
             .replace(/You must defeat ([^.<]+)\./gi, (_, who) => `你必须击败 ${trEntity(who)}。`)
             .replace(/You must clear ([^.<]+)\./gi, (_, d) => `你必须通关 ${trEntity(d)}。`)
             .replace(/Your ([^.<]+) needs to be (at least|below) level (\d+)\.?/gi, (_, p, op, lv) => `你的${trEntity(p)}等级需要${op === 'at least' ? '不低于' : '低于'} ${lv} 级。`)

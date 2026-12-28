@@ -361,15 +361,6 @@
     }
 
     function patchStaticRegistries() {
-        // 1. DungeonGuides (6)
-        if (typeof DungeonGuides !== 'undefined' && Array.isArray(DungeonGuides.list)) {
-            DungeonGuides.list.forEach((g) => {
-                if (g && DUNGEON_GUIDE_DESC_ZH[g.name]) {
-                    g.description = DUNGEON_GUIDE_DESC_ZH[g.name];
-                }
-            });
-        }
-        // 2. HatcheryHelpers (12) tooltips & unlockRequirement hints
         const wrapReqHint = (req) => {
             if (!req || req.__pchHintWrapped || typeof req.hint !== 'function') return;
             req.__pchHintWrapped = true;
@@ -381,6 +372,17 @@
                     : raw;
             };
         };
+        // 1. DungeonGuides (6) descriptions & unlockRequirement hints
+        if (typeof DungeonGuides !== 'undefined' && Array.isArray(DungeonGuides.list)) {
+            DungeonGuides.list.forEach((g) => {
+                if (!g) return;
+                if (DUNGEON_GUIDE_DESC_ZH[g.name]) {
+                    g.description = DUNGEON_GUIDE_DESC_ZH[g.name];
+                }
+                wrapReqHint(g.unlockRequirement);
+            });
+        }
+        // 2. HatcheryHelpers (12) tooltips & unlockRequirement hints
         if (typeof HatcheryHelpers !== 'undefined' && Array.isArray(HatcheryHelpers.list)) {
             HatcheryHelpers.list.forEach((h) => {
                 if (!h) return;

@@ -1598,7 +1598,7 @@ var cnItems = {
     'Sidney': '花月Sidney',
     'Phoebe': '芙蓉Phoebe',
     'Glacia': '波妮Glacia',
-    'Drake': '源治Drake',
+    'Drake': '源治',
     'Wallace': '米可利Wallace',
     'Roark': '瓢太',
     'Gardenia': '菜种',
