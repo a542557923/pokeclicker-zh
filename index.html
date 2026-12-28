@@ -84,6 +84,274 @@
             background-position: right 0.65rem center !important;
         }
     </style>
+    <style id="pch-compact-layout">
+        /* 紧凑桌面布局：缩小快捷菜单并收紧侧栏卡片间距与标题高度，确保一屏完整显示不滚动 */
+        #game {
+            padding-top: 2px;
+            padding-bottom: 2px;
+        }
+        #gameTitle {
+            font-size: 1.35rem;
+            line-height: 1.2;
+            margin: 2px 0 4px 0;
+        }
+        #startMenu {
+            top: 2px !important;
+            right: 4px !important;
+        }
+        #startMenu > .btn {
+            padding: 2px 8px;
+            font-size: 0.78rem;
+            line-height: 1.35;
+        }
+        #startMenu > .btn img {
+            height: 16px;
+            width: 16px;
+            margin-top: -2px !important;
+        }
+
+        /* 统一收紧卡片外边距与标题栏高度（保留拖动手柄与所有主题配色） */
+        #game .card.sortable,
+        #game #battleContainer,
+        #game #dungeonMap,
+        #game #battleFrontierInformation {
+            margin-bottom: 6px !important;
+        }
+        #game .card.sortable > .card-header,
+        #game .card.sortable .questDisplayBlock .card-header {
+            padding: 2px 6px !important;
+            min-height: 25px;
+            line-height: 20px !important;
+            font-size: 0.84rem;
+        }
+        #game .card.sortable > .card-header span,
+        #game .card.sortable .questDisplayBlock .card-header span,
+        #game .card.sortable > .card-header knockout,
+        #game .card.sortable .questDisplayBlock .card-header knockout {
+            line-height: 20px !important;
+            vertical-align: middle;
+        }
+        #game .card.sortable button[style*="height: 41px"] {
+            height: 25px !important;
+            line-height: 21px !important;
+            padding: 0 7px !important;
+            font-size: 0.76rem !important;
+            top: 0 !important;
+        }
+        #game #pokeballSelector > img[style*="height: 41px"] {
+            height: 25px !important;
+            padding: 4px 3px !important;
+            right: 20px !important;
+            top: 0 !important;
+        }
+        #game #pokeballSelector > button[style*="height: 41px"] {
+            padding: 0 5px !important;
+        }
+        #game #farmDisplay > .btn-group > button[style*="height: 41px"] {
+            height: 25px !important;
+            line-height: 21px !important;
+        }
+        #game #undergroundDisplay > .card-header > button.btn-danger {
+            height: 25px !important;
+            line-height: 21px !important;
+            padding: 0 7px !important;
+            font-size: 0.76rem !important;
+            top: 0 !important;
+        }
+
+        /* 快捷菜单：强制展开、仅够文字宽度、单行紧凑排布（窄列自动换行） */
+        #quickMenuDisplay > .card-header {
+            min-height: 20px !important;
+            line-height: 16px !important;
+            padding: 1px 6px !important;
+            font-size: 0.75rem !important;
+        }
+        #quickMenuDisplay > .card-header span {
+            line-height: 16px !important;
+        }
+        #quickMenuBody.pch-qm-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1px;
+            padding: 2px;
+        }
+        #quickMenuBody.pch-qm-grid .pch-qm-btn {
+            flex: 1 0 auto;
+            width: auto;
+            padding: 2px 2px;
+            font-size: 11px;
+            line-height: 1.25;
+            white-space: nowrap;
+            border-radius: 3px;
+        }
+
+        /* 货币栏紧凑化 */
+        #currencyContainer .currency-wrapper {
+            padding: 2px !important;
+        }
+        #currencyContainer .currency-wrapper > div > .d-flex {
+            margin-top: 2px !important;
+            margin-bottom: 2px !important;
+            font-size: 0.78rem;
+            line-height: 1.15;
+        }
+        #currencyContainer .currency-wrapper img {
+            height: 21px !important;
+        }
+
+        /* 战斗道具栏紧凑化 */
+        #battleItemContainer td,
+        #battleItemContainer th {
+            padding: 2px 1px !important;
+            font-size: 0.76rem;
+        }
+        #battleItemContainer img {
+            max-height: 24px;
+            width: auto;
+        }
+
+        /* 大木博士道具紧凑化 */
+        #oakItemsContainer td.tight {
+            padding: 2px !important;
+        }
+        #oakItemsContainer td.tight img {
+            width: 22px !important;
+            height: 22px !important;
+        }
+        #oakItemsContainer .progress {
+            height: 22px !important;
+        }
+        #oakItemsContainer .progress-bar span {
+            font-size: 12px !important;
+            line-height: 22px !important;
+        }
+        #oakItemsContainer .progress-bar img {
+            height: 14px !important;
+            width: auto !important;
+        }
+        #oakItemsContainer #oakItemLoadout td.tight {
+            padding: 2px !important;
+        }
+        #oakItemsContainer #oakItemLoadout .btn {
+            padding: 1px 4px !important;
+            font-size: 0.75rem !important;
+            line-height: 1.25 !important;
+        }
+
+        /* 任务 / 任务线紧凑化 */
+        #dailyQuestDisplayBody > div {
+            margin: 3px 6px !important;
+            font-size: 0.76rem !important;
+            line-height: 1.22;
+        }
+        #questLineDisplayBody .card-header {
+            padding: 2px 8px !important;
+            min-height: 22px !important;
+            font-size: 0.78rem !important;
+            line-height: 1.25 !important;
+        }
+        #questLineDisplayBody .mx-2.my-2 {
+            margin: 3px 6px !important;
+            font-size: 0.76rem;
+            line-height: 1.22;
+        }
+        #questDisplayContainer .questDisplayBlock .mb-1 {
+            margin-bottom: 2px !important;
+        }
+        #questDisplayContainer .questDisplayBlock .progress {
+            height: 15px !important;
+        }
+        #questDisplayContainer .questDisplayBlock .progress .progress-bar span {
+            font-size: 0.7rem !important;
+            line-height: 15px !important;
+        }
+        #questDisplayContainer .questDisplayBlock .btn {
+            height: 15px !important;
+            font-size: 0.7rem !important;
+            line-height: 15px !important;
+        }
+
+        /* 地下矿场侧栏紧凑化 */
+        #undergroundDisplay #undergroundCard .row.p-1 {
+            padding: 2px 4px !important;
+            font-size: 0.74rem;
+            line-height: 1.2;
+        }
+        #undergroundDisplay .underground-all-tools-container.mini {
+            padding: 1px 2px;
+        }
+        #undergroundDisplay .underground-tool__background-gradient {
+            padding: 2px !important;
+            border-radius: 7px !important;
+        }
+        #undergroundDisplay .underground-all-tools-container.mini .underground-tool-container img {
+            max-width: 24px;
+            max-height: 24px;
+        }
+        #undergroundDisplay .underground-all-tools-container.mini .small {
+            font-size: 0.68rem;
+            line-height: 1.15;
+        }
+        #undergroundDisplay #undergroundDisplayHelpers .col.p-2 {
+            padding: 3px 6px !important;
+        }
+        #undergroundDisplay #undergroundDisplayHelpers img.pixelated {
+            max-height: 28px;
+            width: auto;
+        }
+        #undergroundDisplay #undergroundDisplayHelpers .progress.mt-2 {
+            margin-top: 3px !important;
+            height: 5px;
+        }
+        #undergroundDisplay #undergroundDisplayBattery {
+            padding: 2px !important;
+        }
+        #undergroundDisplay #undergroundDisplayBattery img {
+            width: 28px !important;
+            height: 28px !important;
+        }
+
+        /* 宝可梦列表与精灵球稍微收紧（不干扰拖拽缩放手柄） */
+        #pokemonListContainer .pokemon-row {
+            padding-top: 1px;
+            padding-bottom: 1px;
+        }
+        #pokemonListContainer .pokemon-row > img {
+            max-height: 38px !important;
+        }
+        #pokemonListContainer .card-footer,
+        #pokeballSelector .card-footer {
+            padding-top: 3px !important;
+            padding-bottom: 3px !important;
+        }
+        #pokeballSelector .card-body span {
+            line-height: 1.25 !important;
+        }
+        #pokeballSelector td,
+        #pokeballSelector th {
+            padding: 2px 3px !important;
+            line-height: 1.25;
+        }
+        #pokeballSelector td img {
+            max-height: 24px;
+        }
+        #pokeballSelector .table-responsive {
+            max-height: calc(100vh - 380px);
+        }
+        #pokemonListContainer .table-responsive {
+            max-height: calc(100vh - 280px);
+        }
+        #breedingDisplay .card-header span[style*="line-height: 30px"] {
+            line-height: 20px !important;
+        }
+        #breedingDisplay .card-header button.btn-danger {
+            height: 25px !important;
+            line-height: 21px !important;
+            padding: 0 6px !important;
+            font-size: 0.75rem !important;
+            top: 0 !important;
+        }
+    </style>
 </head>
 <body class="no-select" data-bind="class: 'no-select ' + Settings.getSetting('theme').observableValue() + ' ' + Settings.getSetting('backgroundImage').observableValue(), attr : {'oncontextmenu' : 'return !' + Settings.getSetting('disableRightClickMenu').observableValue().toString() + ';'}">
 <!-- imported from src\components\dynamicBackground.html -->
@@ -46527,31 +46795,11 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
     <div class="card-header p-0">
         <span style="text-align:center">快捷菜单</span>
     </div>
-    <div id="quickMenuBody" class="card-body p-0">
-        <table class="table table-sm m-0">
-            <tbody>
-                <tr>
-                    <td class="p-0">
-                        <button type="button" class="btn btn-block btn-primary m-0 rounded-0" data-toggle="modal" data-target="#pokedexModal">宝可梦图鉴</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="p-0">
-                        <button type="button" class="btn btn-block btn-primary m-0 rounded-0" data-toggle="modal" data-target="#showItemsModal">道具背包</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="p-0">
-                        <button id="quickMenuGemBtn" type="button" class="btn btn-block btn-primary m-0 rounded-0" onclick="if(App.game?.gems?.canAccess()) App.game.gems.openGemModal();">宝石</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="p-0">
-                        <button type="button" class="btn btn-block btn-primary m-0 rounded-0" data-toggle="modal" data-target="#cloudSaveModal" onclick="if(window.CloudSave) CloudSave.open();">云存档</button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <div id="quickMenuBody" class="card-body pch-qm-grid">
+        <button type="button" class="btn btn-sm btn-primary pch-qm-btn" data-toggle="modal" data-target="#pokedexModal">宝可梦图鉴</button>
+        <button type="button" class="btn btn-sm btn-primary pch-qm-btn" data-toggle="modal" data-target="#showItemsModal">道具背包</button>
+        <button id="quickMenuGemBtn" type="button" class="btn btn-sm btn-primary pch-qm-btn" onclick="if(App.game?.gems?.canAccess()) App.game.gems.openGemModal();">宝石</button>
+        <button type="button" class="btn btn-sm btn-primary pch-qm-btn" data-toggle="modal" data-target="#cloudSaveModal" onclick="if(window.CloudSave) CloudSave.open();">云存档</button>
     </div>
 </div>
 
