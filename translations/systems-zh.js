@@ -143,6 +143,36 @@
         Survey: ['探测仪', '探测矿脉中隐藏宝藏的大致区域。'],
     };
 
+    const BATTERY_PATTERN_ZH = {
+        Eruption: '喷火',
+        'Hydro Cannon': '加农水炮',
+        'Dragon Breath': '龙息',
+        'Leaf Tornado': '青草搅拌器',
+        Overdrive: '破音',
+        '10,000,000 Volt Thunderbolt': '千万伏特',
+        'Draco Meteor': '流星群',
+        'Heart Stamp': '爱心印章',
+        'Pokéball': '精灵球',
+        Surf: '冲浪',
+        Explosion: '大爆炸',
+        'Fleur Cannon': '花朵加农炮',
+        'Hyper Beam': '破坏光线',
+    };
+
+    function trBatteryHint(raw) {
+        if (!raw || raw === '.') return '';
+        let text = String(raw).trim();
+        if (typeof window.PCH_translatePopupText === 'function') {
+            text = window.PCH_translatePopupText(text);
+        }
+        return text
+            .replace(/Requires level\s+(\d+)\s+in the Underground\s+and\s+(\d+)\s+Pokeball\s+need to be obtained\.?/i, '需要地下矿场等级达到 $1 级，且累计获得 $2 个精灵球。')
+            .replace(/Requires level\s+(\d+)\s+in the Underground\.?/i, '需要地下矿场等级达到 $1 级。')
+            .replace(/and\s+(\d+)\s+([A-Za-z ]+)\s+need to be obtained\.?/i, (_, n, item) => `，且累计获得 ${n} 个${trItemName(item.trim())}。`)
+            .replace(/。\s*，/g, '，')
+            .replace(/个\s*Pok[eé]ball/gi, '个精灵球');
+    }
+
     const CHANGELOG_TYPE_ZH = {
         UPDATE: '版本',
         NEW: '新增',
@@ -412,6 +442,31 @@
             }
         } catch (e) {
             console.warn('[PCH systems] UndergroundTools 汉化失败:', e);
+        }
+        // 10. UndergroundBattery patterns (13，name 与 hint 为只读 getter)
+        try {
+            if (typeof App !== 'undefined' && Array.isArray(App.game?.underground?.battery?.patterns)) {
+                App.game.underground.battery.patterns.forEach((pat) => {
+                    if (!pat || pat.__pchPatZh) return;
+                    pat.__pchPatZh = true;
+                    const zhName = BATTERY_PATTERN_ZH[pat.id] || BATTERY_PATTERN_ZH[pat.name];
+                    if (zhName) {
+                        Object.defineProperty(pat, 'name', { value: zhName, configurable: true });
+                    }
+                    const origHint = pat._requirement?.hint ? pat._requirement.hint() : pat.hint;
+                    if (origHint) {
+                        Object.defineProperty(pat, 'hint', {
+                            get() {
+                                const h = this._requirement?.hint ? this._requirement.hint() : origHint;
+                                return trBatteryHint(h);
+                            },
+                            configurable: true,
+                        });
+                    }
+                });
+            }
+        } catch (e) {
+            console.warn('[PCH systems] UndergroundBattery 汉化失败:', e);
         }
     }
 

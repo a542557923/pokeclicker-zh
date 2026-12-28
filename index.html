@@ -20,7 +20,7 @@
     <script src="scripts/modules.min.js?v=0.10.26-zh9"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh17"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh18"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -51093,7 +51093,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                 </table>
                             </div>
                             <div class="card-footer p-0">
-                                <button class="btn btn-block" data-bind="attr: { disabled: !$data.hired && !App.game.underground.helpers.canHire() }, css: { 'btn-success': !$data.hired, 'btn-danger': $data.hired }, click: () => !$data.hired ? $data.hire() : $data.fire(), text: !$data.hired ? '雇佣！' : '解雇！'">Hire!</button>
+                                <button class="btn btn-block" data-bind="attr: { disabled: !$data.hired && !App.game.underground.helpers.canHire() }, css: { 'btn-success': !$data.hired, 'btn-danger': $data.hired }, click: () => !$data.hired ? $data.hire() : $data.fire(), text: !$data.hired ? '雇佣！' : '解雇！'">雇佣！</button>
                             </div>
                         </div>
                     </div>
@@ -51159,21 +51159,25 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                             </p>
 
                             <h4>搜索耗时计算</h4>
-                            <p>搜索等待时间按如下规则计算：</p>
+                            <p>搜索等待时间按地下矿场等级与目标矿脉类型计算：</p>
+                            <p class="mb-2">
+                                <strong>基础搜索时间</strong>：<code>1～20 级</code>固定为 <strong>15 分钟</strong>；<code>21～49 级</code>每升 1 级减少 <strong>30 秒</strong>（即 <code>max(15 分钟 − 30 秒 × (等级 − 20), 0)</code>）；<code>50 级及以上</code>为 <strong>0 秒</strong>（无需等待）。
+                            </p>
                             <ul>
                                 <li>
-                                    <strong><knockout data-bind="text: MineConfigs.find(MineType.Random).displayName"></knockout></strong>
+                                    <strong><knockout data-bind="text: MineConfigs.find(MineType.Random).displayName"></knockout>（随机矿脉）</strong>
                                     <ul>
-                                        <li>当前矿脉不是 <knockout data-bind="text: MineConfigs.find(MineType.Random).displayName"></knockout>：无等待时间</li>
+                                        <li>当前矿脉<strong>不是</strong> <knockout data-bind="text: MineConfigs.find(MineType.Random).displayName"></knockout>：<strong>0 秒</strong>（无需等待）</li>
                                         <li>
-                                            当前矿脉为 <knockout data-bind="text: MineConfigs.find(MineType.Random).displayName"></knockout>:<br/>
-                                            基础搜索时间为 <knockout data-bind="text: GameConstants.formatTimeFullLetters(GameConstants.DISCOVER_MINE_TIMEOUT_BASE)"></knockout>，每级减少 <knockout data-bind="text: GameConstants.formatTimeFullLetters(GameConstants.DISCOVER_MINE_TIMEOUT_REDUCTION_PER_LEVEL)"></knockout> （超过 <knockout data-bind="text: GameConstants.DISCOVER_MINE_TIMEOUT_LEVEL_START"></knockout> 级后每级生效）。随着你在当前矿脉中不断发现宝藏，耗时还会进一步缩短。
+                                            当前矿脉<strong>是</strong> <knockout data-bind="text: MineConfigs.find(MineType.Random).displayName"></knockout>：
+                                            <code>基础搜索时间 × (尚未挖露出的宝藏格数 ÷ 总宝藏格数)</code>。<br/>
+                                            每挖开 1 格被岩层覆盖的宝藏格子就会按比例缩短等待时间（<strong>无需</strong>整件宝藏全部挖出才计算）；全部宝藏挖空时为 <strong>0 秒</strong>。
                                         </li>
                                     </ul>
                                 </li>
                                 <li>
-                                    <strong>其他矿脉类型</strong>
-                                    <p>基础搜索时间为 <knockout data-bind="text: GameConstants.formatTimeFullLetters(GameConstants.DISCOVER_MINE_TIMEOUT_BASE)"></knockout>，每级减少 <knockout data-bind="text: GameConstants.formatTimeFullLetters(GameConstants.DISCOVER_MINE_TIMEOUT_REDUCTION_PER_LEVEL)"></knockout> （超过 <knockout data-bind="text: GameConstants.DISCOVER_MINE_TIMEOUT_LEVEL_START"></knockout>.</p>
+                                    <strong>其他 5 种指定矿脉类型</strong>
+                                    <p class="mb-0">固定等待<strong>基础搜索时间</strong>（与当前矿脉挖开了多少格无关；50 级及以上为 0 秒）。</p>
                                 </li>
                             </ul>
 
@@ -51388,7 +51392,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                 </li>
                                 <li><strong>智能选工具：</strong> 专家初始经验不足，仅在 <knockout data-bind="text: GameConstants.SMART_TOOL_CHANCE_BASE.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout> 的概率选择最优工具。
                                     <ul>
-                                        <li>每级提高 <knockout data-bind="text: GameConstants.SMART_TOOL_CHANCE_INCREASE_PER_LEVEL.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout> 每级提升，最高 <knockout data-bind="text: GameConstants.SMART_TOOL_CHANCE_MAXIMUM.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>.</li>
+                                        <li>每级提高 <knockout data-bind="text: GameConstants.SMART_TOOL_CHANCE_INCREASE_PER_LEVEL.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>，最高可达 <knockout data-bind="text: GameConstants.SMART_TOOL_CHANCE_MAXIMUM.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>。</li>
                                         <li>
                                             <strong>行动逻辑</strong>
                                             <ul>
@@ -51402,7 +51406,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                 <li><strong>战利品截留率：</strong>专家挖出宝藏最后一下时，有几率自己留着作为报酬。
                                     <ul>
                                         <li>
-                                            初始截留率为 <knockout data-bind="text: GameConstants.REWARD_RETENTION_BASE.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>，每级降低 <knockout data-bind="text: GameConstants.REWARD_RETENTION_DECREASE_PER_LEVEL.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout> 每级降低，最低 <knockout data-bind="text: GameConstants.REWARD_RETENTION_MINIMUM.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>.
+                                            初始截留率为 <knockout data-bind="text: GameConstants.REWARD_RETENTION_BASE.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>，每级降低 <knockout data-bind="text: GameConstants.REWARD_RETENTION_DECREASE_PER_LEVEL.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>，最低 <knockout data-bind="text: GameConstants.REWARD_RETENTION_MINIMUM.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>。
                                         </li>
                                     </ul>
                                 </li>
@@ -51412,9 +51416,9 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                 <li>
                                     <strong>能量恢复药：</strong>允许专家使用能量恢复药缩短下次行动等待时间；若允许多种，会优先使用效果最好的。
                                     <ul>
-                                        <li><strong>小能量恢复药：</strong>缩短 25% 冷却时间</li>
-                                        <li><strong>中能量恢复药：</strong>缩短 50% 冷却时间</li>
-                                        <li><strong>大能量恢复药：</strong>缩短 75% 冷却时间</li>
+                                        <li><strong>小型回复：</strong>缩短 25% 冷却时间</li>
+                                        <li><strong>中型回复：</strong>缩短 50% 冷却时间</li>
+                                        <li><strong>大型回复：</strong>缩短 75% 冷却时间</li>
                                     </ul>
                                 </li>
                             </ul>
@@ -51507,7 +51511,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                 <div class="d-flex flex-wrap align-items-center m-2">
                                     <div>
                                         <div style="line-height: 1.2rem;" data-bind="text: $data.name"></div>
-                                        <div style="font-size: 0.6rem; line-height: 0.5rem;" data-bind="text: `Level ${$data.level}`"></div>
+                                        <div style="font-size: 0.6rem; line-height: 0.5rem;" data-bind="text: `等级 ${$data.level}`"></div>
                                     </div>
                                     <!-- ko ifnot: $data.selectedEnergyRestore() < 0 -->
                                     <img class="pixelated" data-bind="attr: { src: ItemList[GameConstants.EnergyRestoreSize[$data.selectedEnergyRestore()]].image }" src="" alt="" style="height: 26px;">
@@ -53834,7 +53838,7 @@ aria-labelledby="badgeCaseModalLabel">
                                                 boundary: 'window',
                                             }">
                                             <td class="text-left">工作周期：</td>
-                                            <td class="text-right tight" data-bind="text: GameConstants.formatTimeFullLetters($data.workTick / 1000)">01m 00s</td>
+                                            <td class="text-right tight" data-bind="text: $data.cycleLabel ? $data.cycleLabel() : GameConstants.formatTimeFullLetters($data.workTick / 1000)">01m 00s</td>
                                         </tr>
                                         <tr data-bind="tooltip: {
                                                 html: true,
@@ -53961,7 +53965,7 @@ aria-labelledby="badgeCaseModalLabel">
                                             </tr>
                                             <tr>
                                                 <td class="text-left">工作周期：</td>
-                                                <td class="text-right tight" data-bind="text: GameConstants.formatTimeFullLetters($data.workTick / 1000)">01m 00s</td>
+                                                <td class="text-right tight" data-bind="text: $data.cycleLabel ? $data.cycleLabel() : GameConstants.formatTimeFullLetters($data.workTick / 1000)">01m 00s</td>
                                             </tr>
                                             <tr>
                                                 <td class="text-left">效率：</td>
@@ -56437,7 +56441,7 @@ if (self !== top) {
 </script>
 <script src="translations/dict-bundle.js?v=0.10.26-zh11"></script>
 <script src="translations/popup-zh.js?v=0.10.26-zh11"></script>
-<script src="translations/systems-zh.js?v=0.10.26-zh10"></script>
+<script src="translations/systems-zh.js?v=0.10.26-zh19"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh12"></script>
 <script src="translations/cloud-save.js?v=0.10.26-zh17"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh16"></script>
