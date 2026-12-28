@@ -346,9 +346,79 @@ class TranslationCore {
                 console.warn('[PCH] 地图配色迁移失败:', e);
             }
         };
+        // 一次性迁移老存档至新版默认设置与五列组件摆放（不重复覆盖玩家后续手动调整）
+        const DEFAULT_MODULE_ORDERS_V2 = {
+            'left-column-2': 'pokemonListContainer|pokeballSelector',
+            'left-column': 'achivementTrackerContainer|currencyContainer|quickMenuDisplay|questDisplayContainer',
+            'middle-top-sort-column': '',
+            'middle-bottom-sort-column': 'townMap',
+            'right-column': 'oakItemsContainer|battleItemContainer|undergroundDisplay|shortcutsContainer',
+            'right-column-2': 'breedingDisplay|farmDisplay',
+        };
+        const DEFAULT_SETTINGS_V2 = {
+            ...Object.fromEntries(Object.entries(DEFAULT_MODULE_ORDERS_V2).map(([k, v]) => [`modules.${k}`, v])),
+            theme: 'solar',
+            backgroundImage: 'background-dynamic',
+            gameDisplayStyle: 'fullWidth5',
+            currencyMainDisplayReduced: true,
+            breedingDisplay: 'stepCount',
+            breedingDisplayTextSetting: 'timesHatched',
+            partySort: 3,
+            partySortDirection: false,
+            hatcherySort: 10,
+            hatcherySortDirection: false,
+            resetShopAmountOnPurchase: false,
+            hideChallengeRelatedModules: true,
+            showHatcheryModalQueue: true,
+            autoRestartUndergroundMine: true,
+            hideCompletedQuestLineTasks: true,
+            'modalCollapse.achievementTrackerBody': false,
+            'moduleHeight.pokeballSelector': 265,
+            'moduleHeight.pokemonList': 365,
+        };
+        const applyModuleOrderDom = (orders) => {
+            for (const [colId, val] of Object.entries(orders)) {
+                const parent = document.getElementById(colId);
+                if (!parent || !val) continue;
+                let prevChild = null;
+                for (const itemId of val.split('|')) {
+                    const child = document.getElementById(itemId);
+                    if (!child) continue;
+                    if (!prevChild) {
+                        parent.insertBefore(child, parent.firstChild);
+                    } else if (prevChild.parentNode) {
+                        prevChild.parentNode.insertBefore(child, prevChild.nextSibling);
+                    }
+                    prevChild = child;
+                }
+            }
+        };
+        const applyDefaultsV2Migration = () => {
+            try {
+                const saveKey = typeof Save !== 'undefined' && typeof Save.key === 'string' ? Save.key : '';
+                const flagKey = `pch_defaults_v2_${saveKey || 'default'}`;
+                if (localStorage.getItem(flagKey) === '1') return;
+                if (typeof Settings === 'undefined' || !Settings.setSettingByName) return;
+                for (const [k, v] of Object.entries(DEFAULT_SETTINGS_V2)) {
+                    Settings.setSettingByName(k, v);
+                }
+                applyModuleOrderDom(DEFAULT_MODULE_ORDERS_V2);
+                const achBody = document.getElementById('achievementTrackerBody');
+                if (achBody) achBody.classList.remove('show');
+                if (typeof Settings.toJSON === 'function') {
+                    localStorage.setItem(`settings${saveKey}`, JSON.stringify(Settings.toJSON()));
+                    localStorage.setItem('settings', JSON.stringify(Settings.toJSON(true)));
+                }
+                localStorage.setItem(flagKey, '1');
+            } catch (e) {
+                console.warn('[PCH] 默认设置迁移失败:', e);
+            }
+        };
+
         // 启动阶段先应用 CSS 变量预览，不提前消耗迁移标记，确保进入存档 Settings.fromJSON 后真正迁移老存档
         applyMapColorCssVars();
         GameLoadState.onLoadState(GameLoadState.states.running, applyMapColorMigration, true);
+        GameLoadState.onLoadState(GameLoadState.states.running, applyDefaultsV2Migration, true);
 
         if (this.#failed.length === 0) {
             console.log(`[PCH] 离线内核汉化已同步就绪 (v${PCH_LOCAL_VERSION}, sync=${isSync})`);
