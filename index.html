@@ -159,30 +159,30 @@
             top: 0 !important;
         }
 
-        /* 快捷菜单：强制展开、仅够文字宽度、单行紧凑排布（窄列自动换行） */
+        /* 快捷菜单：强制展开、2x2 网格紧凑排布（易读易点） */
         #quickMenuDisplay > .card-header {
-            min-height: 20px !important;
-            line-height: 16px !important;
-            padding: 1px 6px !important;
-            font-size: 0.75rem !important;
+            min-height: 24px !important;
+            line-height: 20px !important;
+            padding: 2px 6px !important;
+            font-size: 0.84rem !important;
         }
         #quickMenuDisplay > .card-header span {
-            line-height: 16px !important;
+            line-height: 20px !important;
         }
         #quickMenuBody.pch-qm-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1px;
-            padding: 2px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 3px;
+            padding: 3px;
         }
         #quickMenuBody.pch-qm-grid .pch-qm-btn {
-            flex: 1 0 auto;
-            width: auto;
-            padding: 2px 2px;
-            font-size: 11px;
+            width: 100%;
+            padding: 6px 6px;
+            font-size: 13px;
+            font-weight: 600;
             line-height: 1.25;
             white-space: nowrap;
-            border-radius: 3px;
+            border-radius: 4px;
         }
 
         /* 货币栏紧凑化 */
@@ -341,6 +341,50 @@
         #pokemonListContainer .table-responsive {
             max-height: calc(100vh - 280px);
         }
+        #pokeballSelector .card-body td,
+        #pokeballSelector .card-body th {
+            font-weight: 600;
+        }
+        #pokeballSelector .card-body td:last-child {
+            font-variant-numeric: tabular-nums;
+        }
+        #pokemonListContainer .pokemon-row {
+            font-weight: 500;
+        }
+        /* Solar 主题原生卡片过于透明且文字偏灰，动态背景月亮会刺穿精灵球数量列；适度压深底色并提亮文字 */
+        body.solar #game .card.sortable,
+        body.solar #game #battleContainer,
+        body.solar #game #dungeonMap,
+        body.solar #game #battleFrontierInformation {
+            background-color: rgba(7, 32, 46, 0.76) !important;
+            color: #eef3f5;
+        }
+        body.solar #game .card.sortable > .card-header,
+        body.solar #game .card.sortable .questDisplayBlock .card-header {
+            background-color: rgba(0, 43, 54, 0.62) !important;
+            color: #f6f8f9;
+        }
+        body.solar #game .card.sortable .text-muted {
+            color: #c5d2d6 !important;
+        }
+        body.solar #left-column .card,
+        body.solar #left-column-2 .card,
+        body.solar #pokeballSelector,
+        body.solar #pokemonListContainer {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+        }
+        body.solar #pokeballSelector .table,
+        body.solar #pokeballSelector .table th,
+        body.solar #pokeballSelector .table td {
+            color: #f3f7f8 !important;
+        }
+        body.solar #pokemonListContainer .pokemon-row {
+            color: #f3f7f8;
+        }
+        body.solar #pokemonListContainer .pokemon-row .text-muted {
+            color: #cfdbe0 !important;
+        }
+
         #breedingDisplay .card-header span[style*="line-height: 30px"] {
             line-height: 20px !important;
         }
