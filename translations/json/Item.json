@@ -507,7 +507,7 @@
     "+50% Bonus to Dungeon Tokens gained for 30 seconds": "30秒内提升50%地牢代币获取量",
     "Increases chance for Pokémon to drop rare hold items and chance to multiply loot from dungeon chests, for 30 seconds.": "30秒内提高宝可梦掉落稀有携带物品概率，并提高地牢宝箱战利品翻倍概率",
     "+50% Bonus to Pokédollars gained for 30 seconds": "30秒内提升50%宝可币获取量",
-    "Restores Expert Energy in the Underground.": "为矿场专家回复能量",
+    "Restores Expert Energy in the Underground.": "在 60 秒内缩短挖矿专家行动间隔：小型 80%、中型 60%、大型 35%（不叠加，高档覆盖低档）。",
     "Purchase to unlock this Oak Item": "购买以解锁此大木博士道具",
     "Pokémon Attack": "宝可梦攻击力",
     "Click Attack": "点击攻击力",

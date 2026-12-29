@@ -17,7 +17,7 @@
     <script src="libs/Sortable.min.js"></script>
 
     <!-- New module-based code from './modules' -->
-    <script src="scripts/modules.min.js?v=0.10.26-zh51"></script>
+    <script src="scripts/modules.min.js?v=0.10.26-zh53"></script>
 
     <!--Minified scripts-->
     <script src="scripts/script.min.js?v=0.10.26-zh51"></script>
@@ -47447,6 +47447,9 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                         </div>
                     </div>
 
+                    <!-- ko if: $data.energyRestoreTimeRemaining > 0 -->
+                    <div class="small text-warning font-weight-bold" data-bind="text: `⚡ ${$data.activeEnergyRestoreLabel}`"></div>
+                    <!-- /ko -->
                     <!-- ko ifnot: $data.selectedEnergyRestore() < 0 -->
                     <img class="pixelated" data-bind="attr: { src: ItemList[GameConstants.EnergyRestoreSize[$data.selectedEnergyRestore()]].image }" src="" alt="" style="height: 26px;">
                     <span data-bind="text: `× ${player.itemList[GameConstants.EnergyRestoreSize[$data.selectedEnergyRestore()]]().toLocaleString('en-US')}`"></span>
@@ -51219,6 +51222,13 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                         </td>
                                     </tr>
                                     <tr>
+                                        <td class="text-left">专属流派</td>
+                                        <td class="text-center tight font-weight-bold text-info" data-bind="text: $data.roleLabel"></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" class="text-center small text-warning" data-bind="text: $data.specialtyDescription"></td>
+                                    </tr>
+                                    <tr>
                                         <td class="text-left">擅长矿脉</td>
                                         <td class="text-center tight" data-bind="text: UndergroundController.getMineConfig($data.favoriteMine).displayName"></td>
                                     </tr>
@@ -51242,18 +51252,24 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                     </tr>
                                     <tr>
                                         <td class="text-left">工作周期</td>
-                                        <td class="text-center tight" data-bind="text: `${$data.workCycleTime.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`"></td>
+                                        <td class="text-center tight" data-bind="text: $data.energyRestoreTimeRemaining > 0 ? `${$data.workCycleTime.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s (原 ${$data.baseWorkCycleTime.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s)` : `${$data.workCycleTime.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`"></td>
                                     </tr>
+                                    <!-- ko if: $data.energyRestoreTimeRemaining > 0 -->
+                                    <tr>
+                                        <td class="text-left">当前加速</td>
+                                        <td class="text-center tight font-weight-bold text-warning" data-bind="text: `⚡ ${$data.activeEnergyRestoreLabel}`"></td>
+                                    </tr>
+                                    <!-- /ko -->
                                     <tr>
                                         <td colspan="2">
-                                            <div class="d-flex flex-wrap justify-content-center" style="gap: 1rem;">
+                                            <div class="d-flex flex-wrap justify-content-center" style="gap: 0.75rem;">
                                                 <!-- ko foreach: GameHelper.enumNumbers(GameConstants.EnergyRestoreSize) -->
-                                                <div class="d-flex flex-column align-items-center clickable" data-bind="click: () => { $parent.toggleEnergyRestore($data); }">
+                                                <div class="d-flex flex-column align-items-center clickable" title="点击切换自动续用（到期消耗 1 瓶，持续 60 秒）" data-bind="click: () => { $parent.toggleEnergyRestore($data); }">
                                                     <img class="pixelated" src="" alt="" style="height: 26px;" data-bind="
                                                         attr: { src: ItemList[GameConstants.EnergyRestoreSize[$data]].image },
                                                         style: { opacity: $parent.hasAllowedEnergyRestore($data) ? 1 : 0.3 }
                                                     ">
-                                                    <div class="small" data-bind="text: `${ItemList[GameConstants.EnergyRestoreSize[$data]].displayName.replace(' Restore', '')} [${player.itemList[GameConstants.EnergyRestoreSize[$data]]().toLocaleString('en-US', { notation: 'compact' })}]`"></div>
+                                                    <div class="small" data-bind="text: `${['小型 80%', '中型 60%', '大型 35%'][$data] || ''} [${player.itemList[GameConstants.EnergyRestoreSize[$data]]().toLocaleString('en-US', { notation: 'compact' })}]`"></div>
                                                 </div>
                                                 <!-- /ko -->
                                             </div>
@@ -51557,7 +51573,16 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                         <li>初始有 <knockout data-bind="text: GameConstants.FAVORITE_MINE_CHANCE_BASE.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout> 概率找到擅长矿脉。</li>
                                         <li>每级提高 <knockout data-bind="text: GameConstants.FAVORITE_MINE_CHANCE_INCREASE_PER_LEVEL.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>，最高可达 <knockout data-bind="text: GameConstants.FAVORITE_MINE_CHANCE_MAXIMUM.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>.</li>
                                         <li>若未找到擅长矿脉，则改为发现 <knockout data-bind="text: MineConfigs.find(MineType.Random).displayName"></knockout>.</li>
-                                        <li><i>专家永远不会发现 <knockout data-bind="text: MineConfigs.find(MineType.Special).displayName"></knockout>.</i></li>
+                                        <li><i>仅 <strong>Jones（神秘考古）</strong> 可在挖掘中发现 <knockout data-bind="text: MineConfigs.find(MineType.Special).displayName"></knockout>（2% → 满级 6%）；其余专家不会发现神秘矿。</i></li>
+                                    </ul>
+                                </li>
+                                <li><strong>五位专家专属流派（已重做差异化）：</strong>
+                                    <ul>
+                                        <li><strong>Steve and Alex（爆破快手，钻石矿）：</strong>工作周期 50s → 3.5s；炸弹损毁率随等级由 87.5% 降至 50%。</li>
+                                        <li><strong>Gemma（精挖稳赚，宝石石板矿）：</strong>工作周期 60s → 6.0s；全程禁用炸弹（仅凿子/锤子，0% 损毁）。</li>
+                                        <li><strong>Sharlene（快速勘探，碎片矿）：</strong>工作周期 60s → 5.5s；挖空后新矿脉搜索等待时间减少 30% → 50%。</li>
+                                        <li><strong>Jones（神秘考古，化石矿）：</strong>工作周期 65s → 7.0s；唯一可发现神秘矿（超级石/特殊宝藏，2% → 6%）。</li>
+                                        <li><strong>Darwin（蓄能学者，进化道具矿）：</strong>工作周期 60s → 5.5s；每次行动额外为蓄电池充能 +1 / +2（Lv25）/ +3（Lv50），且共享给玩家的经验翻倍至 50%。</li>
                                     </ul>
                                 </li>
                                 <li><strong>智能选工具：</strong> 专家初始经验不足，仅在 <knockout data-bind="text: GameConstants.SMART_TOOL_CHANCE_BASE.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout> 的概率选择最优工具。
@@ -51566,7 +51591,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                         <li>
                                             <strong>行动逻辑</strong>
                                             <ul>
-                                                <li><strong>炸弹：</strong>尚有宝藏未被发现时使用。</li>
+                                                <li><strong>炸弹：</strong>尚有宝藏未被发现时使用（Gemma 除外，改为精挖）。</li>
                                                 <li><strong>锤子：</strong>全部宝藏已发现，且当前挖掘点相邻至少 1 格含宝藏时使用。</li>
                                                 <li><strong>凿子：</strong>全部宝藏已发现，且当前挖掘点相邻无宝藏时使用。</li>
                                             </ul>
@@ -51575,14 +51600,11 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                 </li>
                                 <li><strong>雇佣费用（已取消截留）：</strong>专家不会再截留任何宝藏（<strong>0% 截留率</strong>），改为每小时扣除 <strong>500 农场点数</strong>（雇佣时先扣首小时费用；若农场点数不足会自动解雇）。</li>
                                 <li>
-                                    <strong>工作周期：</strong>初始 <knockout data-bind="text: GameConstants.WORKCYCLE_TIMEOUT_BASE"></knockout> 秒，每级降低 <knockout data-bind="text: GameConstants.WORKCYCLE_TIMEOUT_DECREASE_PER_LEVEL"></knockout> 秒，最低 <knockout data-bind="text: GameConstants.WORKCYCLE_TIMEOUT_MINIMUM"></knockout> 秒/次行动。
-                                </li>
-                                <li>
-                                    <strong>能量恢复药：</strong>允许专家使用能量恢复药缩短下次行动等待时间；若允许多种，会优先使用效果最好的。
+                                    <strong>能量恢复药（已重做为 60 秒加速）：</strong>开启自动续用后，仅在当前加速到期时消耗 1 瓶（搜索新矿期间暂停倒计时）；不叠加时长，同档刷新至 60 秒，高档覆盖低档。
                                     <ul>
-                                        <li><strong>小型回复：</strong>缩短 25% 冷却时间</li>
-                                        <li><strong>中型回复：</strong>缩短 50% 冷却时间</li>
-                                        <li><strong>大型回复：</strong>缩短 75% 冷却时间</li>
+                                        <li><strong>小型回复：</strong>60 秒内行动间隔缩短至 <strong>80%</strong>（1.25× 速度）</li>
+                                        <li><strong>中型回复：</strong>60 秒内行动间隔缩短至 <strong>60%</strong>（1.67× 速度）</li>
+                                        <li><strong>大型回复：</strong>60 秒内行动间隔缩短至 <strong>35%</strong>（2.86× 速度）</li>
                                     </ul>
                                 </li>
                             </ul>
@@ -51611,7 +51633,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                             <h4>共享经验</h4>
                             <ul>
                                 <li><strong>玩家行动：</strong>玩家获得经验时，当前雇佣的专家同步获得 <knockout data-bind="text: GameConstants.PLAYER_EXPERIENCE_HELPER_FRACTION.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout> 的经验（保留一位小数）。</li>
-                                <li><strong>专家行动：</strong>专家获得经验时，玩家同步获得 <knockout data-bind="text: GameConstants.HELPER_EXPERIENCE_PLAYER_FRACTION.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout> 的经验（保留一位小数）。</li>
+                                <li><strong>专家行动：</strong>专家获得经验时，玩家同步获得 <knockout data-bind="text: GameConstants.HELPER_EXPERIENCE_PLAYER_FRACTION.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout> 的经验（<strong>Darwin 为 50%</strong>），所有<strong>未雇佣专家同步共享 25% 经验</strong>。</li>
                             </ul>
 
                             <h4>地下矿场等级</h4>
@@ -51680,6 +51702,9 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                     <!-- ko ifnot: $data.selectedEnergyRestore() < 0 -->
                                     <img class="pixelated" data-bind="attr: { src: ItemList[GameConstants.EnergyRestoreSize[$data.selectedEnergyRestore()]].image }" src="" alt="" style="height: 26px;">
                                     <span data-bind="text: `× ${player.itemList[GameConstants.EnergyRestoreSize[$data.selectedEnergyRestore()]]().toLocaleString('en-US')}`"></span>
+                                    <!-- /ko -->
+                                    <!-- ko if: $data.energyRestoreTimeRemaining > 0 -->
+                                    <span class="badge badge-warning ml-1" data-bind="text: `⚡ ${$data.activeEnergyRestoreLabel}`"></span>
                                     <!-- /ko -->
                                 </div>
                             </div>
@@ -56627,7 +56652,7 @@ if (self !== top) {
     </div>`;
 }
 </script>
-<script src="translations/dict-bundle.js?v=0.10.26-zh37"></script>
+<script src="translations/dict-bundle.js?v=0.10.26-zh53"></script>
 <script src="translations/popup-zh.js?v=0.10.26-zh52"></script>
 <script src="translations/systems-zh.js?v=0.10.26-zh38"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh36"></script>
