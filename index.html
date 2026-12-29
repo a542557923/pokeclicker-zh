@@ -17,10 +17,10 @@
     <script src="libs/Sortable.min.js"></script>
 
     <!-- New module-based code from './modules' -->
-    <script src="scripts/modules.min.js?v=0.10.26-zh46"></script>
+    <script src="scripts/modules.min.js?v=0.10.26-zh48"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh47"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh48"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -55324,7 +55324,7 @@ aria-labelledby="badgeCaseModalLabel">
 <!-- imported from src\components\pokeballSelectorModal.html -->
 <div class="modal fade" id="pokeballSelectorModal" tabindex="-1" role="dialog"
   aria-labelledby="PokeballSelectorModal" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-sm" role="document">
+  <div class="modal-dialog modal-dialog-scrollable modal-md" role="document">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="pokeballSelectorModalLabel">精灵球选择</h5>
@@ -55338,9 +55338,9 @@ aria-labelledby="badgeCaseModalLabel">
           <table class="table table-sm m-0">
             <thead>
               <tr>
-                <th class="text-center" width="20%">精灵球</th>
-                <th>说明</th>
-                <th class="text-center">数量</th>
+                <th class="text-center" width="14%">精灵球</th>
+                <th>效果说明</th>
+                <th class="text-center" width="16%">数量</th>
               </tr>
             </thead>
             <tbody>
@@ -55401,7 +55401,7 @@ aria-labelledby="badgeCaseModalLabel">
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a data-toggle="tab" class="nav-link" href="#pokeballFilter帮助Tab">
+                        <a data-toggle="tab" class="nav-link" href="#pokeballFilterHelpTab">
                             帮助
                         </a>
                     </li>
@@ -55467,7 +55467,7 @@ aria-labelledby="badgeCaseModalLabel">
                                         attr: {
                                             src: 'assets/images/pokeball/' + GameConstants.Pokeball[$data.ball()] + '.svg'},
                                             tooltip: {
-                                                title: $data.ball() === -1 ? 'Do not catch' : ItemList[GameConstants.Pokeball[$data.ball()]].displayName,
+                                                title: $data.ball() === -1 ? '不捕捉' : ItemList[GameConstants.Pokeball[$data.ball()]].displayName,
                                                 trigger: 'hover',
                                                 animation: false,
                                                 placement: 'bottom'
