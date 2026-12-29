@@ -418,9 +418,25 @@
         return CURRENCY_ZH[k] || c;
     }
 
+    let _itemNameLowerCache = null;
+    function lookupItemNameCI(name) {
+        if (!name) return null;
+        const dict = window.__PCH_DICT__?.Item?.ItemName;
+        if (dict && !_itemNameLowerCache) {
+            _itemNameLowerCache = Object.create(null);
+            for (const [k, v] of Object.entries(dict)) {
+                _itemNameLowerCache[k.toLowerCase()] = v;
+                _itemNameLowerCache[k.toLowerCase().replace(/_/g, ' ')] = v;
+            }
+        }
+        if (!_itemNameLowerCache) return null;
+        const lower = name.toLowerCase();
+        return _itemNameLowerCache[lower] ?? _itemNameLowerCache[lower.replace(/_/g, ' ')] ?? null;
+    }
+
     function trEntity(name) {
         if (!name) return name;
-        const trimmed = name.trim();
+        const trimmed = name.trim().replace(/\(s\)$/i, '');
         if (!/[A-Za-z]/.test(trimmed)) return stripZhPlural(trimmed);
         const api = getAPI();
         const cur = CURRENCY_ZH[trimmed.toLowerCase()];
@@ -434,6 +450,7 @@
         const checks = [
             () => api.Pokemon?.(trimmed, null),
             () => api.ItemName?.(trimmed, null),
+            () => lookupItemNameCI(trimmed),
             () => api.KeyItem?.(trimmed, null),
             () => api.OakItem?.(trimmed, null),
             () => api.Berry?.(trimmed, null),
@@ -456,17 +473,25 @@
                 if (res && res !== trimmed) return stripZhPlural(res);
             } catch (_) {}
         }
-        // 去掉末尾复数 s/es 再试一次
-        const singular = trimmed.replace(/ies$/i, 'y').replace(/s$/i, '');
-        if (singular !== trimmed) {
-            for (const fn of checks) {
-                try {
-                    const res = fn();
-                    if (res && res !== trimmed) return stripZhPlural(res);
-                } catch (_) {}
-            }
+        // 去掉末尾复数 ies/es/s 再试一次（覆盖如 Draco plates、Star pieces 等）
+        const singularCandidates = [
+            trimmed.replace(/ies$/i, 'y'),
+            trimmed.replace(/es$/i, ''),
+            trimmed.replace(/s$/i, ''),
+        ].filter((cand, idx, arr) => cand && cand !== trimmed && arr.indexOf(cand) === idx);
+        for (const singular of singularCandidates) {
             if (VITAMIN_ZH[singular]) return VITAMIN_ZH[singular];
             if (MULCH_ZH[singular]) return MULCH_ZH[singular];
+            const ciHit = lookupItemNameCI(singular);
+            if (ciHit) return stripZhPlural(ciHit);
+            const apiHit = (() => {
+                try {
+                    return api.ItemName?.(singular, null) || api.Pokemon?.(singular, null) || api.KeyItem?.(singular, null);
+                } catch (_) {
+                    return null;
+                }
+            })();
+            if (apiHit && apiHit !== singular) return stripZhPlural(apiHit);
         }
         // 尝试 chs.js 词表兜底
         if (typeof window.cnItems === 'object' && window.cnItems && typeof window.cnItems[trimmed] === 'string') {
@@ -684,20 +709,24 @@
         [/^You traded for ([\d,]+) × (<img[^>]+>) (.+?)\.$/is, (_, n, img, item) => `你兑换了 ${n} × ${img} ${trEntity(item)}。`],
         [/^You don't have enough (.+?) to buy ([\d,]+) (.+?)!$/is, (_, cur, n, item) => `你的${trCurrency(cur)}不足，无法购买 ${n} 个${trEntity(item)}！`],
         [/^You opened the gift and received (<img[^>]+>) ([\d,]+)\.$/is, (_, img, n) => `你打开了礼物，获得了 ${img} ${n}。`],
+        [/^The enemy (.+?) dropped ([\d,]+) (.+?)!\s*(<img[^>]+>)?$/is, (_, p, n, item, img) => `敌方的${trEntity(p)}掉落了 ${n} 个${trEntity(item)}！${img ? ' ' + img : ''}`],
         [/^The enemy (.+?) dropped an? (.+?)!\s*(<img[^>]+>)?$/is, (_, p, item, img) => `敌方的${trEntity(p)}掉落了${trEntity(item)}！${img ? ' ' + img : ''}`],
         [/^Found ([\d,]+) × (<img[^>]+>) (.+?) Berr(?:y|ies) in a dungeon chest\.$/is, (_, n, img, b) => `在地牢宝箱中发现了 ${n} × ${img} ${trBerry(b)}。`],
         [/^Found ([\d,]+) × (<img[^>]+>) (.+?) in a dungeon chest\.$/is, (_, n, img, item) => `在地牢宝箱中发现了 ${n} × ${img} ${trEntity(item)}。`],
         [/^Encountered an? (<img[^>]+>) (.+?) in a dungeon chest\.$/is, (_, img, p) => `在地牢宝箱中遭遇了 ${img} ${trEntity(p)}！`],
 
-        // === 地下矿场（必须放在通用 You found 前面！） ===
-        [/^Lucky! (.+?) found an extra (.+?) in the Mine!$/is, (_, who, item) => `运气爆棚！${who === 'You' ? '你' : who}在矿层中额外发现了${trEntity(item)}！`],
-        [/^(.+?) found an extra (.+?) in the Mine!$/is, (_, who, item) => `${who === 'You' ? '你' : who}在矿层中额外发现了${trEntity(item)}！`],
+        // === 地下矿场（必须放在通用 You found 前面！兼容前置 <img> 与 Jackpot） ===
+        [/^(?:(<img[^>]+>)\s*)?Jackpot(?:\s*×(\d+))?!\s+(.+?)\s+found an extra\s+(.+?)\s+in the Mine!$/is, (_, img, mult, who, item) => `${img ? img + ' ' : ''}大奖${mult ? ' ×' + mult : ''}！${who === 'You' ? '你' : who}在矿层中额外发现了${trEntity(item)}！`],
+        [/^(?:(<img[^>]+>)\s*)?Lucky!\s+(.+?)\s+found an extra\s+(.+?)\s+in the Mine!$/is, (_, img, who, item) => `${img ? img + ' ' : ''}运气爆棚！${who === 'You' ? '你' : who}在矿层中额外发现了${trEntity(item)}！`],
+        [/^(?:(<img[^>]+>)\s*)?(.+?)\s+found an extra\s+(.+?)\s+in the Mine!$/is, (_, img, who, item) => `${img ? img + ' ' : ''}${who === 'You' ? '你' : who}在矿层中额外发现了${trEntity(item)}！`],
 
-        // === 农场 / 树果 ===
+        // === 农场 / 树果 / 任务线道具奖励 ===
         [/^A wild shiny (.+?) has wandered onto the farm!$/is, (_, p) => `✨ 一只野生闪光${trEntity(p)}游荡到了农场！✨`],
         [/^A wild (.+?) has wandered onto the farm!$/is, (_, p) => `一只野生${trEntity(p)}游荡到了农场！`],
         [/^You found an? (.+?) Berry!$/is, (_, b) => `你发现了${trBerry(b)}！`],
         [/^You've discovered the (.+?) Berry!$/is, (_, b) => `你发现了新树果：${trBerry(b)}！`],
+        [/^(.+?) has given you ([\d,]+) (.+?)\(s\)!$/is, (_, npc, n, item) => `${trEntity(npc)}送给了你 ${n} 个${trEntity(item)}！`],
+        [/^You found ([\d,]+) (.+?)\(s\)!$/is, (_, n, item) => `你发现了 ${n} 个${trEntity(item)}！`],
         [/^You found an? (.+?)!$/is, (_, item) => `你发现了${trEntity(item)}！`],
 
         // === 道馆 / 临时对战 / 对战开拓区 ===
@@ -742,10 +771,8 @@
         [/^Your Underground level has increased to (\d+)!$/is, '你的地下矿场等级已提升至 $1 级！'],
         [/^Your Cell Battery has discharged with the move '([^']+)'$/is, '你的充电电池已使用「$1」放电！'],
         [/^(.+?) dug deeper\.\.\.$/is, (_, who) => `${who === 'You' ? '你' : who}向更深处挖掘了……`],
-        [/^Lucky! (.+?) found an extra (.+?) in the Mine!$/is, (_, who, item) => `运气爆棚！${who === 'You' ? '你' : who}在矿层中额外发现了${trEntity(item)}！`],
-        [/^(.+?) found an extra (.+?) in the Mine!$/is, (_, who, item) => `${who === 'You' ? '你' : who}在矿层中额外发现了${trEntity(item)}！`],
-        [/^(<img[^>]+>)\s*(.+?) found an? ([^.,]+), but the item was destroyed in the process\.$/is, (_, img, who, item) => `${img} ${who === 'You' ? '你' : who}发现了${trEntity(item)}，但它不幸在挖掘中损毁了。`],
-        [/^(<img[^>]+>)\s*(.+?) found an? ([^.,]+)\.$/is, (_, img, who, item) => `${img} ${who === 'You' ? '你' : who}发现了${trEntity(item)}。`],
+        [/^(<img[^>]+>)\s*(.+?) found an? (.+?), but the item was destroyed in the process\.$/is, (_, img, who, item) => `${img} ${who === 'You' ? '你' : who}发现了${trEntity(item)}，但它不幸在挖掘中损毁了。`],
+        [/^(<img[^>]+>)\s*(.+?) found an? (.+?)\.$/is, (_, img, who, item) => `${img} ${who === 'You' ? '你' : who}发现了${trEntity(item)}。`],
         [/^<b>(<img[^>]+>)\s*→\s*(<img[^>]+>)\s*Trade confirmed!<\/b><br\/>([\d,]+)×\s*(.+?)\s*→\s*([\d,]+)×\s*(.+?)\.$/is, (_, i1, i2, n1, a, n2, b) => `<b>${i1} → ${i2} 交换成功！</b><br/>${n1}× ${trEntity(a)} → ${n2}× ${trEntity(b)}。`],
         [/^<b>(<img[^>]+>)\s*Sale Confirmed!<\/b><br\/>([\d,]+)×\s*(.+?)\s*has been boxed up for sale\. Good choice, Trainer!$/is, (_, img, n, item) => `<b>${img} 出售成功！</b><br/>${n}× ${trEntity(item)} 已打包出售，明智的选择，训练家！`],
         [/^(.+?) reached 100% durability!$/is, (_, tool) => `${trEntity(tool)} 耐久度已恢复至 100%！`],
@@ -814,6 +841,7 @@
         Notifier.__pchPopupHooked = true;
 
         if (typeof Notifier.notify === 'function') {
+            const MAX_NOTIFY_TIMEOUT = 5000;
             const origNotify = Notifier.notify.bind(Notifier);
             Notifier.notify = function (opts) {
                 if (opts && typeof opts === 'object') {
@@ -822,6 +850,11 @@
                     if (typeof copy.message === 'string') copy.message = translatePopupText(copy.message);
                     if (typeof copy.strippedMessage === 'string') copy.strippedMessage = translatePopupText(copy.strippedMessage);
                     copy.time = typeof copy.time === 'string' ? translatePopupText(copy.time) : '刚刚';
+                    if (typeof copy.timeout === 'number' && Number.isFinite(copy.timeout) && copy.timeout > 0) {
+                        copy.timeout = Math.min(copy.timeout, MAX_NOTIFY_TIMEOUT);
+                    } else {
+                        copy.timeout = copy.timeout === undefined ? 3000 : MAX_NOTIFY_TIMEOUT;
+                    }
                     return origNotify(copy);
                 }
                 return origNotify(opts);

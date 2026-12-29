@@ -1878,6 +1878,12 @@ class ItemModule extends BaseModule {
     parser = () => {
         this.#dict.Item = this.parseResource("Item", true);
         this.#dict.ItemName = this.#dict.Item.ItemName ?? {};
+        const itemNameLower = {};
+        for (const [k, v] of Object.entries(this.#dict.ItemName)) {
+            itemNameLower[k.toLowerCase()] = v;
+            itemNameLower[k.toLowerCase().replace(/_/g, " ")] = v;
+        }
+        this.#dict.ItemNameLower = itemNameLower;
         this.#dict.ItemDescription = this.#dict.Item.ItemDescription ?? {};
         this.#dict.KeyItem = this.#dict.Item.KeyItem ?? {};
         this.#dict.OakItem = this.#dict.Item.OakItem ?? {};
@@ -1895,7 +1901,15 @@ class ItemModule extends BaseModule {
             if (this.disabled) {
                 return itemName;
             }
-            return this.#dict.ItemName[itemName] ?? fallback;
+            if (typeof itemName !== "string") {
+                return fallback;
+            }
+            return (
+                this.#dict.ItemName[itemName] ??
+                this.#dict.ItemNameLower?.[itemName.toLowerCase()] ??
+                this.#dict.ItemNameLower?.[itemName.toLowerCase().replace(/_/g, " ")] ??
+                fallback
+            );
         },
         ItemDescription: (itemDescription, fallback = itemDescription) => {
             if (this.disabled) {
