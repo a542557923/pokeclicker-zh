@@ -20,7 +20,7 @@
     <script src="scripts/modules.min.js?v=0.10.26-zh30"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh34"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh41"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -587,9 +587,6 @@
         </li>
         <li>
             <a class="dropdown-item" href="#damageCalculatorModal" data-toggle="modal">伤害计算器</a>
-        </li>
-        <li>
-            <a class="dropdown-item" href="#challengeModeModal" data-toggle="modal">挑战模式</a>
         </li>
         <li>
             <a class="dropdown-item" href="#changelogModal" data-toggle="modal">更新日志</a>
@@ -47574,46 +47571,6 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
     </div>
 </div>
 
-<!-- Challenge Mode Modal -->
-<!-- imported from src\components\challengeModeModal.html -->
-<div class="modal noselect fade" id="challengeModeModal" tabindex="-1" role="dialog" aria-labelledby="challengeModeModal">
-    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">挑战模式</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="关闭">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p>
-                    <strong>开启游戏挑战模式！</strong><br/>
-                    挑战模式开启后可随时关闭，但关闭后<u>无法</u>重新开启。
-                </p>
-                <p>如果是首次游玩，强烈建议保持默认设置以体验正常节奏。</p>
-                <p>推荐挑战默认已开启，游戏数值均围绕这些挑战进行平衡。</p>
-                <table class="table" width="100%">
-                    <tbody data-bind="foreach: Object.values(App.game.challenges.list)">
-                        <tr>
-                            <td class="text-left py-2">
-                                <div class="font-weight-bold" data-bind="text: $data.type"></div>
-                                <div class="small" data-bind="text: $data.description"></div>
-                            </td>
-                            <td class="p-1 align-middle">
-                                <!-- ko if: !$data.active() && player.regionStarters[GameConstants.Region.kanto]() == GameConstants.Starter.None --><button class="btn btn-warning btn-block" data-bind="click: ()=>{$data.activate();}">启用</button><!-- /ko -->
-                                <!-- ko if: !$data.active() && player.regionStarters[GameConstants.Region.kanto]() != GameConstants.Starter.None --><button class="btn btn-secondary btn-block disabled">已禁用</button><!-- /ko -->
-                                <!-- ko if: $data.active() --><button class="btn btn-success btn-block" data-bind="click: ()=>{$data.disable();}">已启用</button><!-- /ko -->
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-               <button class="btn btn-primary btn-block" data-dismiss="modal">完成！</button>
-            </div>
-       </div>
-    </div>
-</div>
-
-
 <!--ShopModal-->
 <!-- imported from src\components\shopModal.html -->
 <div class="modal fade noselect" id="shopModal" tabindex="-1" role="dialog"
@@ -48453,7 +48410,6 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                                 <tr><th colspan="2">其他</th></tr>
                             </thead>
                             <tbody>
-                                <tr data-bind="visible: Object.values(App.game.challenges.list).filter(c => c.active()).length > 0, template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('hideChallengeRelatedModules')}"></tr>
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('showGymGoAnimation')}"></tr>
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('showMuteButton')}"></tr>
                                 <tr data-bind="template: { name: 'MultipleChoiceSettingTemplate', data: Settings.getSetting('playerSafariSprite')}"></tr>
@@ -49377,84 +49333,20 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
             </div>
 
             <div class="bg-primary rounded-0 px-3 py-2 mb-2">
-                <h5 class="m-0 text-light font-weight-bold">挑战模式</h5>
+                <h5 class="m-0 text-light font-weight-bold">地区推进规则</h5>
             </div>
             <div class="px-3">
-                <div class="border-bottom border-dark font-weight-bold">什么是挑战模式？</div>
+                <div class="border-bottom border-dark font-weight-bold">跨地区攻击力折算</div>
                 <p class="small">
-                    仅在<strong>新建存档时</strong>可勾选的机制修改选项，用于提升挑战难度。<br/>
-                    <strong>注意：</strong>挑战随时可关闭，但关闭后无法再次开启。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">开启挑战模式有什么奖励？</div>
-                <p class="small">
-                    没有数值奖励，但每项挑战都会在训练家名片上展示一枚专属徽带。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">地区攻击力削弱</div>
-                <p class="small">
-                    降低非当前地区原生宝可梦的攻击力。<br/>
-                    削弱强度取决于你已到达的最高地区，而非当前所在地区。<br/>
-                    宝可梦在城都保留 20% 攻击力，之后每多一个地区增加 10%。<br />
-                    <strong>注意：</strong>此挑战默认开启。
+                    非当前地区原生的宝可梦攻击力会按你已到达的最高地区折算：<br/>
+                    城都保留 <strong>50%</strong>，之后每解锁一个新地区提高 <strong>5%</strong>（丰缘 55%、神奥 60%、合众 65%、卡洛斯 70%、阿罗拉 75%、伽勒尔 80%）。<br/>
+                    此规则用于保持跨区成长节奏，防止前期过早碾压或过度刮痧。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">要求集齐地区图鉴</div>
                 <p class="small">
                     前往下一地区前必须集齐当前地区图鉴。<br/>
-                    每种宝可梦只需<strong>拥有任意一种形态</strong>即可推进。<br/>
-                    <strong>注意：</strong>此挑战默认开启。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">禁用点击攻击</div>
-                <p class="small">
-                    禁用点击伤害。<br/>
-                    游戏最开始的初战仍允许点击。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">禁用战斗道具</div>
-                <p class="small">
-                    禁用力量强化、点击强化、幸运蛋、代币收集器、探宝器与幸运薰香。<br/>
-                    虽然无法使用，仍可购买或获取。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">禁用大师球</div>
-                <p class="small">
-                    禁用大师球捕捉。<br/>
-                    仍可购买以完成相关成就。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">禁用大木博士道具</div>
-                <p class="small">
-                    禁用全部大木博士道具。<br/>
-                    与升级大木博士道具相关的成就将被隐藏，占比会重新分配给其他常规成就。<br/>
-                    原本需搭配大木博士道具变异的树果，可在解锁前置树果后直接于城都树果大师处购买。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">禁用宝石升级</div>
-                <p class="small">
-                    禁用宝石升级属性克制倍率。<br/>
-                    仍可获取宝石并用于购买玻璃哨或宝可梦。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">禁用增强剂</div>
-                <p class="small">
-                    禁用增强剂。<br/>
-                    仍可购买与收集以完成成就，之后可输入兑换码「REFUND-VITAMINS」退还金币（仅限一次）。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">慢速努力值</div>
-                <p class="small">
-                    努力值获取速度变为原来的 1/10。<br/>
-                    若中途关闭此挑战，已有努力值会自动补回 10 倍。
-                </p>
-
-                <div class="border-bottom border-dark font-weight-bold">真实进化</div>
-                <p class="small">
-                    宝可梦进化后原形态将被移除。<br/>
-                    进化时会继承孵化次数、努力值与闪光状态。<br/>
-                    若原形态携带道具且进化形态兼容，道具会一并继承（如电气球无法传给雷丘，磁铁可以）。<br/>
-                    幼年宝可梦不视为退化或进化，而是独立赠予。
+                    每种宝可梦只需<strong>拥有任意一种形态</strong>即可推进。
                 </p>
             </div>
 
@@ -49663,7 +49555,6 @@ aria-labelledby="startSequenceModalLabel" aria-hidden="true">
                 </p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-warning mr-auto" href="#challengeModeModal" data-toggle="modal">挑战模式</button>
                 <button type="button" class="btn btn-primary" data-dismiss="modal">下一步</button>
             </div>
         </div>
