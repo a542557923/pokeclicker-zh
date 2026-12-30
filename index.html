@@ -17,7 +17,7 @@
     <script src="libs/Sortable.min.js"></script>
 
     <!-- New module-based code from './modules' -->
-    <script src="scripts/modules.min.js?v=0.10.26-zh62"></script>
+    <script src="scripts/modules.min.js?v=0.10.26-zh66"></script>
 
     <!--Minified scripts-->
     <script src="scripts/script.min.js?v=0.10.26-zh65"></script>
@@ -2190,7 +2190,11 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
     <sup class="shiny" data-bind="visible: App.game.party.alreadyCaughtPokemonByName($data, true)">✨</sup>
     <img class="lock" src="assets/images/breeding/lock.svg" data-bind="hidden: pokemonMap[$data].nativeRegion <= player.highestRegion(),
     tooltip: {
-      title: `Reach ${GameConstants.camelCaseToString(GameConstants.Region[pokemonMap[$data].nativeRegion])} to attract this Pokémon!`,
+      title: (() => {
+        const raw = GameConstants.camelCaseToString(GameConstants.Region[pokemonMap[$data].nativeRegion]);
+        const tr = window.PCHTranslationHelper?.TranslationAPI?.Region?.(raw) || raw;
+        return `到达${tr.endsWith('地区') ? tr : tr + '地区'}后即可吸引这只宝可梦！`;
+      })(),
         placement: 'top',
         trigger: 'hover'
     }">
