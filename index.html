@@ -17,10 +17,10 @@
     <script src="libs/Sortable.min.js"></script>
 
     <!-- New module-based code from './modules' -->
-    <script src="scripts/modules.min.js?v=0.10.26-zh59"></script>
+    <script src="scripts/modules.min.js?v=0.10.26-zh62"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh61"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh62"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -46926,11 +46926,16 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
     </div>
     <!-- ko if: !App.game.challenges.list.disableOakItems.active() -->
     <div id="oakItemLoadout">
+      <div class="small text-center py-1 px-2 border-top border-secondary" style="line-height: 1.2;">
+        <span class="text-muted">当前预设：</span><strong class="text-warning" data-bind="text: App.game.oakItemLoadouts.getActiveLoadoutName()"></strong>
+      </div>
       <table class="table table-bordered table-striped m-0">
         <tr data-bind="foreach: App.game.oakItemLoadouts.loadouts">
           <td class="p-1 tight">
-            <button class='btn btn-block btn-primary text-truncate px-1' style="height: 100%; font-size: 0.85rem;"
-              data-bind='click: function(){ App.game.oakItemLoadouts.activateLoadout($index()) }, text: $data.name()'>
+            <button class='btn btn-block text-truncate px-1' style="height: 100%; font-size: 0.85rem;"
+              data-bind='click: function(){ App.game.oakItemLoadouts.activateLoadout($index()) },
+                css: { "btn-success": App.game.oakItemLoadouts.getActiveLoadoutIndex() === $index(), "btn-primary": App.game.oakItemLoadouts.getActiveLoadoutIndex() !== $index() },
+                text: $data.name()'>
             </button>
           </td>
         </tr>
@@ -47471,32 +47476,40 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
     </div>
 
     <div class="card-header position-relative p-0" data-toggle="collapse" href="#undergroundDisplayBattery">
-        <span>蓄电池</span>
+        <span>加速药水</span>
     </div>
 
     <div id="undergroundDisplayBattery" class="table-responsive p-1 show">
-        <div class="underground-all-tools-container mini">
-            <div class="underground-tool-container underground-tool-color underground-tool-color__discharge" data-bind="
-                css: { 'clickable': App.game.underground.battery.canDischarge() && Settings.getSetting('enableUndergroundModuleMineControls').observableValue() },
-                click: () => {
-                    if (App.game.underground.battery.canDischarge() && Settings.getSetting('enableUndergroundModuleMineControls').observableValue()) {
-                        App.game.underground.battery.discharge();
-                    }
-                }
-            ">
-                <div class="card-body text-center p-0">
-                    <div class="underground-tool__background-gradient conic" data-bind="style: { '--gradient-percentage': Math.min(App.game.underground.battery.charges / App.game.underground.battery.maxCharges, 1).toLocaleString('en-US', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 }) }">
-                        <div class="bg-secondary">
-                            <img alt="" data-bind="attr:{ src: 'assets/images/oakitems/' + OakItemType[OakItemType.Cell_Battery] + '.png'}" style="width: 42px; height: 42px;">
-                        </div>
-                    </div>
-
-                    <div class="small"  data-bind="css: { 'text-warning': App.game.underground.battery.charges < App.game.underground.battery.maxCharges }">
-                        <knockout data-bind="text: (App.game.underground.battery.charges / App.game.underground.battery.maxCharges).toLocaleString('en-US', { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: 0 })"></knockout>
-                    </div>
-                </div>
-            </div>
+        <div class="d-flex justify-content-between align-items-stretch" style="gap: 4px;" data-bind="foreach: [
+            { id: 0, key: 'SmallRestore', label: '80%', tip: '小型回复：60 秒内专家行动间隔缩至 80%' },
+            { id: 1, key: 'MediumRestore', label: '60%', tip: '中型回复：60 秒内专家行动间隔缩至 60%' },
+            { id: 2, key: 'LargeRestore', label: '35%', tip: '大型回复：60 秒内专家行动间隔缩至 35%' }
+        ]">
+            <button type="button" class="btn btn-sm flex-fill p-1 d-flex flex-column align-items-center justify-content-center"
+                style="min-width: 0; line-height: 1.1;"
+                data-bind="
+                    click: () => window.PCH_useUndergroundPotion && window.PCH_useUndergroundPotion($data.id),
+                    css: {
+                        'btn-warning': App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining > 0 && App.game.underground.helpers.hired()[0].activeEnergyRestore === $data.id,
+                        'btn-secondary': !(App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining > 0 && App.game.underground.helpers.hired()[0].activeEnergyRestore === $data.id),
+                        'opacity-50': player.itemList[$data.key]() <= 0
+                    },
+                    tooltip: { title: $data.tip, trigger: 'hover', placement: 'top' }
+                ">
+                <img class="pixelated" data-bind="attr: { src: ItemList[$data.key].image }" style="width: 22px; height: 22px;" alt="">
+                <span class="small font-weight-bold" style="font-size: 0.72rem;" data-bind="text: $data.label"></span>
+                <span class="small" style="font-size: 0.7rem;" data-bind="text: `×${player.itemList[$data.key]().toLocaleString('en-US')}`"></span>
+            </button>
         </div>
+        <!-- ko if: App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining > 0 -->
+        <div class="small text-center text-warning font-weight-bold mt-1" style="line-height: 1.15;" data-bind="text: `⚡ ${App.game.underground.helpers.hired()[0].activeEnergyRestoreLabel}`"></div>
+        <!-- /ko -->
+        <!-- ko if: App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining <= 0 -->
+        <div class="small text-center text-muted mt-1" style="font-size: 0.72rem; line-height: 1.15;">点击手动加速 60s（不叠加）</div>
+        <!-- /ko -->
+        <!-- ko if: App.game.underground.helpers.hired().length === 0 -->
+        <div class="small text-center text-muted mt-1" style="font-size: 0.72rem; line-height: 1.15;">雇佣专家后可手动使用</div>
+        <!-- /ko -->
     </div>
 </div>
 
@@ -51739,7 +51752,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                 <!-- ko if: UndergroundTrading.selectedTradeFromItem -->
                 <img class='mineInventoryItem' data-bind='attr: {src: UndergroundTrading.selectedTradeFromItem.image }'>
                 <div>
-                    <h4 class="m-0" data-bind="text: UndergroundTrading.selectedTradeFromItem.name"></h4>
+                    <h4 class="m-0" data-bind="text: UndergroundTrading.selectedTradeFromItem.displayName"></h4>
                 </div>
                 <img class='mineInventoryItem' data-bind='attr: {src: UndergroundTrading.selectedTradeFromItem.image }'>
                 <!-- /ko -->
@@ -51758,12 +51771,12 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                 <label data-bind="text: UndergroundTrading.sellAmount.toLocaleString('en-US')"></label>
                             </div>
                             <div class="col-12 col-lg-6">
-                                <label data-bind="text: UndergroundTrading.selectedTradeFromItem.name"></label>
+                                <label data-bind="text: UndergroundTrading.selectedTradeFromItem.displayName"></label>
                                 <img class='mineInventoryItem' data-bind='attr: {src: UndergroundTrading.selectedTradeFromItem.image }'>
                                 →
                                 <!-- ko if: UndergroundTrading.selectedTradeFromItem.valueType === UndergroundItemValueType.Gem -->
                                 <img class='mineInventoryItem' data-bind='attr: { src: Gems.image(UndergroundTrading.selectedTradeFromItem.type) }'/>
-                                <label data-bind="text: `${UndergroundTrading.selectedTradeFromItem.value.toLocaleString('en-US')} × ${PokemonType[UndergroundTrading.selectedTradeFromItem.type]} 宝石`"></label>
+                                <label data-bind="text: `${UndergroundTrading.selectedTradeFromItem.value.toLocaleString('en-US')} × ${window.PCH_trType ? window.PCH_trType(PokemonType[UndergroundTrading.selectedTradeFromItem.type]) : PokemonType[UndergroundTrading.selectedTradeFromItem.type]} 宝石`"></label>
                                 <!-- /ko -->
                                 <!-- ko if: UndergroundTrading.selectedTradeFromItem.valueType === UndergroundItemValueType.Diamond -->
                                 <img class='mineInventoryItem' src="assets/images/currency/diamond.svg"/>
@@ -51868,11 +51881,11 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                 <label data-bind="text: UndergroundTrading.tradeFromAmount.toLocaleString('en-US')"></label>
                             </div>
                             <div class="col-12 col-lg-6">
-                                <label data-bind="text: UndergroundTrading.selectedTradeFromItem.name"></label>
+                                <label data-bind="text: UndergroundTrading.selectedTradeFromItem.displayName"></label>
                                 <img class='mineInventoryItem' data-bind='attr: {src: UndergroundTrading.selectedTradeFromItem.image }'>
                                 →
                                 <img class='mineInventoryItem' data-bind='attr: {src: UndergroundTrading.selectedTradeToItem?.image || null }'>
-                                <label data-bind="text: UndergroundTrading.selectedTradeToItem?.name || '???'"></label>
+                                <label data-bind="text: UndergroundTrading.selectedTradeToItem?.displayName || '???'"></label>
                             </div>
                             <div class="col-12 col-lg-3 font-weight-bold">
                                 <label data-bind="text: UndergroundTrading.tradeAmount.toLocaleString('en-US')"></label>
@@ -54621,7 +54634,7 @@ aria-labelledby="badgeCaseModalLabel">
                                     <tr>
                                         <td class="vertical-middle" data-bind="text: App.game.gems.gemWallet[$data.gemType]().toLocaleString('en-US')"></td>
                                         <td class="vertical-middle"><img height="24px" data-bind="attr: {src: Gems.image($data.gemType) }"/></td>
-                                        <td class="vertical-middle" data-bind="text: amount.toLocaleString('en-US') + ' x ' + PokemonType[$data.gemType]"></td>
+                                        <td class="vertical-middle" data-bind="text: amount.toLocaleString('en-US') + ' × ' + (window.PCH_trType ? window.PCH_trType(PokemonType[$data.gemType]) : PokemonType[$data.gemType])"></td>
                                         <!-- ko if: $index() === 0 -->
                                         <td class='vertical-middle' data-bind="attr: { rowspan: $parent.gems.length }">→</td>
                                         <td class='vertical-middle' data-bind="attr: { rowspan: $parent.gems.length }">
@@ -54686,7 +54699,7 @@ aria-labelledby="badgeCaseModalLabel">
     <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header text-center">
-                <h4 data-bind='text: ShopHandler.shopObservable?.().name'></h4>
+                <h4 data-bind='text: window.PCH_trShopName ? window.PCH_trShopName(ShopHandler.shopObservable?.().name) : ShopHandler.shopObservable?.().name'></h4>
                 <button type="button" class="btn btn-primary" data-dismiss="modal">&times;</button>
             </div>
             <div>
@@ -54701,7 +54714,7 @@ aria-labelledby="badgeCaseModalLabel">
                             <thead>
                                 <tr class="text-center">
                                     <th class="text-center">库存</th>
-                                    <th colspan="2" data-bind="text: ShopHandler.shopObservable().currencyName"></th>
+                                    <th colspan="2" data-bind="text: window.PCH_trShardCurrency ? window.PCH_trShardCurrency(ShopHandler.shopObservable().currencyName) : ShopHandler.shopObservable().currencyName"></th>
                                     <th colspan="2">货币</th>
                                     <th></th>
                                     <th colspan="2">道具</th>
@@ -54717,7 +54730,7 @@ aria-labelledby="badgeCaseModalLabel">
                                         <td class="align-middle">
                                             <img class='mineInventoryItem' data-bind='attr: {src: $data.shardType.image }'>
                                         </td>
-                                        <td class="align-middle" data-bind="text: amount.toLocaleString('en-US') + ' x ' + $data.shardType.name"></td>
+                                        <td class="align-middle" data-bind="text: amount.toLocaleString('en-US') + ' × ' + $data.shardType.displayName"></td>
                                         <!-- ko if: $index() === 0 -->
                                         <td class="align-middle" data-bind="attr: { rowspan: $parent.shards.length }, text: $parent.questPointCost.toLocaleString('en-US')"></td>
                                         <!-- TODO: Make the QP symbol appear in the same TD as the QP Cost -->
@@ -54770,7 +54783,7 @@ aria-labelledby="badgeCaseModalLabel">
     <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header text-center">
-                <h4 data-bind='text: ShopHandler.shopObservable?.().name'></h4>
+                <h4 data-bind='text: window.PCH_trShopName ? window.PCH_trShopName(ShopHandler.shopObservable?.().name) : ShopHandler.shopObservable?.().name'></h4>
                 <button type="button" class="btn btn-primary" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body tab-content">
@@ -54859,7 +54872,7 @@ aria-labelledby="badgeCaseModalLabel">
 <script type="text/html" id="traderCostProfitItemTemplate">
     <!-- ko if: model.type === 'Gem' -->
     <div><img height="24px" data-bind="attr: {src: Gems.image(model.gemType) }"/></div>
-    <div class="text-left" data-bind="text: `${(tradeAmount * model.amount).toLocaleString('en-US')} × ${PokemonType[model.gemType]}`, css: { 'not-enough': tradeAmount * model.amount > App.game.gems.gemWallet[model.gemType]() }"></div>
+    <div class="text-left" data-bind="text: `${(tradeAmount * model.amount).toLocaleString('en-US')} × ${window.PCH_trType ? window.PCH_trType(PokemonType[model.gemType]) : PokemonType[model.gemType]}`, css: { 'not-enough': tradeAmount * model.amount > App.game.gems.gemWallet[model.gemType]() }"></div>
     <!-- /ko -->
 
     <!-- ko if: model.type === 'Shard' -->
@@ -54869,7 +54882,7 @@ aria-labelledby="badgeCaseModalLabel">
 
     <!-- ko if: model.type === 'Berry' -->
     <div><img height="24px" data-bind="attr: {src: FarmController.getBerryImage(model.berryType) }, css: {'berryLocked': !App.game.farming.unlockedBerries[model.berryType]() }"/></div>
-    <div class="text-left" data-bind="text: `${(tradeAmount * model.amount).toLocaleString('en-US')} × ${App.game.farming.unlockedBerries[model.berryType]() ? BerryType[model.berryType] : '???'}`, css: { 'not-enough': tradeAmount * model.amount > App.game.farming.berryInventory[model.berryType]() }"></div>
+    <div class="text-left" data-bind="text: `${(tradeAmount * model.amount).toLocaleString('en-US')} × ${App.game.farming.unlockedBerries[model.berryType]() ? (window.PCH_trBerry ? window.PCH_trBerry(BerryType[model.berryType]) : BerryType[model.berryType]) : '???'}`, css: { 'not-enough': tradeAmount * model.amount > App.game.farming.berryInventory[model.berryType]() }"></div>
     <!-- /ko -->
 
     <!-- ko if: model.type === 'Item' -->
@@ -56596,11 +56609,11 @@ if (self !== top) {
 </script>
 <script src="translations/dict-bundle.js?v=0.10.26-zh53"></script>
 <script src="translations/popup-zh.js?v=0.10.26-zh61"></script>
-<script src="translations/systems-zh.js?v=0.10.26-zh61"></script>
+<script src="translations/systems-zh.js?v=0.10.26-zh62"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh36"></script>
 <script src="translations/cloud-save.js?v=0.10.26-zh40"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh27"></script>
 <script src="translations/berry-dex-mutations.js?v=0.10.26-zh45"></script>
-<script src="translations/pch-translation.js?v=0.10.26-zh52"></script>
+<script src="translations/pch-translation.js?v=0.10.26-zh62"></script>
 </body>
 </html>

@@ -2054,6 +2054,15 @@ class ItemModule extends BaseModule {
                 );
             },
         });
+        Object.defineProperty(UndergroundItem.prototype, "displayName", {
+            get() {
+                return that.core.TranslationHelper.exporting || that.core.TranslationHelper.toggleRaw
+                    ? this.name
+                    : ItemList[this.itemName]?.displayName ||
+                      that.translationAPI.Item(this.name) ||
+                      this.name;
+            },
+        });
 
         // MegaStoneItem
         $('#itemBag-megaStones div[data-bind="text: GameConstants.humanifyString($data.name)"]').attr(

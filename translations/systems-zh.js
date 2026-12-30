@@ -260,6 +260,122 @@
         return api.Item?.(name) || OAK_ITEM_ZH[name]?.[0] || name;
     };
 
+    const SHOP_BTN_ZH = {
+        'Poké Mart': '友好商店',
+        'Contest Shop': '大赛商店',
+        'Explorers Poké Mart': '探险队友好商店',
+        'Department Store': '百货大楼',
+        'Game Corner Shop': '游戏城兑换处',
+        'Gift Shop': '礼品店',
+        'Secret Berry Shop': '秘密树果店',
+        'Exclusive Berry Shop': '限定树果店',
+        'Badly Disguised Shop': '可疑的伪装商店',
+        'Shard Trader': '碎片商人',
+        'Berry Master': '树果大师',
+        'Gem Master': '宝石大师',
+        'Veteran Shop': '老兵商店',
+        'Trader': '商人',
+        'Johto Berry Master': '城都树果大师',
+        'Hoenn Berry Master': '丰缘树果大师',
+        'Sinnoh Berry Master': '神奥树果大师',
+        'Unova Berry Master': '合众树果大师',
+        "Officer Jenny's Pinkan Trade Shop": '君莎小姐的粉红岛兑换店',
+        'Stone Salesman': '石头推销员',
+        'Deoxys Replica': '代欧奇希斯复制品',
+        'Furfrou Gem Trader': '多丽米亚宝石商人',
+        'Stone Emporium': '石头专卖店',
+        'Trade': '交换',
+        'Memory Replicator': '碟片复制机',
+        "Santa's Secret Daycare": '圣诞老人的秘密培育屋',
+        'Furfrou Shard Trader': '多丽米亚碎片商人',
+        'Palaeontologist': '古生物学家',
+        'Cinnabar Lab': '红莲研究所',
+        'Rocío Noevo': '洛西奥',
+        'Shady Fence': '可疑销赃贩',
+        'Devon Corporation': '得文制造公司',
+        'Perfumer': '调香师',
+        'Oreburgh Mining Museum': '黑金炭矿博物馆',
+        'Nacrene Museum': '七宝博物馆',
+        'Ambrette Fossil Lab': '古香化石研究所',
+        'Cara Liss': '白抚',
+        'Shady Deal': '可疑交易',
+        'Trade with Prof. Ivy': '与内木博士交换',
+        'Friseur Furfrou': '多丽米亚沙龙',
+        'Looker’s Exchange': '帅哥兑换处',
+        "Looker's Exchange": '帅哥兑换处',
+        "Lana's Trade": '水莲的交换',
+        "Mallow's Trade": '玛奥的交换',
+        "Kiawe's Trade": '卡奇的交换',
+        "Sophocles's Trade": '马玛内的交换',
+        "Veteran Aristo's Trade": '精英训练家亚历克斯的交换',
+        "Hapu's Trade": '哈普乌的交换',
+        'Shady Salesman': '可疑商人',
+        'Zarude Village': '萨戮德村落',
+    };
+
+    const SHARD_CURRENCY_ZH = {
+        Item: '材料',
+        Plates: '石板',
+    };
+
+    const POTION_SHORT_LABEL_ZH = {
+        0: '小型 80%',
+        1: '中型 60%',
+        2: '大型 35%',
+    };
+
+    function useUndergroundPotion(potionType) {
+        if (typeof App === 'undefined' || !App.game?.underground?.helpers) {
+            return false;
+        }
+        const hired = App.game.underground.helpers.hired();
+        if (!hired || hired.length === 0) {
+            if (typeof Notifier !== 'undefined') {
+                Notifier.notify({
+                    title: '加速药水',
+                    message: '当前未雇佣挖矿专家，无法使用加速药水。',
+                    type: NotificationConstants.NotificationOption.warning,
+                    timeout: 3000,
+                });
+            }
+            return false;
+        }
+        const helper = hired[0];
+        const key = typeof GameConstants !== 'undefined' ? GameConstants.EnergyRestoreSize[potionType] : '';
+        if (!key || !player?.itemList?.[key] || player.itemList[key]() <= 0) {
+            if (typeof Notifier !== 'undefined') {
+                Notifier.notify({
+                    title: '加速药水',
+                    message: '该药水库存不足，请先在商店购买。',
+                    type: NotificationConstants.NotificationOption.warning,
+                    timeout: 3000,
+                });
+            }
+            return false;
+        }
+        if (helper.energyRestoreTimeRemaining > 0 && helper.activeEnergyRestore >= 0 && potionType < helper.activeEnergyRestore) {
+            if (typeof Notifier !== 'undefined') {
+                Notifier.notify({
+                    title: '加速药水',
+                    message: '当前正在生效更高档位的加速药水，无法覆盖为低档位（未消耗）。',
+                    type: NotificationConstants.NotificationOption.warning,
+                    timeout: 3000,
+                });
+            }
+            return false;
+        }
+        const ok = helper.tryUseEnergyPotion(potionType);
+        if (ok && typeof Notifier !== 'undefined') {
+            Notifier.notify({
+                title: '加速药水',
+                message: `已对 ${helper.name} 使用${POTION_SHORT_LABEL_ZH[potionType] || ''}加速药水（60 秒）。`,
+                type: NotificationConstants.NotificationOption.success,
+                timeout: 2500,
+            });
+        }
+        return ok;
+    }
+
     function patchTownContentPrototypes() {
         const map = [
             [typeof DockTownContent !== 'undefined' ? DockTownContent : null, () => '港口'],
@@ -328,58 +444,6 @@
         }
         // Shop / BerryMasterShop / GemMasterShop / ShardTraderShop / VeteranShop / GenericTraderShop 全量按钮名
         if (typeof Shop !== 'undefined' && Shop.prototype && !Shop.prototype.__pchTextHooked) {
-            const SHOP_BTN_ZH = {
-                'Poké Mart': '友好商店',
-                'Contest Shop': '大赛商店',
-                'Explorers Poké Mart': '探险队友好商店',
-                'Department Store': '百货大楼',
-                'Game Corner Shop': '游戏城兑换处',
-                'Gift Shop': '礼品店',
-                'Secret Berry Shop': '秘密树果店',
-                'Exclusive Berry Shop': '限定树果店',
-                'Badly Disguised Shop': '可疑的伪装商店',
-                'Shard Trader': '碎片商人',
-                'Berry Master': '树果大师',
-                'Gem Master': '宝石大师',
-                'Veteran Shop': '老兵商店',
-                'Trader': '商人',
-                'Johto Berry Master': '城都树果大师',
-                'Hoenn Berry Master': '丰缘树果大师',
-                'Sinnoh Berry Master': '神奥树果大师',
-                'Unova Berry Master': '合众树果大师',
-                "Officer Jenny's Pinkan Trade Shop": '君莎小姐的粉红岛兑换店',
-                'Stone Salesman': '石头推销员',
-                'Deoxys Replica': '代欧奇希斯复制品',
-                'Furfrou Gem Trader': '多丽米亚宝石商人',
-                'Stone Emporium': '石头专卖店',
-                'Trade': '交换',
-                'Memory Replicator': '碟片复制机',
-                "Santa's Secret Daycare": '圣诞老人的秘密培育屋',
-                'Furfrou Shard Trader': '多丽米亚碎片商人',
-                'Palaeontologist': '古生物学家',
-                'Cinnabar Lab': '红莲研究所',
-                'Rocío Noevo': '洛西奥',
-                'Shady Fence': '可疑销赃贩',
-                'Devon Corporation': '得文制造公司',
-                'Perfumer': '调香师',
-                'Oreburgh Mining Museum': '黑金炭矿博物馆',
-                'Nacrene Museum': '七宝博物馆',
-                'Ambrette Fossil Lab': '古香化石研究所',
-                'Cara Liss': '白抚',
-                'Shady Deal': '可疑交易',
-                'Trade with Prof. Ivy': '与内木博士交换',
-                'Friseur Furfrou': '多丽米亚沙龙',
-                'Looker’s Exchange': '帅哥兑换处',
-                "Looker's Exchange": '帅哥兑换处',
-                "Lana's Trade": '水莲的交换',
-                "Mallow's Trade": '玛奥的交换',
-                "Kiawe's Trade": '卡奇的交换',
-                "Sophocles's Trade": '马玛内的交换',
-                "Veteran Aristo's Trade": '精英训练家亚历克斯的交换',
-                "Hapu's Trade": '哈普乌的交换',
-                'Shady Salesman': '可疑商人',
-                'Zarude Village': '萨戮德村落',
-            };
             const origShopText = Shop.prototype.text;
             Shop.prototype.text = function () {
                 const raw = origShopText.call(this);
@@ -1062,6 +1126,11 @@
     };
     window.PCH_trStatLabel = (key) => STAT_LABEL_ZH[key] || (typeof GameConstants !== 'undefined' ? GameConstants.camelCaseToString(key) : key);
     window.PCH_trMultLabel = (key) => MULT_LABEL_ZH[key] || (typeof GameConstants !== 'undefined' ? GameConstants.camelCaseToString(key) : key);
+    window.PCH_trShopName = (name) => SHOP_BTN_ZH[name] || name;
+    window.PCH_trShardCurrency = (name) => SHARD_CURRENCY_ZH[name] || name;
+    window.PCH_trType = (typeName) => (typeName ? (getAPI().PokemonType?.(typeName) || typeName) : typeName);
+    window.PCH_trBerry = (berryName) => (berryName ? (getAPI().Berry?.(berryName) || berryName) : berryName);
+    window.PCH_useUndergroundPotion = useUndergroundPotion;
     window.PCH_WEATHER_NAME_ZH = WEATHER_NAME_ZH;
     window.PCH_systemsApplyAll = applyAll;
     window.PCH_trItemName = trItemName;
