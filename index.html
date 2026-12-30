@@ -309,38 +309,47 @@
             height: 5px;
         }
         #undergroundDisplay #undergroundDisplayBattery {
-            padding: 5px !important;
+            padding: 3px !important;
         }
         #undergroundDisplay #undergroundDisplayBattery img {
-            width: 24px !important;
-            height: 24px !important;
+            width: 20px !important;
+            height: 20px !important;
             flex: 0 0 auto;
+            display: block;
         }
         #undergroundDisplay #undergroundDisplayBattery .pch-potion-btn {
             border-radius: 5px;
             text-align: center;
-            padding: 6px 3px;
-            line-height: 1.15;
+            padding: 3px 2px !important;
+            line-height: 1.15 !important;
             min-width: 0;
+            overflow: hidden;
         }
         #undergroundDisplay #undergroundDisplayBattery .pch-potion-name {
-            font-size: 0.84rem;
+            font-size: 0.78rem !important;
             font-weight: 700;
-            line-height: 1.15;
+            line-height: 1.18 !important;
+            flex: 0 0 auto;
         }
         #undergroundDisplay #undergroundDisplayBattery .pch-potion-desc {
-            font-size: 0.74rem;
+            font-size: 0.71rem !important;
             opacity: 0.9;
-            line-height: 1.15;
+            line-height: 1.15 !important;
+            flex: 0 0 auto;
         }
         #undergroundDisplay #undergroundDisplayBattery .pch-potion-qty {
-            font-size: 0.82rem;
+            display: inline-block !important;
+            height: auto !important;
+            min-height: 0 !important;
+            font-size: 0.74rem !important;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
-            padding: 1px 8px;
-            border-radius: 10px;
-            background: rgba(0, 0, 0, 0.25);
-            flex: 0 0 auto;
+            line-height: 1.2 !important;
+            padding: 1px 7px !important;
+            margin-top: 2px !important;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.28);
+            flex: 0 0 auto !important;
         }
 
         /* 宝可梦列表与精灵球稍微收紧（不干扰拖拽缩放手柄） */
@@ -502,7 +511,7 @@
                 min-height: 0;
                 display: flex;
                 flex-direction: column;
-                overflow-y: auto;
+                overflow: hidden;
             }
             #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundDisplayBattery.collapse:not(.show) {
                 display: none !important;
@@ -47815,12 +47824,12 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
 
     <div id="undergroundDisplayBattery" class="table-responsive show">
         <div class="pch-potion-list d-flex" style="gap: 4px;" data-bind="foreach: [
-            { id: 0, key: 'SmallRestore', name: '小型回复', desc: '间隔 80%', tip: '小型回复：60 秒内专家行动间隔缩至 80%' },
-            { id: 1, key: 'MediumRestore', name: '中型回复', desc: '间隔 60%', tip: '中型回复：60 秒内专家行动间隔缩至 60%' },
-            { id: 2, key: 'LargeRestore', name: '大型回复', desc: '间隔 35%', tip: '大型回复：60 秒内专家行动间隔缩至 35%' }
+            { id: 0, key: 'SmallRestore', name: '小型回复', desc: '80% · 60s', tip: '小型回复：60 秒内专家行动间隔缩至 80%' },
+            { id: 1, key: 'MediumRestore', name: '中型回复', desc: '60% · 60s', tip: '中型回复：60 秒内专家行动间隔缩至 60%' },
+            { id: 2, key: 'LargeRestore', name: '大型回复', desc: '35% · 60s', tip: '大型回复：60 秒内专家行动间隔缩至 35%' }
         ]">
             <button type="button" class="btn btn-sm pch-potion-btn d-flex flex-column align-items-center justify-content-center"
-                style="gap: 3px;"
+                style="gap: 1px;"
                 data-bind="
                     click: () => window.PCH_useUndergroundPotion && window.PCH_useUndergroundPotion($data.id),
                     css: {
@@ -47828,13 +47837,12 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                         'btn-secondary': !(App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining > 0 && App.game.underground.helpers.hired()[0].activeEnergyRestore === $data.id),
                         'opacity-50': player.itemList[$data.key]() <= 0
                     },
-                    tooltip: { title: $data.tip, trigger: 'hover', placement: 'top' }
+                    tooltip: { title: $data.tip, trigger: 'hover', placement: 'top', boundary: 'viewport' }
                 ">
                 <img class="pixelated" data-bind="attr: { src: ItemList[$data.key].image }" alt="">
                 <span class="pch-potion-name text-nowrap" data-bind="text: $data.name"></span>
                 <span class="pch-potion-desc text-nowrap" data-bind="text: $data.desc"></span>
-                <span class="pch-potion-desc text-nowrap" style="opacity: 0.75;">持续 60 秒</span>
-                <span class="pch-potion-qty mt-1" data-bind="text: `×${player.itemList[$data.key]().toLocaleString('en-US')}`"></span>
+                <span class="pch-potion-qty" data-bind="text: `×${player.itemList[$data.key]().toLocaleString('en-US')}`"></span>
             </button>
         </div>
     </div>
