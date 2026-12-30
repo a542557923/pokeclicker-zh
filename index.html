@@ -17,10 +17,10 @@
     <script src="libs/Sortable.min.js"></script>
 
     <!-- New module-based code from './modules' -->
-    <script src="scripts/modules.min.js?v=0.10.26-zh58"></script>
+    <script src="scripts/modules.min.js?v=0.10.26-zh59"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh57"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh59"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -48483,7 +48483,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('confirmLeaveDungeon')}"></tr>
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('confirmBeformeMulchingAllPlots')}"></tr>
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('breedingQueueClearConfirmation')}"></tr>
-                                <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('confirmChangeHeldItem')}"></tr>
+                                <!-- 携带道具摘下/替换已改为自动退回背包，不再需要破坏确认 -->
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('disableRightClickMenu')}"></tr>
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('catchFilters.initialEnabled')}"></tr>
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('catchFilters.invertPriorityOrder')}"></tr>
@@ -55952,6 +55952,17 @@ aria-labelledby="bulletinBoardModalLabel" aria-hidden="true">
                   <div class="btn-group btn-block m-0" role="group" aria-label="操作选项">
                     <button class="btn btn-block btn-secondary btn-static" data-bind="text: HeldItem.heldItemSelected().displayName + ': ' + player.amountOfItem(HeldItem.heldItemSelected().name)"></button>
                   </div>
+                  <div class="btn-group btn-group-sm btn-block px-1 mt-1" role="group" aria-label="批量操作">
+                    <button type="button" class="btn btn-success" data-bind="click: () => window.HeldItemBatch?.equipEmpty()" title="给当前筛选列表中的空槽宝可梦按顺序装备">一键装备(空槽)</button>
+                    <button type="button" class="btn btn-warning" data-bind="click: () => window.HeldItemBatch?.replaceAll()" title="统一替换为当前道具，旧道具自动退回背包">一键替换</button>
+                    <button type="button" class="btn btn-secondary" data-bind="click: () => window.HeldItemBatch?.unequipAll()" title="卸下当前筛选列表的全部道具并退回背包">一键卸下</button>
+                  </div>
+                  <div class="d-flex align-items-center justify-content-between px-2 py-1 small">
+                    <label class="m-0 clickable" style="user-select:none;">
+                      <input type="checkbox" class="mr-1" data-bind="checked: window.HeldItemBatch.autoEquipExpChest" />新宠/孵化自动挂经验箱（优先奇迹箱子）
+                    </label>
+                    <span class="text-muted">摘下退回背包</span>
+                  </div>
                   <!-- Sort field -->
                   <div class="input-group px-1 mt-1">
                       <!-- ko let: { heldItemSort: Settings.getSetting('heldItemSort') } -->
@@ -56586,7 +56597,7 @@ if (self !== top) {
 </script>
 <script src="translations/dict-bundle.js?v=0.10.26-zh53"></script>
 <script src="translations/popup-zh.js?v=0.10.26-zh52"></script>
-<script src="translations/systems-zh.js?v=0.10.26-zh54"></script>
+<script src="translations/systems-zh.js?v=0.10.26-zh60"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh36"></script>
 <script src="translations/cloud-save.js?v=0.10.26-zh40"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh27"></script>

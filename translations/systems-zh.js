@@ -890,6 +890,113 @@
     }
 
     window.UndergroundBulkSell = UndergroundBulkSell;
+
+    // 携带道具批量管理与自动挂载经验箱（新宠/孵化）
+    const AUTO_EXP_CHEST_KEY = 'pch_auto_equip_exp_chest';
+    const loadAutoExpChest = () => {
+        try {
+            const raw = localStorage.getItem(AUTO_EXP_CHEST_KEY);
+            return raw === null ? true : raw === '1';
+        } catch (_) {
+            return true;
+        }
+    };
+    const HeldItemBatch = {
+        autoEquipExpChest: ko.observable(loadAutoExpChest()),
+        tryAutoEquipExpChest(partyPokemon) {
+            try {
+                if (!this.autoEquipExpChest() || !partyPokemon || partyPokemon.heldItem() || partyPokemon.level >= 100) {
+                    return false;
+                }
+                const candidates = [ItemList.Miracle_Chest, ItemList.Wonder_Chest];
+                for (const chest of candidates) {
+                    if (chest && player.amountOfItem(chest.name) > 0 && chest.canUse(partyPokemon)) {
+                        partyPokemon.addOrRemoveHeldItem(chest);
+                        return true;
+                    }
+                }
+            } catch (e) {
+                console.warn('[PCH HeldItemBatch] 自动挂载经验箱失败:', e);
+            }
+            return false;
+        },
+        getCurrentList() {
+            const list = PartyController.getHeldItemFilteredList();
+            if (typeof PartyController.compareBy === 'function') {
+                const sort = Settings.getSetting('heldItemSort').observableValue();
+                const dir = Settings.getSetting('heldItemSortDirection').observableValue();
+                return [...list].sort(PartyController.compareBy(sort, dir));
+            }
+            return list;
+        },
+        equipEmpty() {
+            const item = HeldItem.heldItemSelected();
+            if (!item) return 0;
+            const list = this.getCurrentList();
+            let count = 0;
+            for (const p of list) {
+                if (player.amountOfItem(item.name) < 1) break;
+                if (!p.heldItem() && item.canUse(p)) {
+                    p.addOrRemoveHeldItem(item);
+                    count++;
+                }
+            }
+            Notifier.notify({
+                title: '携带道具',
+                message: count > 0
+                    ? `已为空槽宝可梦批量装备 ${count} 个「${item.displayName}」。`
+                    : (player.amountOfItem(item.name) < 1 ? `「${item.displayName}」库存不足。` : '当前筛选列表没有符合条件的空槽宝可梦。'),
+                type: count > 0 ? NotificationConstants.NotificationOption.success : NotificationConstants.NotificationOption.warning,
+            });
+            return count;
+        },
+        replaceAll() {
+            const item = HeldItem.heldItemSelected();
+            if (!item) return 0;
+            const list = this.getCurrentList();
+            let count = 0;
+            for (const p of list) {
+                if (player.amountOfItem(item.name) < 1) break;
+                if (p.heldItem()?.name !== item.name && item.canUse(p)) {
+                    p.addOrRemoveHeldItem(item);
+                    count++;
+                }
+            }
+            Notifier.notify({
+                title: '携带道具',
+                message: count > 0
+                    ? `已批量替换为 ${count} 个「${item.displayName}」（原携带道具已退回背包）。`
+                    : (player.amountOfItem(item.name) < 1 ? `「${item.displayName}」库存不足。` : '当前筛选列表已全部携带该道具或无可用目标。'),
+                type: count > 0 ? NotificationConstants.NotificationOption.success : NotificationConstants.NotificationOption.warning,
+            });
+            return count;
+        },
+        unequipAll() {
+            const list = this.getCurrentList();
+            let count = 0;
+            for (const p of list) {
+                const cur = p.heldItem();
+                if (cur) {
+                    p.addOrRemoveHeldItem(cur);
+                    count++;
+                }
+            }
+            Notifier.notify({
+                title: '携带道具',
+                message: count > 0
+                    ? `已批量卸下 ${count} 只宝可梦的携带道具（已全部退回背包）。`
+                    : '当前筛选列表没有携带道具的宝可梦。',
+                type: count > 0 ? NotificationConstants.NotificationOption.info : NotificationConstants.NotificationOption.warning,
+            });
+            return count;
+        },
+    };
+    if (typeof HeldItemBatch.autoEquipExpChest.subscribe === 'function') {
+        HeldItemBatch.autoEquipExpChest.subscribe((v) => {
+            try { localStorage.setItem(AUTO_EXP_CHEST_KEY, v ? '1' : '0'); } catch (_) {}
+        });
+    }
+    window.HeldItemBatch = HeldItemBatch;
     window.PCH_WEATHER_NAME_ZH = WEATHER_NAME_ZH;
     window.PCH_systemsApplyAll = applyAll;
     window.PCH_trItemName = trItemName;
