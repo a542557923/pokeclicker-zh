@@ -595,8 +595,8 @@
             .replace(/Collect all buried treasure ([\d,]+) times? in the Underground mines\.?/gi, '在地下矿场挖出全部宝藏 $1 次。')
             .replace(/Be in-game for a total of ([\d,]+) seconds\.?/gi, '累计游玩时长达到 $1 秒。')
             .replace(/(\d+)\s*\/\s*(\d+) defeated on (Route \d+|[A-Za-z0-9' ]+)\.?/gi, (_, a, b, r) => `在 ${trEntity(r)} 击败 ${a}/${b}`)
-            .replace(/The weather needs to be ([^.]+)\./gi, (_, w) => `需要特定天气：${w.split(/ or /i).map(x => window.PCH_WEATHER_NAME_ZH?.[x.trim().replace(/\s+/g, '_')] || x.trim()).join('或')}。`)
-            .replace(/The moon phase must be ([^.]+)\./gi, '需要特定月相：$1。')
+            .replace(/The weather needs to be ([^.]+)\.?/gi, (_, w) => `需要特定天气：${w.split(/ or /i).map(x => window.PCH_WEATHER_NAME_ZH?.[x.trim().replace(/\s+/g, '_')] || x.trim()).join('或')}。`)
+            .replace(/The moon phase must be ([^.]+)\.?/gi, '需要特定月相：$1。')
             .replace(/The ([A-Za-z]+) Berry must be ([^.]+)\./gi, (_, b, st) => `需要树果 ${trBerry(b)}（${st}）。`)
             .replace(/Obtain and redeem a code from the Pok[eé]Clicker Discord server\.?/gi, '获取并兑换来自 PokéClicker Discord 服务器的兑换码。')
             .replace(/Purchased in the (Kanto|Johto|Hoenn|Sinnoh|Unova|Kalos|Alola|Galar|Hisui|Paldea) region\.?/gi, (_, r) => {

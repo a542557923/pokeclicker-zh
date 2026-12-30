@@ -997,6 +997,71 @@
         });
     }
     window.HeldItemBatch = HeldItemBatch;
+
+    // 统计与加成倍率标签汉化表
+    const STAT_LABEL_ZH = {
+        secondsPlayed: '游玩时长',
+        clickAttacks: '点击攻击次数',
+        questsCompleted: '完成任务数',
+        totalGemsGained: '累计获得宝石',
+        totalVitaminsPurchased: '累计购买增强剂',
+        totalVitaminsObtained: '累计获得增强剂',
+        totalMoney: '累计获得宝可币',
+        totalDungeonTokens: '累计获得地牢代币',
+        totalQuestPoints: '累计获得任务点数',
+        totalDiamonds: '累计获得钻石',
+        totalFarmPoints: '累计获得农场点数',
+        totalBattlePoints: '累计获得对战点数',
+        totalContestTokens: '累计获得华丽大赛代币',
+        undergroundItemsFound: '矿场挖出宝藏数',
+        undergroundLayersMined: '矿场挖掘层数',
+        undergroundTrades: '矿场宝藏交易次数',
+        totalManualHarvests: '手动收获树果次数',
+        totalBerriesHarvested: '累计收获树果',
+        totalBerriesObtained: '累计获得树果',
+        totalBerriesReplanted: '累计自动补种树果',
+        totalBerriesMutated: '累计变异树果',
+        totalMulchesUsed: '累计使用肥料',
+        totalShovelsUsed: '累计使用树果铲',
+        berryDailyDealTrades: '每日树果兑换次数',
+        farmWandererFarmPointsObtained: '游荡宝可梦获得农场点',
+        farmWandererDungeonTokensObtained: '游荡宝可梦获得地牢币',
+        battleFrontierTotalStagesCompleted: '对战开拓区累计通关层数',
+        battleFrontierHighestStageCompleted: '对战开拓区最高层数',
+        safariTimesEntered: '进入狩猎地带次数',
+        safariRocksThrown: '狩猎地带投掷石头',
+        safariBaitThrown: '狩猎地带投喂诱饵',
+        safariBallsThrown: '狩猎地带投掷狩猎球',
+        safariPokemonCaptured: '狩猎地带捕捉宝可梦',
+        safariShinyPokemonCaptured: '狩猎地带捕捉闪光',
+        safariStepsTaken: '狩猎地带行走步数',
+        safariItemsObtained: '狩猎地带拾取道具',
+        totalPokemonCaptured: '累计捕捉宝可梦',
+        totalPokemonDefeated: '累计击败宝可梦',
+        totalPokemonEncountered: '累计遭遇宝可梦',
+        totalPokemonHatched: '累计孵化宝可梦',
+        totalShinyPokemonCaptured: '累计捕捉闪光宝可梦',
+        totalShinyPokemonDefeated: '累计击败闪光宝可梦',
+        totalShinyPokemonEncountered: '累计遭遇闪光宝可梦',
+        totalShinyPokemonHatched: '累计孵化闪光宝可梦',
+        totalShadowPokemonCaptured: '累计捕捉暗影宝可梦',
+        totalShadowPokemonDefeated: '累计击败暗影宝可梦',
+    };
+    const MULT_LABEL_ZH = {
+        pokemonAttack: '宝可梦攻击力',
+        clickAttack: '点击攻击力',
+        exp: '经验值',
+        money: '宝可币',
+        dungeonToken: '地牢代币',
+        rareItemDropRate: '稀有道具掉落率',
+        shiny: '闪光几率',
+        eggStep: '孵化步数',
+        roaming: '漫游遭遇率',
+        ev: '努力值',
+        undergroundCharge: '蓄电池充能',
+    };
+    window.PCH_trStatLabel = (key) => STAT_LABEL_ZH[key] || (typeof GameConstants !== 'undefined' ? GameConstants.camelCaseToString(key) : key);
+    window.PCH_trMultLabel = (key) => MULT_LABEL_ZH[key] || (typeof GameConstants !== 'undefined' ? GameConstants.camelCaseToString(key) : key);
     window.PCH_WEATHER_NAME_ZH = WEATHER_NAME_ZH;
     window.PCH_systemsApplyAll = applyAll;
     window.PCH_trItemName = trItemName;

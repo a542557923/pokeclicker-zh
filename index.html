@@ -20,7 +20,7 @@
     <script src="scripts/modules.min.js?v=0.10.26-zh59"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh59"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh61"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -1538,7 +1538,7 @@
 <script type="text/html" id="currencyTemplate">
     <span style="display: inline;">
         <!-- ko if: $data.currency == GameConstants.Currency.money -->
-        <img alt="Money" src="assets/images/currency/money.svg" data-bind="style: {height: $data.height || '24px', width: $data.width || $data.height || '24px'}"/>
+        <img alt="宝可币" src="assets/images/currency/money.svg" data-bind="style: {height: $data.height || '24px', width: $data.width || $data.height || '24px'}"/>
         <!-- /ko -->
         <!-- ko if: $data.currency == GameConstants.Currency.dungeonToken -->
         <img alt="地牢代币" src="assets/images/currency/dungeonToken.svg" data-bind="style: {height: $data.height || '24px', width: $data.width || $data.height || '24px'}"/>
@@ -1547,7 +1547,7 @@
         <img alt="任务点数" src="assets/images/currency/questPoint.svg" data-bind="style: {height: $data.height || '24px', width: $data.width || $data.height || '24px'}"/>
         <!-- /ko -->
         <!-- ko if: $data.currency == GameConstants.Currency.diamond -->
-        <img alt="Diamonds" src="assets/images/underground/diamond.svg" data-bind="style: {height: $data.height || '24px', width: $data.width || $data.height || '24px'}"/>
+        <img alt="钻石" src="assets/images/underground/diamond.svg" data-bind="style: {height: $data.height || '24px', width: $data.width || $data.height || '24px'}"/>
         <!-- /ko -->
         <!-- ko if: $data.currency == GameConstants.Currency.farmPoint -->
         <img alt="农场点数" src="assets/images/currency/farmPoint.svg" data-bind="style: {height: $data.height || '24px', width: $data.width || $data.height || '24px'}"/>
@@ -46929,9 +46929,8 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
       <table class="table table-bordered table-striped m-0">
         <tr data-bind="foreach: App.game.oakItemLoadouts.loadouts">
           <td class="p-1 tight">
-            <button class='btn btn-block btn-primary' style="height: 100%;"
-              data-bind='click: function(){ App.game.oakItemLoadouts.activateLoadout($index()) }, text: $index() + 1, tooltip: { title: $data.name(), trigger: "hover", placement: "bottom" }'>
-              1
+            <button class='btn btn-block btn-primary text-truncate px-1' style="height: 100%; font-size: 0.85rem;"
+              data-bind='click: function(){ App.game.oakItemLoadouts.activateLoadout($index()) }, text: $data.name()'>
             </button>
           </td>
         </tr>
@@ -47683,7 +47682,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                <img src="" height="36px" data-bind="attr:{ src: $data.image }">
                <p data-bind="text: $data.displayName">商品名称</p>
                <div data-bind="if: $data.isAvailable() && !$data.isSoldOut()">
-                    <span data-bind="template: { name: 'currencyTemplate', data: {'amount': totalPrice(ShopHandler.amount()), 'currency': currency, 'reducedThreshold': 1e10}}"></span>
+                    <span data-bind="template: { name: 'currencyTemplate', data: {'amount': totalPrice(ShopHandler.amount()), 'currency': currency, 'reduced': true}}"></span>
                 </div>
                 <div data-bind="if: !$data.isAvailable() || $data.isSoldOut()">
                     <span>已售罄</span>
@@ -48110,7 +48109,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                             <tbody>
                             <tr>
                                 <td class="text-left">开始时间</td>
-                                <td class="text-left tight text-muted" data-bind="text: player.createdTime ? new Date(player.createdTime).toLocaleString() : 'N/A'"></td>
+                                <td class="text-left tight text-muted" data-bind="text: player.createdTime ? new Date(player.createdTime).toLocaleString() : '无'"></td>
                             </tr>
                             <tr>
                                 <td class="text-left">游玩时长</td>
@@ -48118,13 +48117,13 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                             </tr>
                             <!-- ko foreach: App.game.statistics.observables -->
                             <tr>
-                                <td class="text-left" data-bind="text: GameConstants.camelCaseToString($data)">-</td>
+                                <td class="text-left" data-bind="text: window.PCH_trStatLabel ? window.PCH_trStatLabel($data) : GameConstants.camelCaseToString($data)">-</td>
                                 <td class="text-left tight text-muted" data-bind="text: App.game.statistics[$data]().toLocaleString('en-US')">-</td>
                             </tr>
                             <!-- /ko -->
                             <!-- ko foreach: App.game.statistics.genderStatisticGroups -->
                             <tr>
-                                <td class="text-left" data-bind="text: GameConstants.camelCaseToString($data[0])">-</td>
+                                <td class="text-left" data-bind="text: window.PCH_trStatLabel ? window.PCH_trStatLabel($data[0]) : GameConstants.camelCaseToString($data[0])">-</td>
                                 <td class="text-left tight text-muted"
                                     data-bind="tooltip: {
                                         title: `雄性：${App.game.statistics[$data[1]]().toLocaleString('en-US')}
@@ -48154,7 +48153,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                                         <td colspan="2" class="clickable text-left h5"
                                             data-toggle="collapse" data-bind="attr: { 'href': '#collapse-multiplier-' + $index() }">
                                             <div class="d-flex align-items-center">
-                                                <div class="flex-grow-1" data-bind="text: GameConstants.camelCaseToString($data[0])"></div>
+                                                <div class="flex-grow-1" data-bind="text: window.PCH_trMultLabel ? window.PCH_trMultLabel($data[0]) : GameConstants.camelCaseToString($data[0])"></div>
                                                 <knockout data-bind="text: `${App.game.multiplier.getBonus($data[0]).toFixed(2)}x`"></knockout>
                                             </div>
                                         </td>
@@ -52681,7 +52680,7 @@ aria-labelledby="pokedexModalLabel">
                 <tr>
                   <td class="text-left">孵化步数</td>
                   <td class="text-left tight"><code
-                      data-bind="text: App.game.party.getPokemon($data)?.getEggSteps().toLocaleString('en-US') || 'Unknown'">-</code>
+                      data-bind="text: App.game.party.getPokemon($data)?.getEggSteps().toLocaleString('en-US') || '未知'">-</code>
                   </td>
                 </tr>
                 <!-- ko if: App.game.party.alreadyCaughtPokemon($data) -->
@@ -52736,7 +52735,7 @@ aria-labelledby="pokedexModalLabel">
                 <tr data-bind="tooltip: {
                     html: true,
                     title: Object.entries(App.game.party.getPokemon($data).vitaminsUsed)
-                        .map(([v, amt]) => `<u>${GameConstants.VitaminType[v]}</u>: ${amt()}`).join('<br/>'),
+                        .map(([v, amt]) => `<u>${['攻击增强剂', '特攻增强剂', '速度增强剂'][v] || GameConstants.VitaminType[v]}</u>：${amt()}`).join('<br/>'),
                     placement: 'top',
                     trigger: 'hover',
                 }">
@@ -56596,8 +56595,8 @@ if (self !== top) {
 }
 </script>
 <script src="translations/dict-bundle.js?v=0.10.26-zh53"></script>
-<script src="translations/popup-zh.js?v=0.10.26-zh52"></script>
-<script src="translations/systems-zh.js?v=0.10.26-zh60"></script>
+<script src="translations/popup-zh.js?v=0.10.26-zh61"></script>
+<script src="translations/systems-zh.js?v=0.10.26-zh61"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh36"></script>
 <script src="translations/cloud-save.js?v=0.10.26-zh40"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh27"></script>
