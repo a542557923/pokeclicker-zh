@@ -46926,9 +46926,6 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
     </div>
     <!-- ko if: !App.game.challenges.list.disableOakItems.active() -->
     <div id="oakItemLoadout">
-      <div class="small text-center py-1 px-2 border-top border-secondary" style="line-height: 1.2;">
-        <span class="text-muted">当前预设：</span><strong class="text-warning" data-bind="text: App.game.oakItemLoadouts.getActiveLoadoutName()"></strong>
-      </div>
       <table class="table table-bordered table-striped m-0">
         <tr data-bind="foreach: App.game.oakItemLoadouts.loadouts">
           <td class="p-1 tight">
@@ -47476,17 +47473,17 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
     </div>
 
     <div class="card-header position-relative p-0" data-toggle="collapse" href="#undergroundDisplayBattery">
-        <span>加速药水</span>
+        <span data-bind="text: App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining > 0 ? `加速药水 · ${App.game.underground.helpers.hired()[0].activeEnergyRestoreLabel}` : '加速药水'">加速药水</span>
     </div>
 
     <div id="undergroundDisplayBattery" class="table-responsive p-1 show">
-        <div class="d-flex justify-content-between align-items-stretch" style="gap: 4px;" data-bind="foreach: [
+        <div class="d-flex justify-content-between align-items-center" style="gap: 3px;" data-bind="foreach: [
             { id: 0, key: 'SmallRestore', label: '80%', tip: '小型回复：60 秒内专家行动间隔缩至 80%' },
             { id: 1, key: 'MediumRestore', label: '60%', tip: '中型回复：60 秒内专家行动间隔缩至 60%' },
             { id: 2, key: 'LargeRestore', label: '35%', tip: '大型回复：60 秒内专家行动间隔缩至 35%' }
         ]">
-            <button type="button" class="btn btn-sm flex-fill p-1 d-flex flex-column align-items-center justify-content-center"
-                style="min-width: 0; line-height: 1.1;"
+            <button type="button" class="btn btn-sm px-1 py-0 d-flex align-items-center justify-content-center"
+                style="flex: 1 1 0; min-width: 0; height: 28px; gap: 3px; line-height: 1;"
                 data-bind="
                     click: () => window.PCH_useUndergroundPotion && window.PCH_useUndergroundPotion($data.id),
                     css: {
@@ -47496,20 +47493,10 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                     },
                     tooltip: { title: $data.tip, trigger: 'hover', placement: 'top' }
                 ">
-                <img class="pixelated" data-bind="attr: { src: ItemList[$data.key].image }" style="width: 22px; height: 22px;" alt="">
-                <span class="small font-weight-bold" style="font-size: 0.72rem;" data-bind="text: $data.label"></span>
-                <span class="small" style="font-size: 0.7rem;" data-bind="text: `×${player.itemList[$data.key]().toLocaleString('en-US')}`"></span>
+                <img class="pixelated" data-bind="attr: { src: ItemList[$data.key].image }" style="width: 18px; height: 18px;" alt="">
+                <span class="small font-weight-bold text-nowrap" style="font-size: 0.78rem;" data-bind="text: player.itemList[$data.key]().toLocaleString('en-US')"></span>
             </button>
         </div>
-        <!-- ko if: App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining > 0 -->
-        <div class="small text-center text-warning font-weight-bold mt-1" style="line-height: 1.15;" data-bind="text: `⚡ ${App.game.underground.helpers.hired()[0].activeEnergyRestoreLabel}`"></div>
-        <!-- /ko -->
-        <!-- ko if: App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining <= 0 -->
-        <div class="small text-center text-muted mt-1" style="font-size: 0.72rem; line-height: 1.15;">点击手动加速 60s（不叠加）</div>
-        <!-- /ko -->
-        <!-- ko if: App.game.underground.helpers.hired().length === 0 -->
-        <div class="small text-center text-muted mt-1" style="font-size: 0.72rem; line-height: 1.15;">雇佣专家后可手动使用</div>
-        <!-- /ko -->
     </div>
 </div>
 
