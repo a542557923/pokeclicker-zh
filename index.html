@@ -454,6 +454,11 @@
             text-decoration: none;
         }
 
+        /* 防止任何 Bootstrap tooltip 遮挡鼠标指针造成移入/移出闪烁循环 */
+        .tooltip {
+            pointer-events: none !important;
+        }
+
         /* 5 列等高对齐：左右两列锁定到中间主区底部，超出内部滚动 */
         @media (min-width: 992px) {
             #game.pch-5col-aligned > .row {
@@ -2240,7 +2245,8 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                               title: '<strong>' + ItemList[$data].displayName + '</strong>' + '<br/>' + ItemList[$data].description,
                               trigger: 'hover',
                               animation: false,
-                              placement: $(window).innerWidth() < 768 ? 'bottom' : 'left',
+                              placement: 'top',
+                              boundary: 'viewport',
                               html: true
                             }">
                 <img src="" class="clickable" data-bind="attr: { src: ItemList[$data].image }" width="26px">
