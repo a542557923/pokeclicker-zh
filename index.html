@@ -312,8 +312,8 @@
             padding: 2px !important;
         }
         #undergroundDisplay #undergroundDisplayBattery img {
-            width: 28px !important;
-            height: 28px !important;
+            width: 20px !important;
+            height: 20px !important;
         }
 
         /* 宝可梦列表与精灵球稍微收紧（不干扰拖拽缩放手柄） */
@@ -403,6 +403,140 @@
             padding: 0 7px !important;
             font-size: 0.82rem !important;
             top: 0 !important;
+        }
+
+        /* 农场标题栏左上角雇佣图标 + 信息按钮 */
+        #farmDisplay > .pch-farm-header-left {
+            position: absolute;
+            left: 4px;
+            top: 0;
+            height: 27px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            z-index: 2;
+        }
+        #farmDisplay > .pch-farm-header-left img {
+            height: 22px;
+            width: auto;
+        }
+        #farmDisplay > .pch-farm-header-left .btn-link {
+            padding: 0 3px;
+            line-height: 1;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        /* 5 列等高对齐：左右两列锁定到中间主区底部，超出内部滚动 */
+        @media (min-width: 992px) {
+            #game.pch-5col-aligned > .row {
+                align-items: flex-start;
+            }
+            #game.pch-5col-aligned #middle-column,
+            #game.pch-5col-aligned #right-column,
+            #game.pch-5col-aligned #right-column-2 {
+                align-self: flex-start;
+            }
+            #game.pch-5col-aligned #left-column-2,
+            #game.pch-5col-aligned #left-column {
+                height: var(--pch-col-h, auto);
+                display: flex;
+                flex-direction: column;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            #game.pch-5col-aligned #left-column-2 > .card,
+            #game.pch-5col-aligned #left-column > .card {
+                flex: 0 0 auto;
+                min-height: 0;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokeballSelector {
+                flex: 0 1 auto;
+                max-height: 45%;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokeballSelector > #pokeballSelectorBody {
+                display: flex;
+                flex-direction: column;
+                flex: 0 1 auto;
+                min-height: 0;
+                overflow: hidden;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokeballSelector > #pokeballSelectorBody.collapse:not(.show) {
+                display: none !important;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokeballSelector .table-responsive {
+                height: auto !important;
+                max-height: 100% !important;
+                min-height: 0 !important;
+                flex: 0 1 auto;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokeballSelector .card-footer {
+                display: none;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokemonListContainer {
+                flex: 1 1 0;
+                min-height: 160px;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokemonListContainer > #pokemonListBody {
+                flex: 1 1 0;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokemonListContainer > #pokemonListBody.collapse:not(.show) {
+                display: none !important;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokemonListContainer .table-responsive {
+                flex: 1 1 0;
+                min-height: 0;
+                height: auto !important;
+                max-height: none !important;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokemonListContainer .card-footer {
+                display: none;
+            }
+            #game.pch-5col-aligned #left-column > #questDisplayContainer {
+                flex: 1 1 0;
+                min-height: 140px;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            #game.pch-5col-aligned #left-column > #questDisplayContainer > #pchQuestScrollArea {
+                flex: 1 1 0;
+                min-height: 0;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokemonListContainer .flex-grow-1.flex-shrink-1,
+            #game.pch-5col-aligned #left-column-2 > #pokeballSelector .flex-grow-1.flex-shrink-1,
+            #game.pch-5col-aligned #left-column > #questDisplayContainer > #pchQuestScrollArea,
+            #game.pch-5col-aligned #left-column,
+            #game.pch-5col-aligned #left-column-2 {
+                scrollbar-width: thin;
+                scrollbar-color: rgba(180, 205, 215, 0.35) transparent;
+            }
+            #game.pch-5col-aligned #left-column-2 ::-webkit-scrollbar,
+            #game.pch-5col-aligned #left-column ::-webkit-scrollbar {
+                width: 5px;
+                height: 5px;
+            }
+            #game.pch-5col-aligned #left-column-2 ::-webkit-scrollbar-thumb,
+            #game.pch-5col-aligned #left-column ::-webkit-scrollbar-thumb {
+                background: rgba(180, 205, 215, 0.35);
+                border-radius: 3px;
+            }
+            #game.pch-5col-aligned #left-column-2 ::-webkit-scrollbar-track,
+            #game.pch-5col-aligned #left-column ::-webkit-scrollbar-track {
+                background: transparent;
+            }
         }
     </style>
 </head>
@@ -46955,6 +47089,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
         </button>
     <!-- /ko -->
 
+    <div id="pchQuestScrollArea">
     <div id="dailyQuestDisplayBody" class="card-body text-left p-0 show questDisplayBlock">
         <div class="mx-2 my-1" style="font-size: .825rem;">
             <!-- ko if: App.game.quests.currentQuests().length == 0 && App.game.quests.isDailyQuestsUnlocked() -->
@@ -47037,6 +47172,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
     		</div>
         </div>
 	<!-- /ko -->
+    </div>
 </div>
 
 
@@ -47144,7 +47280,26 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                     <!-- imported from src\components\farmDisplay.html -->
 <div id="farmDisplay" class="card sortable border-secondary mb-3 pokeclicker-optional-module" data-bind="visible: App.game.farming.canAccess() && Settings.getSetting('showFarmModule').observableValue() !== 'never', if: Settings.getSetting('showFarmModule').observableValue() !== 'never'">
     <div class="card-header p-0" data-toggle="collapse" href="#plotListCard">
-        <span>Farm</span>
+        <span>农场</span>
+    </div>
+    <div class="pch-farm-header-left">
+        <!-- ko foreach: App.game.farming.farmHands.hired() -->
+        <img class="pixelated" src="" height="22px" data-bind="attr:{ src: `assets/images/profile/trainer-${$data.trainerSprite}.png` },
+        tooltip: {
+            title: $data.tooltip(),
+            trigger: 'hover',
+            placement:'bottom',
+            html: true,
+        }">
+        <!-- /ko -->
+        <button type="button" class="btn btn-link text-info"
+        data-bind="visible: FarmController.additionalInfoTooltip().length !== 0,
+        tooltip: {
+            title: FarmController.additionalInfoTooltip(),
+            trigger: 'hover',
+            placement:'bottom',
+            html: true,
+        }">ⓘ</button>
     </div>
     <button class='btn btn-sm btn-primary' style="position: absolute; right: 0px; top: 0px; width: auto; height: 41px;" onclick="FarmController.openFarmModal()">
         进入
@@ -47326,24 +47481,6 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
         </div>
     </div>
 
-    </div>
-    <div class="card-footer p-0">
-      <button type="button" class="btn float-left"
-      data-bind="visible: FarmController.additionalInfoTooltip().length !== 0,
-      tooltip: {
-          title: FarmController.additionalInfoTooltip(),
-          trigger: 'hover',
-          placement:'top',
-          html: true,
-      }">ⓘ</button>
-    <knockout class="float-right pr-2 pt-1" data-bind="foreach: App.game.farming.farmHands.hired()">
-      <img class="pixelated mx-1" src="" height="24px" data-bind="attr:{ src: `assets/images/profile/trainer-${$data.trainerSprite}.png` },
-      tooltip: {
-          title: $data.tooltip(),
-          trigger: 'hover',
-          placement:'top',
-          html: true,
-      }">
     </div>
 </div>
 
@@ -56602,5 +56739,65 @@ if (self !== top) {
 <script src="translations/pokedex-locations.js?v=0.10.26-zh27"></script>
 <script src="translations/berry-dex-mutations.js?v=0.10.26-zh45"></script>
 <script src="translations/pch-translation.js?v=0.10.26-zh62"></script>
+<script>
+(() => {
+    let rafId = 0;
+    let ro = null;
+    function getContentHeight(el) {
+        if (!el || el.offsetParent === null) return 0;
+        const baseTop = el.getBoundingClientRect().top;
+        let maxBottom = baseTop;
+        for (const child of el.children) {
+            if (!child.offsetHeight) continue;
+            const r = child.getBoundingClientRect();
+            const mb = parseFloat(getComputedStyle(child).marginBottom) || 0;
+            if (r.bottom + mb > maxBottom) maxBottom = r.bottom + mb;
+        }
+        return Math.max(0, Math.round(maxBottom - baseTop));
+    }
+    function sync() {
+        rafId = 0;
+        const game = document.getElementById('game');
+        if (!game) return;
+        const is5Col = window.innerWidth >= 992 &&
+            typeof Settings !== 'undefined' &&
+            Settings.getSetting?.('gameDisplayStyle')?.observableValue?.() === 'fullWidth5';
+        if (!is5Col) {
+            game.classList.remove('pch-5col-aligned');
+            game.style.removeProperty('--pch-col-h');
+            return;
+        }
+        game.classList.add('pch-5col-aligned');
+        const mid = document.getElementById('middle-column');
+        const r4 = document.getElementById('right-column');
+        const r5 = document.getElementById('right-column-2');
+        const target = Math.max(getContentHeight(mid), getContentHeight(r4), getContentHeight(r5));
+        if (target >= 300) {
+            game.style.setProperty('--pch-col-h', target + 'px');
+        }
+    }
+    function schedule() {
+        if (!rafId) rafId = requestAnimationFrame(sync);
+    }
+    function init() {
+        schedule();
+        if (typeof ResizeObserver !== 'undefined' && !ro) {
+            ro = new ResizeObserver(schedule);
+            ['middle-column', 'right-column', 'right-column-2', 'game'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) ro.observe(el);
+            });
+        }
+        window.addEventListener('resize', schedule);
+        setInterval(schedule, 1500);
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+        init();
+    }
+    window.PCH_sync5ColHeight = sync;
+})();
+</script>
 </body>
 </html>
