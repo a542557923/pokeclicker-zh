@@ -1124,6 +1124,43 @@
         ev: '努力值',
         undergroundCharge: '蓄电池充能',
     };
+    const BERRY_COLOR_ZH = {
+        Red: '红色',
+        Purple: '紫色',
+        Pink: '粉色',
+        Green: '绿色',
+        Yellow: '黄色',
+        Blue: '蓝色',
+        Silver: '银色',
+        Gold: '金色',
+        White: '白色',
+    };
+    const BERRY_FIRMNESS_ZH = {
+        Very_Soft: '很软',
+        Soft: '软',
+        Hard: '硬',
+        Very_Hard: '很硬',
+        Super_Hard: '非常硬',
+    };
+    const AURA_TYPE_ZH = {
+        Growth: '生长',
+        Replant: '重种',
+        Mutation: '变异',
+        Harvest: '收获',
+        Egg: '孵化',
+        Attract: '吸引',
+        Shiny: '闪光',
+        Death: '凋零',
+        Boost: '强化',
+        Roaming: '漫游',
+        Ev: '努力值',
+        Decay: '衰减',
+        Xp: '经验',
+        Pickup: '拾取',
+    };
+    window.PCH_trBerryColor = (c) => BERRY_COLOR_ZH[c] || c;
+    window.PCH_trBerryFirmness = (f) => BERRY_FIRMNESS_ZH[f] || (typeof GameConstants !== 'undefined' ? GameConstants.humanifyString(f) : f);
+    window.PCH_trAuraType = (a) => AURA_TYPE_ZH[a] || a;
     window.PCH_trStatLabel = (key) => STAT_LABEL_ZH[key] || (typeof GameConstants !== 'undefined' ? GameConstants.camelCaseToString(key) : key);
     window.PCH_trMultLabel = (key) => MULT_LABEL_ZH[key] || (typeof GameConstants !== 'undefined' ? GameConstants.camelCaseToString(key) : key);
     window.PCH_trShopName = (name) => SHOP_BTN_ZH[name] || name;

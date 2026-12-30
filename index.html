@@ -54051,7 +54051,7 @@ aria-labelledby="badgeCaseModalLabel">
                                             <tr>
                                                 <td class="text-left">树果颜色</td>
                                                 <td class="text-left tight">
-                                                    <code data-bind="text: BerryColor[BerryList[$data].color]">-</code>
+                                                    <code data-bind="text: window.PCH_trBerryColor ? window.PCH_trBerryColor(BerryColor[BerryList[$data].color]) : BerryColor[BerryList[$data].color]">-</code>
                                                 </td>
                                             </tr>
                                             <tr>
@@ -54082,7 +54082,7 @@ aria-labelledby="badgeCaseModalLabel">
                                             <tr>
                                                 <td class="text-left">光环</td>
                                                 <td class="text-left tight">
-                                                    <code data-bind="text: `${AuraType[BerryList[$data].aura.auraType]}${BerryList[$data].aura.auraMultipliers[0] > 1 ? '+' : '-'}`"></code>
+                                                    <code data-bind="text: `${window.PCH_trAuraType ? window.PCH_trAuraType(AuraType[BerryList[$data].aura.auraType]) : AuraType[BerryList[$data].aura.auraType]}${BerryList[$data].aura.auraMultipliers[0] > 1 ? '+' : '-'}`"></code>
                                                 </td>
                                             </tr>
                                             <!-- /ko -->
@@ -54572,7 +54572,7 @@ aria-labelledby="badgeCaseModalLabel">
                     <tbody>
                     <tr>
                       <td class="text-left">树果颜色</td>
-                      <td class="text-left tight"><code data-bind="text: BerryColor[BerryList[$data].color]">-</code></td>
+                      <td class="text-left tight"><code data-bind="text: window.PCH_trBerryColor ? window.PCH_trBerryColor(BerryColor[BerryList[$data].color]) : BerryColor[BerryList[$data].color]">-</code></td>
                     </tr>
                     <tr>
                       <td class="text-left">尺寸</td>
@@ -54580,12 +54580,12 @@ aria-labelledby="badgeCaseModalLabel">
                     </tr>
                     <tr>
                       <td class="text-left">硬度</td>
-                      <td class="text-left tight"><code data-bind="html: GameConstants.humanifyString(BerryFirmness[BerryList[$data].firmness])">-</code></td>
+                      <td class="text-left tight"><code data-bind="html: window.PCH_trBerryFirmness ? window.PCH_trBerryFirmness(BerryFirmness[BerryList[$data].firmness]) : GameConstants.humanifyString(BerryFirmness[BerryList[$data].firmness])">-</code></td>
                     </tr>
                     <!-- ko if: BerryList[$data].aura -->
                     <tr>
                       <td class="text-left">光环效果</td>
-                      <td class="text-left tight"><code data-bind="text: `${AuraType[BerryList[$data].aura.auraType]}${BerryList[$data].aura.auraMultipliers[0] > 1 ? '+' : '-'}`"></code></td>
+                      <td class="text-left tight"><code data-bind="text: `${window.PCH_trAuraType ? window.PCH_trAuraType(AuraType[BerryList[$data].aura.auraType]) : AuraType[BerryList[$data].aura.auraType]}${BerryList[$data].aura.auraMultipliers[0] > 1 ? '+' : '-'}`"></code></td>
                     </tr>
                     <!-- /ko -->
                     </tbody>
@@ -54734,7 +54734,7 @@ aria-labelledby="badgeCaseModalLabel">
                               </td>
                             </tr>
                             <tr>
-                              <th colspan="2" data-bind="text: `会被${({Red:'红色',Purple:'紫色',Pink:'粉色',Green:'绿色',Yellow:'黄色',Blue:'蓝色',White:'白色'}[BerryColor[BerryList[$data].color]] || BerryColor[BerryList[$data].color])}树果吸引`">同色树果游荡宝可梦</th>
+                              <th colspan="2" data-bind="text: `会被${window.PCH_trBerryColor ? window.PCH_trBerryColor(BerryColor[BerryList[$data].color]) : BerryColor[BerryList[$data].color]}树果吸引`">同色树果游荡宝可梦</th>
                             </tr>
                             <tr>
                               <td>
@@ -56939,7 +56939,7 @@ if (self !== top) {
 </script>
 <script src="translations/dict-bundle.js?v=0.10.26-zh53"></script>
 <script src="translations/popup-zh.js?v=0.10.26-zh61"></script>
-<script src="translations/systems-zh.js?v=0.10.26-zh62"></script>
+<script src="translations/systems-zh.js?v=0.10.26-zh67"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh36"></script>
 <script src="translations/cloud-save.js?v=0.10.26-zh40"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh27"></script>
