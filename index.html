@@ -522,24 +522,120 @@
             }
             #game.pch-5col-aligned #right-column-2 > #breedingDisplay {
                 flex: 1 1 0;
-                min-height: 0;
+                min-height: 210px;
                 display: flex;
                 flex-direction: column;
                 overflow: hidden;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay > .card-header,
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay > #hatcheryQueue {
+                flex: 0 0 auto;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay > #hatcheryQueue {
+                padding: 2px 4px !important;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay > #hatcheryQueue .queuePokemon {
+                width: 20%;
+                max-width: 42px;
             }
             #game.pch-5col-aligned #right-column-2 > #breedingDisplay > #eggList {
                 flex: 1 1 0;
                 min-height: 0;
                 display: flex;
                 flex-direction: column;
-                overflow-y: auto;
+                overflow: hidden;
             }
             #game.pch-5col-aligned #right-column-2 > #breedingDisplay > #eggList.collapse:not(.show) {
                 display: none !important;
             }
             #game.pch-5col-aligned #right-column-2 > #breedingDisplay > #eggList > .row {
                 flex: 1 1 0;
-                align-content: space-evenly;
+                min-height: 0;
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-rows: repeat(2, minmax(0, 1fr));
+                width: 100%;
+                height: 100%;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot {
+                position: relative;
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: none !important;
+                min-width: 0;
+                min-height: 0;
+                height: 100%;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot::before {
+                display: none !important;
+                content: none !important;
+                padding-top: 0 !important;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot .content {
+                position: relative;
+                width: 100%;
+                height: 100%;
+                padding: 4px 4px 24px 4px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot .content > .clickable {
+                margin-top: 0 !important;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 0;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot .content > .clickable > div[data-bind*="eggSVGTemplate"] {
+                flex: 1 1 0;
+                min-height: 0;
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 2px 0;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot svg.egg {
+                height: 100%;
+                width: auto;
+                max-width: 82%;
+                max-height: 100%;
+                display: block;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot .content .progress {
+                bottom: 5px !important;
+                height: 17px !important;
+                font-size: 0.78rem;
+                line-height: 17px;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot .content .progress span {
+                line-height: 17px;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot .content img.lockedSlotImage {
+                height: 82%;
+                width: auto;
+                max-width: 82%;
+                object-fit: contain;
+                margin-top: 0;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot .content img.hatcheryHelperImage {
+                max-height: 24px;
+                width: auto;
+                left: 3px;
+                top: 3px;
+                z-index: 2;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot .content > div[data-bind*="eggSlots"] p {
+                margin-bottom: 4px;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay .eggSlot .content > div[data-bind*="eggSlots"] br {
+                display: none;
             }
             #game.pch-5col-aligned #right-column-2 > #farmDisplay {
                 margin-bottom: 0 !important;
