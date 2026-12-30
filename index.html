@@ -17,10 +17,10 @@
     <script src="libs/Sortable.min.js"></script>
 
     <!-- New module-based code from './modules' -->
-    <script src="scripts/modules.min.js?v=0.10.26-zh54"></script>
+    <script src="scripts/modules.min.js?v=0.10.26-zh56"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh55"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh56"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -565,7 +565,7 @@
             <a class="dropdown-item" href="#badgeCaseModal" data-toggle="modal">徽章盒</a>
         </li>
         <li>
-            <a class="dropdown-item" href="#saveModal" data-toggle="modal">存档 / 兑换码</a>
+            <a class="dropdown-item" href="#saveModal" data-toggle="modal">存档</a>
         </li>
         <li>
             <a class="dropdown-item" href="#cloudSaveModal" data-toggle="modal" onclick="if(window.CloudSave) CloudSave.open();">云存档</a>
@@ -48491,7 +48491,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('useWebWorkerForGameTicks')}"></tr>
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('disableOfflineProgress')}"></tr>
                                 <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('disableBlinking')}"></tr>
-                                <tr data-bind="template: { name: 'BooleanSettingTemplate', data: Settings.getSetting('autoRestartUndergroundMine')}"></tr>
+                                <!-- 自动重开已改为底层默认启用，不再显示开关 -->
                                 <tr data-bind="with: Settings.getSetting('disableAutoSave')">
                                     <td class="p-2">
                                         <label class="m-0" data-bind="attr: { for: 'checkbox-' + $data.name }, text: `${$data.displayName}:`"></label>
@@ -50811,21 +50811,6 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                         <div class="row p-2">
                             <div class="col-6 p-0 d-flex">
                                 <button class="btn btn-primary" data-bind="click: () => $('#findNewMineModal').modal('show');">搜索矿脉</button>
-
-                                <!-- ko let: { autoRestartUndergroundMine: Settings.getSetting('autoRestartUndergroundMine') } -->
-                                <button class="btn btn-danger p-2" style="min-width: 36px;" data-bind="
-                                    text: `↻ ${autoRestartUndergroundMine.observableValue() ? '开' : '关'}`,
-                                    css: {
-                                        'btn-danger': !autoRestartUndergroundMine.observableValue(),
-                                        'btn-success': autoRestartUndergroundMine.observableValue()
-                                    },
-                                    tooltip: {
-                                        title: `${autoRestartUndergroundMine.displayName}: ${autoRestartUndergroundMine.observableValue() ? '开' : '关'}`,
-                                        trigger: 'hover',
-                                        placement:'right'
-                                    },
-                                    click: () => autoRestartUndergroundMine.observableValue(!autoRestartUndergroundMine.observableValue())"></button>
-                                <!-- /ko -->
                             </div>
 
                             <div class="col-6 p-0" data-bind="tooltip: {
@@ -51229,20 +51214,6 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                         <td colspan="2" class="text-center small text-warning" data-bind="text: $data.specialtyDescription"></td>
                                     </tr>
                                     <tr>
-                                        <td class="text-left">擅长矿脉</td>
-                                        <td class="text-center tight" data-bind="text: UndergroundController.getMineConfig($data.favoriteMine).displayName"></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-left">发现概率</td>
-                                        <td class="text-center tight" data-bind="text: $data.favoriteMineChance.toLocaleString('en-US', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })"></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-left">优先擅长矿脉</td>
-                                        <td class="text-center tight align-middle">
-                                            <input class="clickable" type="checkbox" data-bind="checked: $data.shouldDiscoverFavorite"/>
-                                        </td>
-                                    </tr>
-                                    <tr>
                                         <td class="text-left">智能选工具</td>
                                         <td class="text-center tight" data-bind="text: $data.smartToolUsageChance.toLocaleString('en-US', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })"></td>
                                     </tr>
@@ -51333,13 +51304,9 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
 
                             <h4>搜索新矿脉</h4>
                             <p>
-                                可在「挖矿」页点击「搜索矿脉」手动开启新矿脉。<br/>
-                                以下情况会自动搜索新矿脉：
+                                可在「挖矿」页点击「搜索矿脉」切换目标矿脉类型。<br/>
+                                无论由<strong>玩家</strong>还是<strong>专家</strong>挖出最后一件宝藏，底层均默认<strong>自动按所选矿脉类型</strong>开启下一轮搜索（仅 <strong>Jones（神秘考古）</strong> 额外保留发现 <knockout data-bind="text: MineConfigs.find(MineType.Special).displayName"></knockout> 的几率）。
                             </p>
-                            <ul>
-                                <li><strong>玩家</strong>挖出最后一件宝藏：若已开启「自动重开所选矿脉」，将自动尝试搜索所选类型的新矿脉。</li>
-                                <li><strong>专家</strong>挖出最后一件宝藏：若专家开启了「优先擅长矿脉」，会尝试寻找对应矿脉；否则将寻找 <knockout data-bind="text: MineConfigs.find(MineType.Random).displayName"></knockout>.</li>
-                            </ul>
                             <p>
                                 <i>提示：此判定在计算搜索等待时间之前进行。</i>
                             </p>
@@ -51568,21 +51535,13 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
 
                             <h4>专家机制</h4>
                             <ul>
-                                <li><strong>擅长矿脉：</strong>每位专家都有一种更容易发现的擅长矿脉。
+                                <li><strong>五位专家专属流派（已移除擅长矿脉机制，挖空后统一按所选矿脉类型自动续搜）：</strong>
                                     <ul>
-                                        <li>初始有 <knockout data-bind="text: GameConstants.FAVORITE_MINE_CHANCE_BASE.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout> 概率找到擅长矿脉。</li>
-                                        <li>每级提高 <knockout data-bind="text: GameConstants.FAVORITE_MINE_CHANCE_INCREASE_PER_LEVEL.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>，最高可达 <knockout data-bind="text: GameConstants.FAVORITE_MINE_CHANCE_MAXIMUM.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout>.</li>
-                                        <li>若未找到擅长矿脉，则改为发现 <knockout data-bind="text: MineConfigs.find(MineType.Random).displayName"></knockout>.</li>
-                                        <li><i>仅 <strong>Jones（神秘考古）</strong> 可在挖掘中发现 <knockout data-bind="text: MineConfigs.find(MineType.Special).displayName"></knockout>（2% → 满级 6%）；其余专家不会发现神秘矿。</i></li>
-                                    </ul>
-                                </li>
-                                <li><strong>五位专家专属流派（已重做差异化）：</strong>
-                                    <ul>
-                                        <li><strong>Steve and Alex（爆破快手，钻石矿）：</strong>工作周期 50s → 3.5s；炸弹损毁率随等级由 87.5% 降至 50%。</li>
-                                        <li><strong>Gemma（精挖稳赚，宝石石板矿）：</strong>工作周期 60s → 6.0s；全程禁用炸弹（仅凿子/锤子，0% 损毁）。</li>
-                                        <li><strong>Sharlene（快速勘探，碎片矿）：</strong>工作周期 60s → 5.5s；挖空后新矿脉搜索等待时间减少 30% → 50%。</li>
-                                        <li><strong>Jones（神秘考古，化石矿）：</strong>工作周期 65s → 7.0s；唯一可发现神秘矿（超级石/特殊宝藏，2% → 6%）。</li>
-                                        <li><strong>Darwin（蓄能学者，进化道具矿）：</strong>工作周期 60s → 5.5s；每次行动额外为蓄电池充能 +1 / +2（Lv25）/ +3（Lv50），且共享给玩家的经验翻倍至 50%。</li>
+                                        <li><strong>Steve and Alex（爆破快手）：</strong>工作周期 50s → 3.5s；炸弹损毁率随等级由 87.5% 降至 50%。</li>
+                                        <li><strong>Gemma（精挖稳赚）：</strong>工作周期 60s → 6.0s；全程禁用炸弹（仅凿子/锤子，0% 损毁）。</li>
+                                        <li><strong>Sharlene（快速勘探）：</strong>工作周期 60s → 5.5s；挖空后新矿脉搜索等待时间减少 30% → 50%。</li>
+                                        <li><strong>Jones（神秘考古）：</strong>工作周期 65s → 7.0s；唯一可发现神秘矿（超级石/特殊宝藏，2% → 6%）。</li>
+                                        <li><strong>Darwin（蓄能学者）：</strong>工作周期 60s → 5.5s；每次行动额外为蓄电池充能 +1 / +2（Lv25）/ +3（Lv50），且共享给玩家的经验翻倍至 50%。</li>
                                     </ul>
                                 </li>
                                 <li><strong>智能选工具：</strong> 专家初始经验不足，仅在 <knockout data-bind="text: GameConstants.SMART_TOOL_CHANCE_BASE.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 2 })"></knockout> 的概率选择最优工具。
@@ -51763,19 +51722,6 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
 
                         <button class="btn btn-primary" data-bind="click: () => App.game.underground.generateMine(App.game.underground.autoSearchMineType);" data-dismiss="modal">开始搜索</button>
                     </div>
-                </div>
-
-                <div>
-                    <!-- ko let: { autoRestartUndergroundMine: Settings.getSetting('autoRestartUndergroundMine') } -->
-                    <label for="auto-restart-underground-mine" data-bind="text: autoRestartUndergroundMine.displayName"></label>
-                    <label class="form-check-label toggler-wrapper style-1 float-right">
-                        <input class="form-check-input" type="checkbox" id="auto-restart-underground-mine"
-                               data-bind="checked: autoRestartUndergroundMine.observableValue">
-                        <div class="toggler-slider">
-                            <div class="toggler-knob"></div>
-                        </div>
-                    </label>
-                    <!-- /ko -->
                 </div>
             </div>
 
@@ -53162,20 +53108,6 @@ aria-labelledby="badgeCaseModalLabel">
 
             <div class="modal-body">
                 <div id="saveTab">
-                    <form class="form-inline input-group">
-                        <input class="outline-dark form-control" placeholder="输入兑换码……" id="redeemable-code-input" type="text" />
-                        <div class="input-group-append">
-                            <button class="btn btn-info" name="name" value="value" type="submit" onclick="RedeemableCodeController.enterCode(); return false;">兑换！</button>
-                        </div>
-                    </form>
-                    <hr>
-                    <!-- ko if: App.game.discord.enabled -->
-                    <button class="btn btn-primary btn-block" onClick="App.game.discord.login()" data-bind="visible: !App.game.discord.ID()">绑定 Discord</button>
-                    <button class="btn btn-warning btn-block" onClick="App.game.discord.logout(true)" data-bind="visible: App.game.discord.ID()">解绑 Discord</button>
-                    <i class="text-warning"><strong>提示：</strong>此处<strong>不用于</strong>云存档；<br/>仅用于兑换 Discord 机器人发放的兑换码。</i>
-                    <hr>
-                    <!-- /ko -->
-
                     <button class="btn btn-info btn-block" data-toggle="modal" data-target="#cloudSaveModal" onclick="if(window.CloudSave) CloudSave.open();">云存档（GitHub 私有仓库）</button>
                     <hr>
                     <button class="btn btn-primary btn-block" onClick="Save.download()">下载存档</button>
