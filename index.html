@@ -750,7 +750,7 @@
 </head>
 <body class="no-select" data-bind="class: 'no-select ' + Settings.getSetting('theme').observableValue() + ' ' + Settings.getSetting('backgroundImage').observableValue(), attr : {'oncontextmenu' : 'return !' + Settings.getSetting('disableRightClickMenu').observableValue().toString() + ';'}">
 <!-- imported from src\components\dynamicBackground.html -->
-<script src="chs.js?v=0.10.26-zh68"></script>
+<script src="chs.js?v=0.10.26-zh69"></script>
 <script src="core.js?v=0.10.26-zh9"></script>    
 <div id="dynamic-background">
     <!-- Sky -->
@@ -2506,7 +2506,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                   <img src="" data-bind="attr: { src: ItemList[GameConstants.zCrystalItemType[App.game.zMoves.type()]].image,  }">
                 </td>
                 <td class="p-0 bg-secondary" colspan="4" rowspan="2">
-                  <p class="mb-0" data-bind="text: `所有${PokemonType[App.game.zMoves.type()]}属性宝可梦攻击力 ${App.game.zMoves.getMultiplier() < 1 ? '' : '+'}${(App.game.zMoves.getMultiplier() - 1).toLocaleString('en-US', { style: 'percent' })}`">bonus</p>
+                  <p class="mb-0" data-bind="text: `所有${window.PCH_trType ? window.PCH_trType(PokemonType[App.game.zMoves.type()]) : PokemonType[App.game.zMoves.type()]}属性宝可梦攻击力 ${App.game.zMoves.getMultiplier() < 1 ? '' : '+'}${(App.game.zMoves.getMultiplier() - 1).toLocaleString('en-US', { style: 'percent' })}`">bonus</p>
                 </td>
               </tr>
               <tr></tr>
@@ -3204,7 +3204,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                                         false,
                                         false, 
                                         WeatherType.Clear,
-                                    ).toLocaleString('en-US')} against ${pokemonMap[Battle.enemyPokemon().name].type.map(t => PokemonType[t]).join('&nbsp;/&nbsp;')}`
+                                    ).toLocaleString('en-US')}（对 ${pokemonMap[Battle.enemyPokemon().name].type.map(t => window.PCH_trType ? window.PCH_trType(PokemonType[t]) : PokemonType[t]).join('&nbsp;/&nbsp;')} 属性）`
                                     : '',
                                 trigger: 'hover'}">
                             </span>
@@ -50179,7 +50179,7 @@ aria-labelledby="hallOfFameModalLabel" aria-hidden="true">
                             css: { 'bg-info': gemIndex() === $index() }">
                                 <div class="d-flex align-items-center">
                                     <img width="32px" data-bind='attr: { src: Gems.image($index()) }'/>
-                                    <div class="flex-grow-1 text-left" data-bind="text: PokemonType[$index()]"></div>
+                                    <div class="flex-grow-1 text-left" data-bind="text: window.PCH_trType ? window.PCH_trType(PokemonType[$index()]) : PokemonType[$index()]"></div>
                                     <knockout data-bind="text: App.game.gems.gemWallet[$index()]() > 1e6 ? GameHelper.formatAmount(App.game.gems.gemWallet[$index()]()) : App.game.gems.gemWallet[$index()]().toLocaleString('en-US')"></knockout>
                                 </div>
 
@@ -50204,7 +50204,7 @@ aria-labelledby="hallOfFameModalLabel" aria-hidden="true">
                             <img width="32px" height="32px" data-bind='attr: { src: Gems.image(gemIndex()) }'/>
                             <div class="flex-grow-1 text-center">
                                 <div class="badge text-light px-1" style="line-height: normal; text-shadow: 0px 0px 1px black, 0px 0px 1px black, 0px 0px 1px black, 0px 0px 2px black, 0px 0px 2px black, 0px 0px 3px black;" data-bind="style: { 'background-color': GameConstants.TypeColor[gemIndex()] }">
-                                  <strong data-bind="text: PokemonType[gemIndex()]"></strong>
+                                  <strong data-bind="text: window.PCH_trType ? window.PCH_trType(PokemonType[gemIndex()]) : PokemonType[gemIndex()]"></strong>
                                 </div>
                                 <div data-bind="text: App.game.gems.gemWallet[gemIndex()]()?.toLocaleString('en-US')"></div>
                             </div>
@@ -50228,7 +50228,7 @@ aria-labelledby="hallOfFameModalLabel" aria-hidden="true">
                                         <div>
                                             <!-- ko foreach: TypeHelper.typeMatrix[gemIndex()].map((value, index) => value === TypeHelper.typeToValue($index()) ? index : -1).filter(value => value >= 0) -->
                                             <span class="badge text-light text-uppercase px-1" style="line-height: normal; text-shadow: 0px 0px 1px black, 0px 0px 1px black, 0px 0px 1px black, 0px 0px 2px black, 0px 0px 2px black, 0px 0px 3px black;" data-bind="style: { 'background-color': GameConstants.TypeColor[$data] }">
-                                              <small><strong data-bind="text: PokemonType[$data]"></strong></small>
+                                              <small><strong data-bind="text: window.PCH_trType ? window.PCH_trType(PokemonType[$data]) : PokemonType[$data]"></strong></small>
                                             </span>
                                             <!-- /ko -->
                                         </div>
@@ -50374,7 +50374,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                                             const selected = breedingType1Filter.observableValue();
                                                             return selected.length === 0
                                                                 ? '全部' : selected.length === 1
-                                                                    ? PokemonType[selected[0]] : `已选 ${selected.length} 项`;
+                                                                    ? (window.PCH_trType ? window.PCH_trType(PokemonType[selected[0]]) : PokemonType[selected[0]]) : `已选 ${selected.length} 项`;
                                                         },
                                                         itemLabel: {
                                                             class: 'small',
@@ -50407,7 +50407,7 @@ aria-labelledby="breedingModalLabel" aria-hidden="true">
                                                             const selected = breedingType2Filter.observableValue();
                                                             return selected.length === 0
                                                                 ? '全部' : selected.length === 1
-                                                                    ? PokemonType[selected[0]] : `已选 ${selected.length} 项`;
+                                                                    ? (window.PCH_trType ? window.PCH_trType(PokemonType[selected[0]]) : PokemonType[selected[0]]) : `已选 ${selected.length} 项`;
                                                         },
                                                         itemLabel: {
                                                             class: 'small',
@@ -52442,7 +52442,7 @@ aria-labelledby="pokedexModalLabel">
                                                     const selected = pokedexType1Filter.observableValue();
                                                     return selected.length === 0
                                                         ? '全部' : selected.length === 1
-                                                            ? PokemonType[selected[0]] : `已选 ${selected.length} 项`;
+                                                            ? (window.PCH_trType ? window.PCH_trType(PokemonType[selected[0]]) : PokemonType[selected[0]]) : `已选 ${selected.length} 项`;
                                                 },
                                                 itemLabel: {
                                                     class: 'small',
@@ -52475,7 +52475,7 @@ aria-labelledby="pokedexModalLabel">
                                                     const selected = pokedexType2Filter.observableValue();
                                                     return selected.length === 0
                                                         ? '全部' : selected.length === 1
-                                                            ? PokemonType[selected[0]] : `已选 ${selected.length} 项`;
+                                                            ? (window.PCH_trType ? window.PCH_trType(PokemonType[selected[0]]) : PokemonType[selected[0]]) : `已选 ${selected.length} 项`;
                                                 },
                                                 itemLabel: {
                                                     class: 'small',
@@ -52972,10 +52972,10 @@ aria-labelledby="pokedexModalLabel">
                   <td class="text-left">属性</td>
                   <td class="text-left tight">
                       <span class="badge text-light text-uppercase px-1" style="line-height: normal; text-shadow: 0px 0px 1px black, 0px 0px 1px black, 0px 0px 1px black, 0px 0px 2px black, 0px 0px 2px black, 0px 0px 3px black;" data-bind="visible: pokemonMap[$data].type[0] >= 0, style: { 'background-color': GameConstants.TypeColor[pokemonMap[$data].type[0]] }">
-                          <small><strong data-bind="text: PokemonType[pokemonMap[$data].type[0]]"></strong></small>
+                          <small><strong data-bind="text: window.PCH_trType ? window.PCH_trType(PokemonType[pokemonMap[$data].type[0]]) : PokemonType[pokemonMap[$data].type[0]]"></strong></small>
                       </span>
                       <span class="badge text-light text-uppercase px-1" style="line-height: normal; text-shadow: 0px 0px 1px black, 0px 0px 1px black, 0px 0px 1px black, 0px 0px 2px black, 0px 0px 2px black, 0px 0px 3px black;" data-bind="visible: pokemonMap[$data].type[1] >= 0, style: { 'background-color': GameConstants.TypeColor[pokemonMap[$data].type[1]] }">
-                          <small><strong data-bind="text: PokemonType[pokemonMap[$data].type[1]]"></strong></small>
+                          <small><strong data-bind="text: window.PCH_trType ? window.PCH_trType(PokemonType[pokemonMap[$data].type[1]]) : PokemonType[pokemonMap[$data].type[1]]"></strong></small>
                       </span>
                   </td>
                 </tr>
@@ -55996,8 +55996,8 @@ aria-labelledby="badgeCaseModalLabel">
           <span data-bind="text: $data.displayName">名称</span><sup data-bind="visible: App.game.party.alreadyCaughtPokemon($data.id, true)">✨</sup>
       </td>
       <td data-bind="text: Math.round(damage).toLocaleString('en-US')">伤害</td>
-      <td data-bind="text: PokemonType[type1]">属性 1</td>
-      <td data-bind="text: PokemonType[type2]">属性 2</td>
+      <td data-bind="text: window.PCH_trType ? window.PCH_trType(PokemonType[type1]) : PokemonType[type1]">属性 1</td>
+      <td data-bind="text: window.PCH_trType ? window.PCH_trType(PokemonType[type2]) : PokemonType[type2]">属性 2</td>
   </tr>
 </script>
 
@@ -56020,7 +56020,7 @@ aria-labelledby="damageCalculatorModalLabel" aria-hidden="true">
                     <label>地区</label>
                     <select autocomplete="off" class="custom-select" data-bind="value: DamageCalculator.region">
                         <!-- ko foreach: GameHelper.enumStrings(GameConstants.Region).filter(r => GameConstants.Region[r] <= player.highestRegion()) -->
-                        <option data-bind="value: GameConstants.Region[$data], text: GameConstants.camelCaseToString($data)">地区</option>
+                        <option data-bind="value: GameConstants.Region[$data], text: window.PCHTranslationHelper?.TranslationAPI?.RegionFull?.(GameConstants.camelCaseToString($data)) || GameConstants.camelCaseToString($data)">地区</option>
                         <!-- /ko -->
                     </select>
                 </div>
@@ -56043,7 +56043,7 @@ aria-labelledby="damageCalculatorModalLabel" aria-hidden="true">
                     <label>天气</label>
                     <select autocomplete="off" class="custom-select" data-bind="value: DamageCalculator.weather">
                         <!-- ko foreach: GameHelper.enumStrings(WeatherType) -->
-                        <option data-bind="attr: { value: WeatherType[$data] }, text: GameConstants.camelCaseToString($data)">天气</option>
+                        <option data-bind="attr: { value: WeatherType[$data] }, text: window.PCH_WEATHER_NAME_ZH?.[$data] || GameConstants.camelCaseToString($data)">天气</option>
                         <!-- /ko -->
                     </select>
                 </div>
@@ -56051,7 +56051,7 @@ aria-labelledby="damageCalculatorModalLabel" aria-hidden="true">
                     <label>属性 1</label>
                     <select autocomplete="off" class="custom-select" data-bind="value: DamageCalculator.type1">
                         <!-- ko foreach: GameHelper.enumStrings(PokemonType) -->
-                        <option data-bind="attr: { value: PokemonType[$data] }, text: $data">属性</option>
+                        <option data-bind="attr: { value: PokemonType[$data] }, text: window.PCH_trType ? window.PCH_trType($data) : $data">属性</option>
                         <!-- /ko -->
                     </select>
                 </div>
@@ -56059,7 +56059,7 @@ aria-labelledby="damageCalculatorModalLabel" aria-hidden="true">
                     <label>属性 2</label>
                     <select autocomplete="off" class="custom-select" data-bind="value: DamageCalculator.type2">
                         <!-- ko foreach: GameHelper.enumStrings(PokemonType) -->
-                        <option data-bind="attr: { value: PokemonType[$data] }, text: $data">属性</option>
+                        <option data-bind="attr: { value: PokemonType[$data] }, text: window.PCH_trType ? window.PCH_trType($data) : $data">属性</option>
                         <!-- /ko -->
                     </select>
                 </div>
@@ -56087,7 +56087,7 @@ aria-labelledby="damageCalculatorModalLabel" aria-hidden="true">
                                         'background-color': '#' + TypeHelper.typeColorsLocked[$index()]
                                       },
                                 visible: $data > 0,
-                                tooltip: {title: `${PokemonType[$index()]}: ${Math.round($data).toLocaleString('en-US')}`,
+                                tooltip: {title: `${window.PCH_trType ? window.PCH_trType(PokemonType[$index()]) : PokemonType[$index()]}：${Math.round($data).toLocaleString('en-US')}`,
                                           trigger: 'hover',
                                           placement:'bottom'
                                         },
@@ -56099,11 +56099,11 @@ aria-labelledby="damageCalculatorModalLabel" aria-hidden="true">
                 <label>属性详情</label>
                 <select autocomplete="off" data-bind="value: DamageCalculator.detailType">
                     <!-- ko foreach: GameHelper.enumStrings(PokemonType) -->
-                    <option data-bind="attr: { value: PokemonType[$data] }, text: $data">属性</option>
+                    <option data-bind="attr: { value: PokemonType[$data] }, text: window.PCH_trType ? window.PCH_trType($data) : $data">属性</option>
                     <!-- /ko -->
                 </select>
                 <!-- ko if: DamageCalculator.detailType() != PokemonType.None -->
-                <span class="float-right" data-bind="text: `${PokemonType[DamageCalculator.detailType()]} 伤害：${Math.round(DamageCalculator.observableTypeDamageArray()[DamageCalculator.detailType()]).toLocaleString('en-US')}`"></span>
+                <span class="float-right" data-bind="text: `${window.PCH_trType ? window.PCH_trType(PokemonType[DamageCalculator.detailType()]) : PokemonType[DamageCalculator.detailType()]} 伤害：${Math.round(DamageCalculator.observableTypeDamageArray()[DamageCalculator.detailType()]).toLocaleString('en-US')}`"></span>
                 <!-- /ko -->
             </div>
             <div data-bind="if: DamageCalculator.detailType() != PokemonType.None">
