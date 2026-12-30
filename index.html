@@ -20,7 +20,7 @@
     <script src="scripts/modules.min.js?v=0.10.26-zh54"></script>
 
     <!--Minified scripts-->
-    <script src="scripts/script.min.js?v=0.10.26-zh54"></script>
+    <script src="scripts/script.min.js?v=0.10.26-zh55"></script>
 
     <!--Popper.js-->
     <script src="libs/popper.min.js"></script>
@@ -55376,7 +55376,7 @@ aria-labelledby="badgeCaseModalLabel">
               <tr class="clickable"
                 data-bind="template: { name: 'pokeballSelectionTemplate', data: $data},
                   click: function(){App.game.pokeballs.selectedSelection()?.($data.type)},
-                  visible: $data.unlocked() || $data.quantity(),
+                  visible: ($data.unlocked() || $data.quantity()) && $data.description !== '已移除',
                   css: {
                     'clickable': !($data.type === GameConstants.Pokeball.Masterball && App.game.challenges.list.disableMasterballs.active()),
                     'disabled no-click text-muted': ($data.type === GameConstants.Pokeball.Masterball && App.game.challenges.list.disableMasterballs.active()),
