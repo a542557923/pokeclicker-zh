@@ -309,11 +309,37 @@
             height: 5px;
         }
         #undergroundDisplay #undergroundDisplayBattery {
-            padding: 2px !important;
+            padding: 5px !important;
         }
         #undergroundDisplay #undergroundDisplayBattery img {
-            width: 20px !important;
-            height: 20px !important;
+            width: 22px !important;
+            height: 22px !important;
+            flex: 0 0 auto;
+        }
+        #undergroundDisplay #undergroundDisplayBattery .pch-potion-btn {
+            border-radius: 5px;
+            text-align: left;
+            padding: 4px 8px;
+            line-height: 1.15;
+        }
+        #undergroundDisplay #undergroundDisplayBattery .pch-potion-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+        #undergroundDisplay #undergroundDisplayBattery .pch-potion-desc {
+            font-size: 0.75rem;
+            opacity: 0.88;
+            line-height: 1.15;
+        }
+        #undergroundDisplay #undergroundDisplayBattery .pch-potion-qty {
+            font-size: 0.84rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            padding: 2px 6px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.25);
+            flex: 0 0 auto;
         }
 
         /* 宝可梦列表与精灵球稍微收紧（不干扰拖拽缩放手柄） */
@@ -432,13 +458,13 @@
             #game.pch-5col-aligned > .row {
                 align-items: flex-start;
             }
-            #game.pch-5col-aligned #middle-column,
-            #game.pch-5col-aligned #right-column,
-            #game.pch-5col-aligned #right-column-2 {
+            #game.pch-5col-aligned #middle-column {
                 align-self: flex-start;
             }
             #game.pch-5col-aligned #left-column-2,
-            #game.pch-5col-aligned #left-column {
+            #game.pch-5col-aligned #left-column,
+            #game.pch-5col-aligned #right-column,
+            #game.pch-5col-aligned #right-column-2 {
                 height: var(--pch-col-h, auto);
                 display: flex;
                 flex-direction: column;
@@ -446,9 +472,78 @@
                 overflow-x: hidden;
             }
             #game.pch-5col-aligned #left-column-2 > .card,
-            #game.pch-5col-aligned #left-column > .card {
+            #game.pch-5col-aligned #left-column > .card,
+            #game.pch-5col-aligned #right-column > .card,
+            #game.pch-5col-aligned #right-column-2 > .card {
                 flex: 0 0 auto;
                 min-height: 0;
+            }
+            #game.pch-5col-aligned #right-column > #undergroundDisplay {
+                flex: 1 1 0;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                margin-bottom: 0 !important;
+            }
+            #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundCard,
+            #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundDisplayHelpers,
+            #game.pch-5col-aligned #right-column > #undergroundDisplay > .card-header {
+                flex: 0 0 auto;
+            }
+            #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundDisplayBattery {
+                flex: 1 1 0;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundDisplayBattery.collapse:not(.show) {
+                display: none !important;
+            }
+            #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundDisplayBattery > .pch-potion-list {
+                flex: 1 1 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 4px;
+            }
+            #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundDisplayBattery .pch-potion-btn {
+                flex: 1 1 0;
+                min-height: 36px;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay {
+                flex: 1 1 0;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay > #eggList {
+                flex: 1 1 0;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay > #eggList.collapse:not(.show) {
+                display: none !important;
+            }
+            #game.pch-5col-aligned #right-column-2 > #breedingDisplay > #eggList > .row {
+                flex: 1 1 0;
+                align-content: space-evenly;
+            }
+            #game.pch-5col-aligned #right-column-2 > #farmDisplay {
+                margin-bottom: 0 !important;
+            }
+            #game.pch-5col-aligned #middle-bottom-sort-column > #townMap {
+                margin-bottom: 0 !important;
+            }
+            #game.pch-5col-aligned #left-column-2 > #pokeballSelector {
+                margin-bottom: 0 !important;
+            }
+            #game.pch-5col-aligned #left-column > #questDisplayContainer {
+                margin-bottom: 0 !important;
             }
             #game.pch-5col-aligned #left-column-2 > #pokeballSelector {
                 flex: 0 1 auto;
@@ -47613,25 +47708,30 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
         <span data-bind="text: App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining > 0 ? `加速药水 · ${App.game.underground.helpers.hired()[0].activeEnergyRestoreLabel}` : '加速药水'">加速药水</span>
     </div>
 
-    <div id="undergroundDisplayBattery" class="table-responsive p-1 show">
-        <div class="d-flex justify-content-between align-items-center" style="gap: 3px;" data-bind="foreach: [
-            { id: 0, key: 'SmallRestore', label: '80%', tip: '小型回复：60 秒内专家行动间隔缩至 80%' },
-            { id: 1, key: 'MediumRestore', label: '60%', tip: '中型回复：60 秒内专家行动间隔缩至 60%' },
-            { id: 2, key: 'LargeRestore', label: '35%', tip: '大型回复：60 秒内专家行动间隔缩至 35%' }
+    <div id="undergroundDisplayBattery" class="table-responsive show">
+        <div class="pch-potion-list" data-bind="foreach: [
+            { id: 0, key: 'SmallRestore', name: '小型回复', desc: '行动间隔缩至 80% · 60 秒' },
+            { id: 1, key: 'MediumRestore', name: '中型回复', desc: '行动间隔缩至 60% · 60 秒' },
+            { id: 2, key: 'LargeRestore', name: '大型回复', desc: '行动间隔缩至 35% · 60 秒' }
         ]">
-            <button type="button" class="btn btn-sm px-1 py-0 d-flex align-items-center justify-content-center"
-                style="flex: 1 1 0; min-width: 0; height: 28px; gap: 3px; line-height: 1;"
+            <button type="button" class="btn btn-sm pch-potion-btn d-flex align-items-center justify-content-between"
+                style="gap: 6px; min-width: 0;"
                 data-bind="
                     click: () => window.PCH_useUndergroundPotion && window.PCH_useUndergroundPotion($data.id),
                     css: {
                         'btn-warning': App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining > 0 && App.game.underground.helpers.hired()[0].activeEnergyRestore === $data.id,
                         'btn-secondary': !(App.game.underground.helpers.hired().length > 0 && App.game.underground.helpers.hired()[0].energyRestoreTimeRemaining > 0 && App.game.underground.helpers.hired()[0].activeEnergyRestore === $data.id),
                         'opacity-50': player.itemList[$data.key]() <= 0
-                    },
-                    tooltip: { title: $data.tip, trigger: 'hover', placement: 'top' }
+                    }
                 ">
-                <img class="pixelated" data-bind="attr: { src: ItemList[$data.key].image }" style="width: 18px; height: 18px;" alt="">
-                <span class="small font-weight-bold text-nowrap" style="font-size: 0.78rem;" data-bind="text: player.itemList[$data.key]().toLocaleString('en-US')"></span>
+                <div class="d-flex align-items-center" style="gap: 6px; min-width: 0;">
+                    <img class="pixelated" data-bind="attr: { src: ItemList[$data.key].image }" alt="">
+                    <div class="d-flex flex-column text-truncate" style="min-width: 0;">
+                        <span class="pch-potion-name text-truncate" data-bind="text: $data.name"></span>
+                        <span class="pch-potion-desc text-truncate" data-bind="text: $data.desc"></span>
+                    </div>
+                </div>
+                <span class="pch-potion-qty" data-bind="text: `×${player.itemList[$data.key]().toLocaleString('en-US')}`"></span>
             </button>
         </div>
     </div>
@@ -47641,7 +47741,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                     <!-- Shortcuts Menu -->
                     <!-- imported from src\components\shortcutsContainer.html -->
 <div id="shortcutsContainer" class="card sortable border-secondary mb-3"
-    data-bind="visible: UndergroundController.shortcutVisible() || FarmController.shortcutVisible() || ShopHandler.shortcutVisible()">
+    data-bind="visible: UndergroundController.shortcutVisible() || FarmController.shortcutVisible() || WeatherApp.shortcutVisible() || PurifyChamber.shortcutVisible()">
     <div class="card-header p-0" data-toggle="collapse" href="#shortcutsBody">
         <span style="text-align:center">快捷入口</span>
     </div>
@@ -47663,15 +47763,6 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                   农场
                   <knockout data-bind="text: `[${Settings.getSetting('hotkey.farm').observableValue()}]`,
                     visible: Settings.getSetting('hotkey.farm').observableValue() != 'None'"></knockout>
-              </button>
-            </td>
-          </tr>
-          <tr data-bind="visible: ShopHandler.shortcutVisible">
-            <td class="p-0">
-              <button class="btn btn-block btn-primary m-0" onclick="ShopHandler.showShop(pokeMartShop);" href="#shopModal" data-toggle="modal">
-                  友好商店
-                  <knockout data-bind="text: `[${Settings.getSetting('hotkey.shop').observableValue()}]`,
-                    visible: Settings.getSetting('hotkey.shop').observableValue() != 'None'"></knockout>
               </button>
             </td>
           </tr>
@@ -56743,15 +56834,15 @@ if (self !== top) {
 (() => {
     let rafId = 0;
     let ro = null;
-    function getContentHeight(el) {
+    function getBottomSpan(el) {
         if (!el || el.offsetParent === null) return 0;
         const baseTop = el.getBoundingClientRect().top;
         let maxBottom = baseTop;
-        for (const child of el.children) {
+        const targets = el.querySelectorAll(':scope > .card, :scope > #middle-top-sort-column > .card, :scope > #middle-top-sort-column > #battleContainer, :scope > #middle-top-sort-column > #dungeonMap, :scope > #middle-top-sort-column > #battleFrontierInformation, :scope > #middle-bottom-sort-column > .card');
+        for (const child of targets) {
             if (!child.offsetHeight) continue;
             const r = child.getBoundingClientRect();
-            const mb = parseFloat(getComputedStyle(child).marginBottom) || 0;
-            if (r.bottom + mb > maxBottom) maxBottom = r.bottom + mb;
+            if (r.bottom > maxBottom) maxBottom = r.bottom;
         }
         return Math.max(0, Math.round(maxBottom - baseTop));
     }
@@ -56769,9 +56860,7 @@ if (self !== top) {
         }
         game.classList.add('pch-5col-aligned');
         const mid = document.getElementById('middle-column');
-        const r4 = document.getElementById('right-column');
-        const r5 = document.getElementById('right-column-2');
-        const target = Math.max(getContentHeight(mid), getContentHeight(r4), getContentHeight(r5));
+        const target = getBottomSpan(mid);
         if (target >= 300) {
             game.style.setProperty('--pch-col-h', target + 'px');
         }
@@ -56783,7 +56872,7 @@ if (self !== top) {
         schedule();
         if (typeof ResizeObserver !== 'undefined' && !ro) {
             ro = new ResizeObserver(schedule);
-            ['middle-column', 'right-column', 'right-column-2', 'game'].forEach(id => {
+            ['middle-column', 'middle-top-sort-column', 'middle-bottom-sort-column', 'game'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) ro.observe(el);
             });
