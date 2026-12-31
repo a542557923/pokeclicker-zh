@@ -199,43 +199,90 @@
             height: 22px !important;
         }
 
-        /* 战斗道具栏紧凑化 */
+        /* 战斗道具与玻璃哨栏紧凑化 */
         #battleItemContainer td,
         #battleItemContainer th {
-            padding: 2px 1px !important;
-            font-size: 0.86rem;
+            padding: 1px 1px !important;
+            font-size: 0.8rem;
+            line-height: 1.15;
         }
         #battleItemContainer img {
-            max-height: 25px;
+            max-height: 22px;
             width: auto;
+        }
+        #fluteItemContainerHeader {
+            min-height: 24px !important;
+            height: 24px !important;
+            line-height: 22px !important;
+            padding: 1px 6px !important;
+            font-size: 0.88rem !important;
+        }
+        #fluteItemContainerHeader span {
+            line-height: 22px !important;
+            vertical-align: middle;
+        }
+        #battleItemContainer .pch-flute-btn {
+            height: 24px !important;
+            line-height: 20px !important;
+            padding: 0 5px !important;
+            top: 0 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #battleItemContainer .pch-flute-btn img {
+            max-height: 18px !important;
+            width: auto;
+        }
+        #fluteItemContainerBody td {
+            padding: 1px 1px !important;
+            font-size: 0.78rem !important;
+            line-height: 1.12 !important;
+        }
+        #fluteItemContainerBody td img {
+            width: 20px !important;
+            height: 20px !important;
+            display: inline-block;
+        }
+        #fluteItemContainerBody td code {
+            font-size: 0.7rem !important;
+            line-height: 1.1 !important;
+            display: block;
+            padding: 0 !important;
+        }
+        #fluteItemContainerBody tr:last-child td:empty {
+            padding: 0 !important;
+            height: 0 !important;
+            border-top: 0 !important;
+            border-bottom: 0 !important;
         }
 
         /* 大木博士道具紧凑化 */
         #oakItemsContainer td.tight {
-            padding: 2px !important;
+            padding: 1px !important;
         }
         #oakItemsContainer td.tight img {
-            width: 24px !important;
-            height: 24px !important;
+            width: 22px !important;
+            height: 22px !important;
         }
         #oakItemsContainer .progress {
-            height: 25px !important;
+            height: 22px !important;
         }
         #oakItemsContainer .progress-bar span {
-            font-size: 13.5px !important;
-            line-height: 25px !important;
+            font-size: 13px !important;
+            line-height: 22px !important;
         }
         #oakItemsContainer .progress-bar img {
-            height: 15px !important;
+            height: 14px !important;
             width: auto !important;
         }
         #oakItemsContainer #oakItemLoadout td.tight {
-            padding: 2px !important;
+            padding: 1px !important;
         }
         #oakItemsContainer #oakItemLoadout .btn {
-            padding: 2px 4px !important;
-            font-size: 0.85rem !important;
-            line-height: 1.25 !important;
+            padding: 1px 4px !important;
+            font-size: 0.82rem !important;
+            line-height: 1.2 !important;
         }
 
         /* 任务 / 任务线紧凑化 */
@@ -272,10 +319,29 @@
         }
 
         /* 地下矿场侧栏紧凑化 */
+        #undergroundDisplay > .card-header {
+            min-height: 24px !important;
+            height: 24px !important;
+            line-height: 22px !important;
+            padding: 1px 6px !important;
+            font-size: 0.88rem !important;
+        }
+        #undergroundDisplay > .card-header span {
+            line-height: 22px !important;
+            vertical-align: middle;
+        }
+        #game #undergroundDisplay > button[style*="height: 41px"],
+        #game #undergroundDisplay > .card-header > button.btn-danger {
+            height: 24px !important;
+            line-height: 20px !important;
+            padding: 0 7px !important;
+            font-size: 0.8rem !important;
+            top: 0 !important;
+        }
         #undergroundDisplay #undergroundCard .row.p-1 {
-            padding: 2px 4px !important;
-            font-size: 0.84rem;
-            line-height: 1.25;
+            padding: 1px 4px !important;
+            font-size: 0.8rem;
+            line-height: 1.2;
         }
         #undergroundDisplay .underground-all-tools-container.mini {
             padding: 1px 2px;
@@ -285,68 +351,69 @@
             border-radius: 7px !important;
         }
         #undergroundDisplay .underground-all-tools-container.mini .underground-tool-container img {
-            max-width: 24px;
-            max-height: 24px;
+            max-width: 21px;
+            max-height: 21px;
         }
         #undergroundDisplay .underground-all-tools-container.mini .small {
-            font-size: 0.78rem;
-            line-height: 1.2;
+            font-size: 0.74rem;
+            line-height: 1.15;
         }
         #undergroundDisplay #undergroundDisplayHelpers .col.p-2 {
-            padding: 3px 6px !important;
-            font-size: 0.86rem;
+            padding: 2px 5px !important;
+            font-size: 0.82rem;
         }
         #undergroundDisplay #undergroundDisplayHelpers div[style*="font-size: 0.6rem"] {
-            font-size: 0.75rem !important;
-            line-height: 1rem !important;
+            font-size: 0.73rem !important;
+            line-height: 0.95rem !important;
         }
         #undergroundDisplay #undergroundDisplayHelpers img.pixelated {
-            max-height: 28px;
+            max-height: 23px;
             width: auto;
         }
         #undergroundDisplay #undergroundDisplayHelpers .progress.mt-2 {
-            margin-top: 3px !important;
+            margin-top: 2px !important;
             height: 5px;
         }
         #undergroundDisplay #undergroundDisplayBattery {
-            padding: 3px !important;
+            padding: 2px 3px !important;
+            overflow: visible;
         }
         #undergroundDisplay #undergroundDisplayBattery img {
-            width: 20px !important;
-            height: 20px !important;
+            width: 17px !important;
+            height: 17px !important;
             flex: 0 0 auto;
             display: block;
         }
         #undergroundDisplay #undergroundDisplayBattery .pch-potion-btn {
             border-radius: 5px;
             text-align: center;
-            padding: 3px 2px !important;
-            line-height: 1.15 !important;
+            padding: 2px 2px !important;
+            line-height: 1.12 !important;
             min-width: 0;
             overflow: hidden;
         }
         #undergroundDisplay #undergroundDisplayBattery .pch-potion-name {
-            font-size: 0.78rem !important;
+            font-size: 0.74rem !important;
             font-weight: 700;
-            line-height: 1.18 !important;
+            line-height: 1.15 !important;
             flex: 0 0 auto;
         }
         #undergroundDisplay #undergroundDisplayBattery .pch-potion-desc {
-            font-size: 0.71rem !important;
-            opacity: 0.9;
-            line-height: 1.15 !important;
+            font-size: 0.69rem !important;
+            opacity: 0.92;
+            line-height: 1.12 !important;
             flex: 0 0 auto;
         }
         #undergroundDisplay #undergroundDisplayBattery .pch-potion-qty {
             display: inline-block !important;
             height: auto !important;
             min-height: 0 !important;
-            font-size: 0.74rem !important;
+            font-size: 0.71rem !important;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
-            line-height: 1.2 !important;
-            padding: 1px 7px !important;
-            margin-top: 2px !important;
+            line-height: 1.15 !important;
+            padding: 0 6px !important;
+            margin-top: 1px !important;
             border-radius: 8px;
             background: rgba(0, 0, 0, 0.28);
             flex: 0 0 auto !important;
@@ -467,6 +534,9 @@
         .tooltip {
             pointer-events: none !important;
         }
+        .tooltip.show {
+            opacity: 0.97 !important;
+        }
 
         /* 5 列常态等高布局：启动或窗口缩放时锁定一次常态高度，运行期解耦不随中间列/子卡片实时跳变 */
         @media (min-width: 992px) {
@@ -494,11 +564,11 @@
                 min-height: 0;
             }
             #game.pch-5col-aligned #right-column > #undergroundDisplay {
-                flex: 1 1 0;
+                flex: 1 0 auto;
                 min-height: 0;
                 display: flex;
                 flex-direction: column;
-                overflow: hidden;
+                overflow: visible;
                 margin-bottom: 0 !important;
             }
             #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundCard,
@@ -507,18 +577,18 @@
                 flex: 0 0 auto;
             }
             #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundDisplayBattery {
-                flex: 1 1 0;
-                min-height: 0;
+                flex: 1 0 auto;
+                min-height: 60px;
                 display: flex;
                 flex-direction: column;
-                overflow: hidden;
+                overflow: visible;
             }
             #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundDisplayBattery.collapse:not(.show) {
                 display: none !important;
             }
             #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundDisplayBattery > .pch-potion-list {
-                flex: 1 1 0;
-                min-height: 0;
+                flex: 1 0 auto;
+                min-height: 54px;
                 display: flex;
                 flex-direction: row;
                 align-items: stretch;
@@ -526,7 +596,7 @@
             }
             #game.pch-5col-aligned #right-column > #undergroundDisplay > #undergroundDisplayBattery .pch-potion-btn {
                 flex: 1 1 0;
-                min-height: 0;
+                min-height: 54px;
                 height: 100%;
             }
             #game.pch-5col-aligned #right-column-2 > #breedingDisplay {
@@ -2376,21 +2446,22 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
   </div>
 
   <div class="position-relative" data-bind="visible: App.game.badgeCase.hasBadge(BadgeEnums.Heat)">
-    <div class="card-header p-0 position-relative" data-toggle="collapse" href="#fluteItemContainerBody">
+    <div id="fluteItemContainerHeader" class="card-header p-0 position-relative" data-toggle="collapse" href="#fluteItemContainerBody">
       <span>玻璃哨</span>
-      <button type="button" class="btn"
-        style="position: absolute; left: 0px; top: 0px; width: auto; height: 41px; padding: 4px;"
+      <button type="button" class="btn pch-flute-btn"
+        style="position: absolute; left: 0px; top: 0px; width: auto; height: 24px; padding: 0 4px;"
         data-bind="visible: FluteEffectRunner.additionalInfoTooltip().length !== 0,
         tooltip: {
             title: FluteEffectRunner.additionalInfoTooltip(),
             trigger: 'hover',
-            placement:'left',
+            placement:'top',
+            boundary:'viewport',
             html: true,
           }">ⓘ
     </button>
     </div>
-      <button type="button" class="btn btn-sm btn-primary"
-          style="position: absolute; right: 0px; top: 0px; width: auto; height: 41px;"
+      <button type="button" class="btn btn-sm btn-primary pch-flute-btn"
+          style="position: absolute; right: 0px; top: 0px; width: auto; height: 24px;"
           onclick="App.game.gems.openGemModal()"
           title="操作控制"
           data-toggle="popover"
@@ -2411,6 +2482,7 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                   title:FluteEffectRunner.fluteGemTooltip(ItemList[$data]),
                   trigger:'hover',
                   placement:'top',
+                  boundary:'viewport',
                   animation:false,
                   sanitize: false,
                   html:true
@@ -2436,11 +2508,12 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                             title: ItemList[$data].getFormattedTooltip(ItemList[$data]),
                             trigger: 'hover',
                             animation: false,
-                            placement: $(window).innerWidth() < 768 ? 'bottom' : 'left',
+                            placement: 'top',
+                            boundary: 'viewport',
                             sanitize: false,
                             html: true
                           }">
-                <img src="" class="clickable" data-bind="attr: { src: ItemList[$data].image }" width="26px">
+                <img src="" class="clickable" data-bind="attr: { src: ItemList[$data].image }" width="20px">
               </td>
             </tr>
             <tr data-bind="foreach: $data">
@@ -2449,7 +2522,8 @@ bottomButtons - (Optional) Adds one or more buttons to the bottom of the dropdow
                   title: FluteEffectRunner.fluteTooltip($data),
                   trigger:'hover',
                   animation:false,
-                  placement:'bottom',
+                  placement:'top',
+                  boundary:'viewport',
                   html:true
               }">
               <!-- ko if: FluteEffectRunner.getEffect($data) > 0 -->
@@ -56969,7 +57043,7 @@ if (self !== top) {
 </script>
 <script src="translations/dict-bundle.js?v=0.10.26-zh68"></script>
 <script src="translations/popup-zh.js?v=0.10.26-zh68"></script>
-<script src="translations/systems-zh.js?v=0.10.26-zh67"></script>
+<script src="translations/systems-zh.js?v=0.10.26-zh68"></script>
 <script src="translations/safari-auto.js?v=0.10.26-zh36"></script>
 <script src="translations/cloud-save.js?v=0.10.26-zh40"></script>
 <script src="translations/pokedex-locations.js?v=0.10.26-zh27"></script>

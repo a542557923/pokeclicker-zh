@@ -804,8 +804,46 @@
         }
     }
 
+    function patchFluteTooltips() {
+        if (typeof FluteEffectRunner === 'undefined' || FluteEffectRunner.__pchFluteZh) return;
+        FluteEffectRunner.__pchFluteZh = true;
+        const trType = (name) => {
+            if (!name) return name;
+            return getAPI().PokemonType?.(name) || window.PCH_trType?.(name) || name;
+        };
+        FluteEffectRunner.fluteGemTooltip = function (item) {
+            let tooltipString = '<div><strong>消耗宝石：</strong></div>';
+            tooltipString += '<table class="w-100">';
+            for (const gem of item.gemTypes) {
+                const amt = App.game.gems.gemWallet[PokemonType[gem]]().toLocaleString('en-US');
+                tooltipString += `<tr><td class="text-left px-1 text-nowrap">${trType(gem)}宝石</td><td></td><td class="text-right px-1 text-nowrap">(${amt})</td></tr>`;
+            }
+            tooltipString += '</table>';
+            return tooltipString;
+        };
+        FluteEffectRunner.fluteTooltip = function (itemName) {
+            return `<strong>剩余时间：</strong><br>${GameConstants.formatSecondsToTime(this.fluteFormattedTime(itemName))}`;
+        };
+        if (typeof ko !== 'undefined' && typeof PokemonType !== 'undefined') {
+            FluteEffectRunner.additionalInfoTooltip = ko.pureComputed(() => {
+                const tooltip = [];
+                if (FluteEffectRunner.activeGemTypes().length < 18) {
+                    FluteEffectRunner.activeGemTypes().forEach((idx) => {
+                        tooltip.push(`<i>${trType(PokemonType[idx])}</i>`);
+                    });
+                } else {
+                    tooltip.push('<i>全部属性</i>');
+                }
+                if (tooltip.length) {
+                    tooltip.unshift('+0.5% 伤害加成属性：');
+                }
+                return tooltip.join('<br>');
+            });
+        }
+    }
+
     function applyAll() {
-        for (const fn of [patchTownContentPrototypes, patchNpcSubclasses, patchHatcheryHelperPrototype, patchStaticRegistries, patchGameInstances]) {
+        for (const fn of [patchTownContentPrototypes, patchNpcSubclasses, patchHatcheryHelperPrototype, patchStaticRegistries, patchGameInstances, patchFluteTooltips]) {
             try {
                 fn();
             } catch (e) {
