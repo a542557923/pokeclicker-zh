@@ -49376,7 +49376,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                     我方双属性宝可梦攻击时，只取效果更有利的那个属性。<br />
                     敌方双属性宝可梦会分别对两个属性各计算一次克制/弱点。<br />
                     敌方单属性宝可梦会对该属性连续计算两次克制/弱点。<br />
-                    玻璃哨、战斗道具和天气也会进一步乘算伤害；宝石可永久提升属性克制倍率。<br />
+                    玻璃哨、战斗道具和天气也会进一步乘算伤害；宝石可永久提升属性克制倍率；<strong>每枚徽章还会额外提供 +1% 全局加成</strong>（经验、宝可币、地牢代币、点击攻击，与成就乘算）。<br />
                     <strong>将鼠标悬停在攻击力数值上</strong>即可查看当前对敌属性伤害明细。
                 </p>
             </div>
@@ -49387,7 +49387,8 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
             <div class="px-3">
                 <div class="border-bottom border-dark font-weight-bold">支持云存档或账号吗？</div>
                 <p class="small">
-                    不支持。存档保存在本地浏览器中，建议定期导出备份。
+                    支持 <strong>GitHub 私有仓库云存档</strong>。可在选档界面、快捷菜单「云存档」或「存档」弹窗中配置 Fine-grained PAT（Token 仅存本机浏览器 <code>localStorage</code>）。<br />
+                    <strong>已关闭自动上传</strong>，改为手动上传；每次上传会新建带时间戳快照并自动仅保留最新 <strong>5 份</strong>（启用 gzip 压缩 + ≤10 KB 分片、SHA-256 校验，拉取前自动备份本地原档）。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">可以在不同设备间迁移存档吗？</div>
@@ -49452,7 +49453,8 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
 
                 <div class="border-bottom border-dark font-weight-bold">小/中/大能量恢复药有什么用？</div>
                 <p class="small">
-                    用于在地下矿场加快专家行动冷却/恢复能量。
+                    已重做为 <strong>60 秒挖矿专家加速药水</strong>（售价不变），可在地下矿场侧栏「加速药水」手动使用：<br />
+                    在 60 秒内将专家行动间隔缩短至 <strong>小型 80% / 中型 60% / 大型 35%</strong>（不叠加时长、高档覆盖低档；搜索新矿期间暂停倒计时）。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">树果有什么用？</div>
@@ -49466,12 +49468,19 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                 <div class="border-bottom border-dark font-weight-bold">如何获得更多树果？</div>
                 <p class="small">
                     部分树果来自宝可梦掉落或地牢宝箱，但绝大多数需要通过农场变异解锁。<br />
-                    关都地区华蓝市的树果大师每天都会给出不同的变异提示。
+                    关都地区华蓝市的树果大师每天都会给出不同的变异提示；本版<strong>树果图鉴</strong>已直接内置全部 70 种树果的变异配方、本存档专属谜芝果配方、掉落来源及跳转（未解锁也可点击剪影查看）。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">最多可以同时装备几件大木博士道具？</div>
                 <p class="small">
-                    最多同时激活 3 个槽位。
+                    最多同时激活 <strong>4 个槽位</strong>（按捕获 <code>20 / 50 / 100 / 150</code> 只宝可梦依次解锁），方案预设精简为 <strong>3 组</strong>（按钮直接显示预设名称）。<br />
+                    全部 12 件道具等级上限已由 <code>Lv5</code> 扩展至 <strong><code>Lv10</code></strong>（节奏锚定在卡洛斯）；7 件道具已实用化重做（如爆炸装置额外降低炸弹损毁率、蓄电池满电自动放电、莲叶童子洒水器提高收获、凸凸头盔附带队伍总攻击力伤害并<strong>每秒自动点击 2 次</strong>等）。
+                </p>
+
+                <div class="border-bottom border-dark font-weight-bold">精灵球与携带道具有哪些改进？</div>
+                <p class="small">
+                    <strong>精灵球：</strong>已移除 8 种加法特殊功能球（仅保留 <code>精灵 / 高级 / 超级 / 大师</code> + <code>速度 / 重复 / 究极</code>），原送功能球处均改为大师球，6 种大师球统一 <code>×1.15</code> 涨价并设封顶；<strong>高级球</strong>（<code>Great Ball</code>）捕获加成调为 <strong>+10%</strong>，<strong>超级球</strong>（<code>Ultra Ball</code>）调为 <strong>+25%</strong>；过滤器新增「<strong>捕获率上限</strong>」（<code>≤ 2 / 5 / 10 / 15 / 20 / 30 / 50%</code>）。<br />
+                    <strong>携带道具：</strong>摘下或替换后<strong>自动退回背包</strong>（不再损毁）且取消确认框；管理弹窗支持<strong>一键装备（空槽）/ 一键替换 / 一键卸下</strong>，新捕捉或孵化宝可梦会自动挂载经验箱（优先奇迹箱子，其次奇妙箱子）。
                 </p>
             </div>
 
@@ -49486,18 +49495,19 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
 
                 <div class="border-bottom border-dark font-weight-bold">如何前往下一个地区？</div>
                 <p class="small">
-                    必须击败当前地区的联盟冠军；若开启了「要求集齐地区图鉴」挑战，还需先集齐该地区全部宝可梦。<br/>
+                    必须击败当前地区的联盟冠军，并集齐当前地区的全部图鉴（本版已移除挑战模式入口，保留「要求集齐地区图鉴」作为默认推进规则）。<br/>
                     <strong>注意：</strong>前往新地区后，需先推进至该地区的港口才能乘船返回旧地区。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">如何提高点击攻击力？</div>
                 <p class="small">
-                    捕捉新种宝可梦、获取闪光、宝可梦对宝可病毒产生抗性、净化暗影宝可梦都能提高点击攻击力。
+                    捕捉新种宝可梦、获取闪光、宝可梦对宝可病毒产生抗性、净化暗影宝可梦都能提高点击攻击力；此外<strong>每枚徽章提供 +1% 全局加成</strong>（与成就乘算）。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">如何解锁道馆自动挑战？</div>
                 <p class="small">
-                    手动击败该道馆馆主 10 次后解锁。
+                    <strong>已取消 10 次通关解锁限制</strong>，道馆解锁后即可直接点击「<code>↻</code>」开启自动挑战。<br />
+                    <code>20</code> 次通关起免手续费（之前每次收取 <code>2×</code> 道馆宝可币奖励）；<code>50</code> 次通关获得 <strong>50% 奖励</strong>（未满 50 次无奖励）；<code>100</code> 次通关获得 <strong>100% 奖励</strong>。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">如何缩小地牢地图大小？</div>
@@ -49507,14 +49517,15 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
 
                 <div class="border-bottom border-dark font-weight-bold">如何解锁地牢闪光视野？</div>
                 <p class="small">
-                    <code>1 阶：</code> 100 次通关</span><br/>
-                    <code>2 阶：</code> 250 次通关</span><br/>
+                    <code>1 阶：</code> 100 次通关<br/>
+                    <code>2 阶：</code> 250 次通关<br/>
                     <code>3 阶：</code> 400 次通关
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">如何解锁地牢向导（测试版）？</div>
                 <p class="small">
-                    本版已取消 10 次通关限制，进入任意已解锁地牢后即可直接点击「↻」雇佣地牢向导。
+                    本版已取消 10 次通关限制，进入任意已解锁地牢后即可直接点击「↻」雇佣地牢向导。<br />
+                    费用已优化：<code>Shelly / Angeline / Georgia / Drake</code> 的固定费用改为<strong>农场点数 <code>25 / 50 / 100 / 200</code></strong>；批量折扣强化为 <code>次数^0.90</code>（10 次约 7.9 折、100 次约 6.3 折、400 次约 5.5 折）；宝可币/地牢代币倍率平滑为 <code>4/0、4/1、4/1、6/2、8/3、10/4</code>。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">地牢多层结构是如何运作的？</div>
@@ -49524,10 +49535,28 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
 
                 <div class="border-bottom border-dark font-weight-bold">可以同时推进多个任务吗？</div>
                 <p class="small">
-                    可以，最多可解锁 4 个任务槽位。<br/>
-                    <code>任务等级 5：</code> 2 个槽位<br/>
-                    <code>任务等级 10：</code> 3 个槽位<br/>
-                    <code>任务等级 15：</code> 4 个槽位
+                    可以，最多可解锁 4 个任务槽位，本版改为<strong>每升 1 级解锁 1 槽</strong>：<br/>
+                    <code>任务等级 1～4：</code> 分别解锁 <code>1 / 2 / 3 / 4</code> 个槽位。<br />
+                    任务币全局基数已提升至 <strong><code>2</code></strong>（道馆/地牢上限 <code>10,000</code>）；并已屏蔽 6 类高打断/低性价比日常任务（闪光、暗影、开拓区 50～200 层、挖空矿脉、指定精灵球、大木博士道具）。
+                </p>
+
+                <div class="border-bottom border-dark font-weight-bold">离线收益怎么计算？</div>
+                <p class="small">
+                    离线上限 <strong>24 小时</strong>，按<strong>已解锁最新道路</strong>结算宝可币、地牢代币与击杀统计（修复城镇/地牢下线按 0 号路计算的 bug，取消原版 <code>×0.5</code> 与无加成惩罚，并计入凸凸头盔每秒 2 次自动点击）。<br />
+                    <strong>不结算离线经验与孵蛋步数</strong>；地下矿场空闲时不自动恢复工具耐久/蓄电池，仅当<strong>已雇佣矿场专家</strong>时模拟其离线工作及工具恢复进度。
+                </p>
+
+                <div class="border-bottom border-dark font-weight-bold">地下矿场有哪些改进？</div>
+                <p class="small">
+                    <strong>专家：</strong>取消战利品截留（固定 <strong>0%</strong>），改为 <strong>500 农场点数/小时</strong>（余额不足自动离职）；移除「擅长矿脉」，挖空后默认自动续搜；5 名专家已差异化（爆破快手/精挖稳赚/快速勘探/神秘考古/蓄能学者），<strong>未雇佣专家共享 25% 经验</strong>。<br />
+                    <strong>操作：</strong>手点凿子/锤子改为<strong>一键挖空目标格</strong>并连续消耗对应耐久；宝藏页新增「一键售卖钻石与石板」（自动跳过手动锁定与默认保留物品）；工具耐久自动恢复曲线保持原版不变。
+                </p>
+
+                <div class="border-bottom border-dark font-weight-bold">农场助手、狩猎地带与图鉴有哪些便捷改动？</div>
+                <p class="small">
+                    <strong>农场助手：</strong>常驻满体力、捕获游荡宝可梦不占收种次数，按解锁进度从 <code>Alex</code>（5 分钟 / 8 格）平滑提升至 <code>Jessie</code>（15 秒 / 25 格满田）。<br />
+                    <strong>狩猎地带：</strong>内置自动探索（BFS 寻路、不放跑闪光、可选自动续票，默认开启「跳过改丢石头」0 球耗刷经验）。<br />
+                    <strong>图鉴与杂项：</strong>图鉴支持直接点击未见过黑剪影查看 24 类获取来源；已移除兑换码功能，丰缘「无限二圣」改为直接发放无限船票；桌面五列布局改为启动/窗口缩放时锁定常态高度，运行期不再随中间列实时跳变。
                 </p>
 
                 <div class="border-bottom border-dark font-weight-bold">这些功能在哪里打开？</div>
@@ -49548,6 +49577,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                 <p class="small">
                     部分宝可梦只能通过孵蛋获得。<br/>
                     每次孵化完成，宝可梦将永久增加基础攻击力的 25%。<br/>
+                    战斗经验分母已由 <code>/ 9</code> 微调至 <strong><code>/ 8.5</code></strong>（计入早期约 +30% 成就加成后，约 20 分钟回满 100 级）。<br/>
                     孵蛋获得闪光宝可梦的几率更高 <code>(1/1024)</code>。
                 </p>
 
@@ -49659,7 +49689,7 @@ aria-labelledby="AchievementsModalLabel" aria-hidden="true">
                     重复球倍率： <code>5×</code><br/>
                     强制锻炼器倍率： <code>1.5×</code><br/>
                     力量护腕倍率： <code>2×</code><br/>
-                    嘉伯果光环： <code>Multiplier</code> 取决于农场布置<br/>
+                    嘉伯果光环： <code>倍率</code> 取决于农场布置<br/>
                     蓝玻璃哨加成： <code>%</code> 取决于成就加成
                 </p>
 
