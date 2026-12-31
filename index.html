@@ -468,7 +468,7 @@
             pointer-events: none !important;
         }
 
-        /* 5 列等高对齐：左右两列锁定到中间主区底部，超出内部滚动 */
+        /* 5 列常态等高布局：启动或窗口缩放时锁定一次常态高度，运行期解耦不随中间列/子卡片实时跳变 */
         @media (min-width: 992px) {
             #game.pch-5col-aligned > .row {
                 align-items: flex-start;
@@ -56947,8 +56947,27 @@ if (self !== top) {
 <script src="translations/pch-translation.js?v=0.10.26-zh62"></script>
 <script>
 (() => {
-    let rafId = 0;
-    let ro = null;
+    let lockedNormal = false;
+    let bootTimer = 0;
+    let resizeTimer = 0;
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
+    let subscribed = false;
+
+    function is5ColEnabled() {
+        return window.innerWidth >= 992 &&
+            typeof Settings !== 'undefined' &&
+            Settings.getSetting?.('gameDisplayStyle')?.observableValue?.() === 'fullWidth5';
+    }
+    function isNormalRouteView() {
+        const tm = document.getElementById('townMap');
+        const bc = document.getElementById('battleContainer');
+        if (!tm || tm.offsetHeight < 100 || !bc || bc.offsetHeight < 100) return false;
+        if (typeof App !== 'undefined' && App.game && typeof GameConstants !== 'undefined' && GameConstants.GameState) {
+            return App.game.gameState === GameConstants.GameState.fighting;
+        }
+        return true;
+    }
     function getBottomSpan(el) {
         if (!el || el.offsetParent === null) return 0;
         const baseTop = el.getBoundingClientRect().top;
@@ -56961,46 +56980,93 @@ if (self !== top) {
         }
         return Math.max(0, Math.round(maxBottom - baseTop));
     }
-    function sync() {
-        rafId = 0;
+    function ensureLayoutSubscription() {
+        if (subscribed || typeof Settings === 'undefined') return;
+        const obs = Settings.getSetting?.('gameDisplayStyle')?.observableValue;
+        if (typeof obs?.subscribe === 'function') {
+            subscribed = true;
+            obs.subscribe(() => {
+                lockedNormal = false;
+                if (!sync(true)) startBootCapture();
+            });
+        }
+    }
+    function sync(force = false) {
+        ensureLayoutSubscription();
         const game = document.getElementById('game');
-        if (!game) return;
-        const is5Col = window.innerWidth >= 992 &&
-            typeof Settings !== 'undefined' &&
-            Settings.getSetting?.('gameDisplayStyle')?.observableValue?.() === 'fullWidth5';
-        if (!is5Col) {
+        if (!game) return false;
+        if (!is5ColEnabled()) {
             game.classList.remove('pch-5col-aligned');
             game.style.removeProperty('--pch-col-h');
-            return;
+            lockedNormal = false;
+            return false;
         }
         game.classList.add('pch-5col-aligned');
+        if (!force && lockedNormal) return true;
+        const normal = isNormalRouteView();
+        const hasVal = !!game.style.getPropertyValue('--pch-col-h');
+        // 非道路常态（如城镇/地牢/道馆）且已有高度时保持不动，避免实时耦合跳变
+        if (!force && !normal && hasVal) return false;
         const mid = document.getElementById('middle-column');
         const target = getBottomSpan(mid);
         if (target >= 300) {
             game.style.setProperty('--pch-col-h', target + 'px');
+            if (normal || force) {
+                lockedNormal = true;
+                return true;
+            }
+        }
+        return false;
+    }
+    function stopBootTimer() {
+        if (bootTimer) {
+            clearInterval(bootTimer);
+            bootTimer = 0;
         }
     }
-    function schedule() {
-        if (!rafId) rafId = requestAnimationFrame(sync);
+    function startBootCapture() {
+        stopBootTimer();
+        let ticks = 0;
+        bootTimer = setInterval(() => {
+            ticks++;
+            // 一旦在常态下完成锁定即停表，运行期不再动态跟随
+            if (sync(false) && lockedNormal) {
+                stopBootTimer();
+            } else if (ticks >= 120) {
+                stopBootTimer();
+            }
+        }, 250);
+    }
+    function onResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (Math.abs(w - lastW) <= 1 && Math.abs(h - lastH) <= 1) return;
+        lastW = w;
+        lastH = h;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (!is5ColEnabled()) {
+                sync(false);
+                return;
+            }
+            lockedNormal = false;
+            sync(true);
+        }, 150);
     }
     function init() {
-        schedule();
-        if (typeof ResizeObserver !== 'undefined' && !ro) {
-            ro = new ResizeObserver(schedule);
-            ['middle-column', 'middle-top-sort-column', 'middle-bottom-sort-column', 'game'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) ro.observe(el);
-            });
-        }
-        window.addEventListener('resize', schedule);
-        setInterval(schedule, 1500);
+        sync(false);
+        if (!lockedNormal) startBootCapture();
+        window.addEventListener('resize', onResize);
     }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init, { once: true });
     } else {
         init();
     }
-    window.PCH_sync5ColHeight = sync;
+    window.PCH_sync5ColHeight = () => {
+        lockedNormal = false;
+        return sync(true);
+    };
 })();
 </script>
 </body>
